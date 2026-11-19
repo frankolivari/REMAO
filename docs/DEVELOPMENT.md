@@ -9,6 +9,7 @@
 | `game/server/` | The game server: protocol, world, systems, content access |
 | `game/web/` | The browser client (no build step) |
 | `game/content/import_mao.py` | Builds `content.db` from the client XML tables |
+| `game/content/import_al2tw.py` | Adds the AL2 TW layer to `content.db` (see below) |
 | `game/tests/` | End-to-end tests (`prueba_*.py`) and audits (`auditar_*.py`) |
 | `server/` | Asset decoders and the resource store reader shared with RE:AO |
 | `tools/` | Client tooling: `export_resources.py`, pak extraction, Lua decompilation helpers, script viewer |
@@ -53,6 +54,29 @@ puts a layer in front of every text the game shows.
 
 Keys: texts name the original shortcuts (`Alt+B`, `(Insert)`); the client shows each player's own key from
 Options → Controls instead (`teclas.js`, `conTeclas`). Write new texts the same way.
+
+## The AL2 TW layer
+
+The Taiwanese client of 天使之戀2 (AL2 TW 8.1.2.1, [survey](research/AL2_TW_CLIENT.md)) has content MAO never got:
+31 maps (three Lv 270+ story regions, pet training grounds, event instances), 225 monsters, 3,389 items, 975 skills,
+279 quests, 1,938 pet rows, 335 achievements, 121 costumes, 362 Item Mall entries. REMAO adds it as a separate layer,
+**only where MAO has nothing** (an id MAO doesn't have), and MAO stays the base.
+
+- **Assets** (`server/sources.py`): with the AL2 TW paks (`update22` … `UPDATE26`) in `../_AL2_TW_Client` next to the
+  repository (or the folder in `REMAO_AL2TW`; `REMAO_AL2TW=0` turns it off), the 10,369 files MAO doesn't have are
+  added to MAO's index (sprites, icons, maps, radars, music, brushes). The object definitions (`char*.obd`,
+  `npc.obd`, `common.obd`, `mapobj.obd`, `robotride.obd`), the icon lists, the brush order and the mounts in
+  `chardef.xml` are merged: MAO's file plus AL2's rows with new ids. Nothing MAO already shows changes. This layer
+  uses its own cache folder (`web_cache/sources/mao/v1_al2tw`).
+- **Content**: `python3 game/content/import_al2tw.py` (after `import_mao.py`) builds `corpus/content_al2tw.db` from
+  the AL2 paks and adds the new rows to `content.db`, each one listed in the table `capas` so the layer can be turned
+  off or removed (`--quitar`). `--solo-en` only reapplies the translation.
+- **Translation**: the rows are Traditional Chinese. `game/content/al2tw_en.json` holds the provisional English
+  (names, descriptions, quest and dialogue text, made with MAO's English as translation memory); the import writes
+  it into the rows and keeps the Chinese in `datos._zh`. GMs correct names from the CMS (*Translation*).
+- **On / off**: the rule `al2tw_activo` (CMS → Rules, off by default). Off, the layer's maps, quests,
+  achievements, Item Mall entries, boss list entries and card / scroll / emote lists are hidden; items and monsters
+  stay readable so nothing breaks for a character that already has something from it.
 
 ## Adding a system
 

@@ -64,6 +64,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 | Pets | Done | Formations, evolution, fusion, rebirth, breeding, gems, soups; the *Fusion Of Secondary Pet Evolution Feed* lists the fused secondary pets and evolves the one you pick by one stage (same rarity). `(h)`: the menu the original server built is rebuilt from the client's strings, and the first same-rarity evolution is used |
 | Angel Baby | Done | The original auto-play helper; back in town it walks to the NPCs it needs (found from each NPC's script: shops, repairers, storehouses), repairs, sells or stores the loot on its list, buys up to N of each ticked item and can go back to the marked spot with a *Mark Teleport Scroll* to keep hunting |
 | Cherubian Academy | Done | Quiz events |
+| AL2 TW layer | In progress | The Taiwanese client's content as a separate layer, only ids MAO lacks ([DEVELOPMENT.md](DEVELOPMENT.md#the-al2-tw-layer)): 31 new maps with their monsters, NPCs, scripts and radars, items, skills, quests, pets, achievements, costumes, sets, pet formations and Item Mall entries; provisional English; on / off with the rule `al2tw_activo`. Not yet: a way into the new maps from MAO's world (their portals are in AL2's versions of MAO's maps), the `magic3` skills, the battle pass |
 
 ## Not yet implemented
 

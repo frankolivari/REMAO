@@ -82,6 +82,8 @@ def _cargar_mao():
     pk.ORDEN = list(cfg['paks'])
     pk.ruta_pak = _ruta_pak_ci
     cache_mao = cache('mao')
+    if dir_al2tw() is not None:      # con la capa AL2 TW: su propia cache (los .json de indices cambian)
+        cache_mao = cache_mao.parent / (VERSION + '_al2tw')
     # r41am: AO_FUENTE/AO_RECURSOS: el assets de MAO lee del almacen propio si tiene 'mao' completa
     import resources as _rec
     alm = _rec.ruta_almacen(dict(os.environ, AO_CLIENTE=os.environ.get('AO_CLIENTE_MAO', '')))
@@ -107,7 +109,138 @@ def _cargar_mao():
             sys.modules.pop('extract_paks', None)
     mod.FUENTE = 'mao'
     _corregir_mao(mod)
+    _capa_al2tw(mod)
     return mod
+
+
+# ------------------------------------------------------------------ la capa AL2 TW (docs/research/AL2_TW_CLIENT.md)
+# El cliente taiwanes de 天使之戀2 (8.1.2.1) es MAO hasta update21 mas cuatro parches propios (update23 .. UPDATE26) y
+# su propio update22. Se suma SOLO lo que MAO no tiene (sprites, iconos, mapas, musica nuevos): nada de lo que MAO ya
+# muestra cambia. REMAO_AL2TW = la carpeta con esos paks (por defecto ../_AL2_TW_Client junto al repo); 0 la apaga.
+AL2TW_PAKS = ['update22', 'update23', 'update24', 'update25', 'update26']
+
+
+def dir_al2tw():
+    v = os.environ.get('REMAO_AL2TW')
+    if v == '0':
+        return None
+    p = pathlib.Path(v).expanduser() if v else RAIZ.parent / '_AL2_TW_Client'
+    return p if p.is_dir() and _ruta_pak_ci(p, 'update23') else None
+
+
+_AL2 = {'ix': None, 'todo': None}
+
+
+def indice_al2tw():
+    """ruta -> entrada (con la ruta absoluta del pak) de los paks de AL2 TW, el ultimo gana; {} sin la carpeta."""
+    with _lock:
+        if _AL2['todo'] is not None:
+            return _AL2['todo']
+        d = dir_al2tw()
+        out = {}
+        if d is not None:
+            import extract_paks as pk
+            for nombre in AL2TW_PAKS:
+                p = _ruta_pak_ci(d, nombre)
+                if not p:
+                    continue
+                for n, met, cs, us, loc in pk.entradas(p):
+                    if not n.endswith('/'):
+                        out[n.lower().replace('\\', '/').lstrip('/')] = (str(p.resolve()), met, cs, us, loc)
+        _AL2['todo'] = out
+        return out
+
+
+def leer_al2tw(ruta):
+    """El archivo tal como lo trae AL2 TW (aunque MAO tenga el suyo), o None."""
+    e = indice_al2tw().get(ruta.lower().replace('\\', '/').lstrip('/'))
+    if not e:
+        return None
+    import extract_paks as pk
+    p, met, cs, us, loc = e
+    with open(p, 'rb') as fh:
+        fh.seek(loc)
+        comp = fh.read(cs)
+    return comp if met == 0 else pk.descomprimir(comp, us)
+
+
+def _capa_al2tw(mod):
+    """indice() de MAO mas las rutas de AL2 TW que MAO no tiene (solo agrega)."""
+    if dir_al2tw() is None:
+        return
+    indice0, firma0 = mod.indice, mod._firma_paks
+
+    def indice():
+        if _AL2['ix'] is None:
+            base = indice0()
+            ix = dict(base)
+            for k, v in indice_al2tw().items():
+                if k not in base:
+                    ix[k] = v
+            _AL2['ix'] = ix
+            _AL2['nuevas'] = len(ix) - len(base)
+        return _AL2['ix']
+
+    def _firma_paks():
+        f = firma0()
+        d = dir_al2tw()
+        extra = []
+        for nombre in AL2TW_PAKS:
+            p = _ruta_pak_ci(d, nombre)
+            if p:
+                st = p.stat()
+                extra.append([p.name, st.st_size, int(st.st_mtime)])
+        return {'mao': f, 'al2tw': extra} if f else f
+    mod.indice = indice
+    mod._firma_paks = _firma_paks
+    leer0 = mod.leer
+    fusion = {}
+
+    def leer(ruta, ultima=False):
+        r = ruta.lower().replace('\\', '/').lstrip('/')
+        if r in _FUSIONAR and not ultima:
+            with _lock:
+                if r not in fusion:
+                    fusion[r] = _fusionar(r, leer0(ruta), leer_al2tw(r))
+            return fusion[r]
+        return leer0(ruta, ultima)
+    mod.leer = leer
+    mod.CAPA_AL2TW = True
+
+
+# Los archivos que ambos cambiaron y de los que dependen los sprites y los iconos nuevos: el de MAO mas las filas de
+# AL2 TW con un id que MAO no tiene (las definiciones de objetos por Sequence, los iconos por id).
+_FUSIONAR = {f'setting/{n}.obd' for n in ('char', 'char3', 'common', 'npc', 'mapobj', 'robotride')} | \
+    {f'setting/{n}.xml' for n in ('itemicon', 'peticon', 'skillicon', 'othericon', 'faceicon', 'cardicon')} | \
+    {'brush/brush.gic', 'setting/chardef.xml'}
+_RX_SEQ = re.compile(rb'Sequence\s*=\s*(\d+)')
+_RX_ICON = re.compile(rb'<icon\s[^>]*?id="(\d+)"[^>]*>')
+
+
+def _fusionar(r, mao, al2):
+    if not al2 or mao == al2:
+        return mao
+    if r == 'brush/brush.gic':
+        # el orden de los pinceles: AL2 TW es el de MAO con 9 pinceles nuevos al final (los de sus mapas)
+        import struct
+        orden = lambda b: list(struct.unpack_from(f'<{struct.unpack_from("<I", b, 24)[0]}H', b, 36))
+        om, oa = orden(mao), orden(al2)
+        return al2 if oa[:len(om)] == om else mao
+    if r == 'setting/chardef.xml':
+        # las monturas van por orden (原型外觀 N = la N-esima <騎乘>): AL2 TW agrega las suyas al final
+        rx = re.compile(rb'<\xe9\xa8\x8e\xe4\xb9\x98\s[^>]*>')          # <騎乘 ...>
+        fm, fa = rx.findall(mao), rx.findall(al2)
+        norm = lambda x: re.sub(rb'\s+', b' ', x.replace(b'/>', b' />')).strip()
+        if len(fa) > len(fm) and [norm(x) for x in fa[:len(fm)]] == [norm(x) for x in fm]:
+            return mao + b'\r\n' + b'\r\n'.join(fa[len(fm):])
+        return mao
+    if r.endswith('.obd'):
+        vistos = set(_RX_SEQ.findall(mao))
+        extra = [b for b in al2.split(b'[OBJECT]')[1:] if (m := _RX_SEQ.search(b)) and m.group(1) not in vistos]
+        return mao + b''.join(b'\r\n[OBJECT]' + b for b in extra) if extra else mao
+    vistos = set(_RX_ICON.findall(mao))
+    extra = [m.group(0) for m in _RX_ICON.finditer(al2) if m.group(1) not in vistos]
+    return mao + b'\r\n' + b'\r\n'.join(extra) if extra else mao
 
 
 def modulo(fuente: str):
@@ -200,16 +333,25 @@ def _stage_mao(mod, stage):
     global _STAGE_MAO
     if _STAGE_MAO is None:
         d = {}
+        textos = []
         try:
-            t = xml('mao', 'stage.xml')
+            textos.append(xml('mao', 'stage.xml'))
+        except Exception:
+            pass
+        if dir_al2tw() is not None:                 # los mapas nuevos de AL2 TW (solo los ids que MAO no tiene)
+            b = leer_al2tw('setting/big5/stage.xml')
+            if b:
+                textos.append(b.decode('utf-8', errors='replace'))
+        for t in textos:
             for a in filas_xml(t, '場景'):
-                if a.get('編號', '').isdigit():
+                if a.get('編號', '').isdigit() and int(a['編號']) not in d:
                     a = dict(a)
                     a['name'] = a.get('名稱', '')
                     a['id'] = a['編號']
+                    for k in ('雷達圖', '地圖檔'):  # "\\smap\\378" (filas 281+ de los dos clientes): sin la barra inicial
+                        if a.get(k):
+                            a[k] = a[k].lstrip('\\/')
                     d[int(a['編號'])] = a
-        except Exception:
-            pass
         _STAGE_MAO = d
     return _STAGE_MAO.get(int(stage))
 

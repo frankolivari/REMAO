@@ -56,7 +56,8 @@ def _n(v):
 def _filas(c):
     def f():
         try:
-            return [dict(r) for r in c.q('select id, item, orden, categoria, cant, precio, nuevo, hot, datos from mall')]
+            return [dict(r) for r in c.q('select id, item, orden, categoria, cant, precio, nuevo, hot, datos from mall')
+                    if not c.oculto('mall', r['id'])]
         except Exception:
             return []
     def g():
@@ -74,7 +75,7 @@ def _filas(c):
                           'precio': int(x.get('precio', 0)), 'nuevo': int(bool(x.get('nuevo'))),
                           'hot': int(bool(x.get('hot'))), 'datos': x.get('datos') or {}})
         return filas
-    return c._c(('mall_filas',), g)
+    return c._c(('mall_filas', c.al2()), g)
 
 
 def entradas(c, ahora=None):
@@ -148,7 +149,7 @@ def catalogo(c):
                                       3040)}
         return {'paginas': paginas, 'entradas': {i: vista(c, e) for i, e in es.items()}, 'textos': textos}
     # la hora cambia lo que esta de oferta: el cache dura un minuto
-    return c._c(('mall', int(time.time() // 60)), f)
+    return c._c(('mall', int(time.time() // 60), c.al2()), f)
 
 
 def entrada(c, mid):

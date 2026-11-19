@@ -17,6 +17,7 @@ RUTA = pathlib.Path(os.environ.get('MAO_CONTENIDO') or pathlib.Path(__file__).re
 # Numeros que no estan en los xml de MAO. (h) = hipotesis nuestra, a ajustar
 # cuando haya capturas del servidor real.
 REGLAS = {
+    'al2tw_activo': False,                       # la capa AL2 TW (import_al2tw.py): sus mapas, misiones, logros, tienda
     'escudo_mp_div': 10,                         # (h) Mana Shield: MP por punto absorbido = 護盾參數 / esto (10 -> 1 MP)
     'revivir_auto_s': 2,                         # (h) cuanto tarda el revivir de un 死亡觸發 (Consciousness, Automatic Resurrection)
     'pisar_radio': 1,               # (h) radio en casillas de las marcas que se pisan (1 = 3 x 3; el cliente: 1 casilla)
@@ -152,6 +153,30 @@ class Contenido:
     def regla(self, k):
         return self.reglas.get(k)
 
+    # ---------------------------------------------------------------- la capa AL2 TW (game/content/import_al2tw.py)
+    def al2(self):
+        """La capa AL2 TW esta prendida (regla al2tw_activo): sus mapas, misiones, logros y la tienda se ven."""
+        return bool(self.reglas.get('al2tw_activo'))
+
+    def capa(self, tabla):
+        """Los ids que agrego la capa AL2 TW en esa tabla de content.db."""
+        def f():
+            try:
+                ts = ('mapas', 'mapa') if tabla == 'mapas' else (tabla,)      # 'mapa': el mundo de un mapa (su .mpc)
+                return frozenset(int(r['id']) for r in self.q(
+                    f"select id from capas where tabla in ({','.join('?' * len(ts))}) and fuente='al2tw'", ts)
+                    if str(r['id']).lstrip('-').isdigit())
+            except sqlite3.OperationalError:
+                return frozenset()
+        return self._c(('capa', tabla), f)
+
+    def oculto(self, tabla, i):
+        """(tabla, id) es de la capa AL2 TW y la capa esta apagada."""
+        try:
+            return not self.al2() and int(i) in self.capa(tabla)
+        except (TypeError, ValueError):
+            return False
+
     # ---------------------------------------------------------------- textos
     def texto(self, i, fuente='msg'):
         def f():
@@ -190,10 +215,15 @@ class Contenido:
         return self._c(('item', int(i)), f)
 
     def monstruo(self, i):
-        return self._c(('mon', int(i)), lambda: self._json(self.q1(
-            'select id,nombre,sprite,nivel,elemento,hp,atk,atk_var,def,matk,mdef,precision,bloqueo,critico,'
-            'vel_mov,rango_mov,vel_atk,rango_atk,exp,exp_skill,botin,agresivo,hechizos from monstruos where id=?',
-            (int(i),)), 'hechizos'))
+        def f():
+            m = self._json(self.q1(
+                'select id,nombre,sprite,nivel,elemento,hp,atk,atk_var,def,matk,mdef,precision,bloqueo,critico,'
+                'vel_mov,rango_mov,vel_atk,rango_atk,exp,exp_skill,botin,agresivo,hechizos from monstruos where id=?',
+                (int(i),)), 'hechizos')
+            if m:
+                m['nombre'] = _tr.campo('monstruo', i, 'nombre', m.get('nombre') or '')
+            return m
+        return self._c(('mon', int(i)), f)
 
     def monstruo_npc(self, i):
         """Un NPC de npc.xml que pelea (bandos.py: los soldados de los campos de batalla) con las columnas de monstruo
@@ -236,15 +266,16 @@ class Contenido:
         """Los logros de achievement.xml (datos como dict), en orden de id."""
         def f():
             try:
-                return [json.loads(r['datos']) for r in self.q('select datos from logros order by id')]
+                return [json.loads(r['datos']) for r in self.q('select id, datos from logros order by id')
+                        if not self.oculto('logros', r['id'])]
             except sqlite3.OperationalError:
                 return []
-        return self._c(('logros',), f)
+        return self._c(('logros', self.al2()), f)
 
     def logro(self, i):
         def f():
             return {int(d['id']): d for d in self.logros()}
-        return self._c(('logros_por_id',), f).get(int(i))
+        return self._c(('logros_por_id', self.al2()), f).get(int(i))
 
     def canjes(self, grupo):
         """Los canjes de word.xml de un grupo (EVENT_ACT_OPEN_WORD), en orden de id."""
@@ -265,6 +296,8 @@ class Contenido:
         def f():
             out = []
             for r in self.q("select id, datos from items where categoria='字卡'"):
+                if self.oculto('items', r['id']):
+                    continue
                 d = json.loads(r['datos'] or '{}')
                 try:
                     if int(d.get('動態資料1') or 0) == int(tipo) and int(d.get('動態資料2') or 0) == int(grupo):
@@ -272,7 +305,7 @@ class Contenido:
                 except ValueError:
                     pass
             return out
-        return self._c(('fichas', int(tipo), int(grupo)), f)
+        return self._c(('fichas', int(tipo), int(grupo), self.al2()), f)
 
     def _tabla(self, t):
         return self._c(('tabla', t), lambda: bool(self.q1("select 1 from sqlite_master where type='table' and name=?", (t,))))
@@ -298,7 +331,12 @@ class Contenido:
         return self._c(('sai', int(i)), f)
 
     def npc(self, i):
-        return self._c(('npc', int(i)), lambda: self.q1('select id,nombre,sprite,nivel,faccion from npcs where id=?', (int(i),)))
+        def f():
+            r = self.q1('select id,nombre,sprite,nivel,faccion from npcs where id=?', (int(i),))
+            if r:
+                r['nombre'] = _tr.campo('npc', i, 'nombre', r.get('nombre') or '')
+            return r
+        return self._c(('npc', int(i)), f)
 
     def hechizo(self, i):
         def f():
@@ -310,7 +348,7 @@ class Contenido:
         return self._c(('hz', int(i)), f)
 
     def mapa(self, i):
-        if i is None:
+        if i is None or self.oculto('mapas', i):
             return None
         def f():
             m = self.q1('select m.id,m.nombre,m.archivo,m.radar,m.musica,m.tipo,m.ciudad,d.ancho,d.alto from mapas m '
@@ -321,6 +359,9 @@ class Contenido:
         return self._c(('mapa', int(i)), f)
 
     def datos_mapa(self, i):
+        if self.oculto('mapas', i):
+            return {}
+
         def f():
             r = self.q1('select datos from mapas where id=?', (int(i),))
             return json.loads(r['datos']) if r else {}
@@ -328,8 +369,13 @@ class Contenido:
 
     def spawns(self, mapa):
         import parches
-        return self._c(('spawns', int(mapa)), lambda: [self._json(d, 'datos') for d in self.q(
-            'select * from spawns where mapa=?', (int(mapa),))] + parches.spawns(self, mapa))
+        def f():
+            out = [self._json(d, 'datos') for d in self.q('select * from spawns where mapa=?', (int(mapa),))]
+            for d in out:                     # el nombre corregido (traducciones.py): el del NPC o del monstruo
+                if d.get('nombre') and d.get('tipo') in ('npc', 'monstruo'):
+                    d['nombre'] = _tr.campo('npc' if d['tipo'] == 'npc' else 'monstruo', d['ref'], 'nombre', d['nombre'])
+            return out + parches.spawns(self, mapa)
+        return self._c(('spawns', int(mapa)), f)
 
     def pos_generador(self, mapa, i):
         """u16[17] (位置, el TAG donde salen los monstruos) del generador `i` del .mpc; para las
@@ -479,11 +525,13 @@ class Contenido:
         def f():
             out = {}
             for r in self.q("select id, datos from items where categoria='卷軸'"):
+                if self.oculto('items', r['id']):
+                    continue
                 d = json.loads(r['datos'])
                 if str(d.get('動態資料1') or '').isdigit():
                     out.setdefault(int(d['動態資料1']), []).append(r['id'])
             return out
-        return self._c('libros', f)
+        return self._c(('libros', self.al2()), f)
 
     def ramas(self):
         """skill.xml: las pestanas de la ventana de habilidades (Warrior active
@@ -508,6 +556,9 @@ class Contenido:
     def quest(self, i):
         """Una mision de quest.xml: nombre, pasos (步驟01..08 con su 地點/承接),
         premios (獎勵金錢, 獎勵經驗, 獎勵報酬N; 獎勵方式 全拿 = todos, 擇一 = uno)."""
+        if self.oculto('quests', i):
+            return None
+
         def f():
             r = self.q1('select nombre, datos from quests where id=?', (int(i),))
             if not r:

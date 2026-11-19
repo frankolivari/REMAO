@@ -46,6 +46,8 @@ def catalogo(c):
     def f():
         out = []
         for r in c.q('select id, nombre, nivel, sprite, datos from monstruos order by id'):
+            if c.oculto('monstruos', r['id']):
+                continue
             d = json.loads(r['datos'] or '{}')
             if d.get('王') != '是':
                 continue
@@ -62,4 +64,4 @@ def catalogo(c):
             out.append({'id': r['id'], 'nombre': r['nombre'], 'nivel': r['nivel'], 'sprite': r['sprite'],
                         'mapa': (mapa or {}).get('nombre', ''), 'botin': tablas})
         return out
-    return c._c('jefes_catalogo', f)
+    return c._c(('jefes_catalogo', c.al2()), f)

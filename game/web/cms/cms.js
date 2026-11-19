@@ -56,7 +56,7 @@ const MENU = [
     ['contenido/quests', 'Quests'], ['contenido/npcs', 'NPCs'], ['contenido/mapas', 'Maps'], ['contenido/tiendas', 'NPC shops'],
     ['contenido/botin', 'Drop tables'], ['contenido/hechizos', 'Skills & spells'], ['contenido/textos', 'Texts (raw table)'], ['reglas', 'Rules']]],
   ['Translation', [['textos/item', 'Item texts'], ['textos/hechizo', 'Skill texts'], ['textos/msg', 'Dialogs & messages'],
-    ['textos/string', 'System strings'], ['textos/wnd', 'Window texts'], ['textos/mapa', 'Map names'], ['textos/quest', 'Quest names']]],
+    ['textos/string', 'System strings'], ['textos/wnd', 'Window texts'], ['textos/mapa', 'Map names'], ['textos/quest', 'Quest names'], ['textos/monstruo', 'Monster names'], ['textos/npc', 'NPC names']]],
   ['Website', [['noticias', 'News']]],
   ['Records', [['registro', 'Server log'], ['auditoria', 'Audit trail']]],
 ];
@@ -340,7 +340,7 @@ async function noticias(editar = null) {
 
 // la capa de textos (game/server/traducciones.py): el original del cliente, lo que se ve en el juego (limpieza +
 // glosario + traducciones.json) y la correccion propia del CMS, que pisa todo
-const TIPOS_TX = { item: 'Item texts', hechizo: 'Skill texts', msg: 'Dialogs & messages', string: 'System strings', wnd: 'Window texts', mapa: 'Map names', quest: 'Quest names' };
+const TIPOS_TX = { item: 'Item texts', hechizo: 'Skill texts', msg: 'Dialogs & messages', string: 'System strings', wnd: 'Window texts', mapa: 'Map names', quest: 'Quest names', monstruo: 'Monster names', npc: 'NPC names' };
 async function textosCms(tipo, q = '', pag = 0, solo = false) {
   const r = await api(`/api/cms/textos?tipo=${tipo}&q=${encodeURIComponent(q)}&pag=${pag}${solo ? '&solo=editados' : ''}`);
   const paginas = Math.ceil(r.total / 50);

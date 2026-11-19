@@ -23,14 +23,16 @@ def _cartas(c):
     """i (動態資料1) -> (dibujo, icono, string) de las tarjetas 表情卡."""
     def f():
         d = {}
-        for r in c.q("select datos from items where categoria='表情卡'"):
+        for r in c.q("select id, datos from items where categoria='表情卡'"):
+            if c.oculto('items', r['id']):
+                continue
             try:
                 j = json.loads(r['datos'] or '{}')
                 d.setdefault(int(j.get('動態資料1')), (int(j.get('動態資料2')), int(j.get('動態資料3')), int(j.get('動態資料4'))))
             except (TypeError, ValueError):
                 pass
         return d
-    return c._c('emote_cartas', f)
+    return c._c(('emote_cartas', c.al2()), f)
 
 
 def info(c, e):

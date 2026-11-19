@@ -9,7 +9,7 @@ Tres niveles, en este orden:
   3. los textos puntuales, por tipo e id: los del archivo (curados, van en el repo) y los del CMS (tabla traducciones de
      cms.db, editables por los GMs; pisan a los del archivo).
 Tipos: string, msg (textos del cliente), wnd (ventanas), item / hechizo (nombre, descripcion), mapa, quest (nombre,
-intro), npc (nombre).
+intro, paso1..8), monstruo y npc (nombre).
 """
 import json
 import pathlib

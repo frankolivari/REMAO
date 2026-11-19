@@ -351,6 +351,7 @@ TIPOS_TEXTO = {
     'item': ('items', ('nombre', 'descripcion')), 'hechizo': ('hechizos', ('nombre', 'descripcion')),
     'mapa': ('mapas', ('nombre',)), 'quest': ('quests', ('nombre',)), 'string': ('textos', ('texto',)),
     'msg': ('textos', ('texto',)), 'wnd': (None, ('title', 'tooltext', 'text')),
+    'monstruo': ('monstruos', ('nombre',)), 'npc': ('npcs', ('nombre',)),
 }
 
 

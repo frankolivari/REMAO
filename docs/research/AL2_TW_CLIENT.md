@@ -312,8 +312,14 @@ they say nothing about AL2.
 ## Plan: AL2 TW content as extra layers
 
 The idea: keep MAO 7.7.8.4 as the base (English, MAO's rates, everything REMAO has built and measured) and add AL2 TW
-**only where MAO has nothing**, in clearly marked layers that can be turned off. Nothing below has been done; the
-resource store and `content.db` are unchanged.
+**only where MAO has nothing**, in clearly marked layers that can be turned off.
+
+**Status (2026-11-19):** steps 1–3 are done as described in [DEVELOPMENT.md](../DEVELOPMENT.md#the-al2-tw-layer):
+the assets layer (`server/sources.py`, add-only plus the `.obd` / icon / brush / mount merges, the radar slash fix),
+the content import (`game/content/import_al2tw.py`, table `capas`) and the provisional English. AL2's `update22` is
+read too (2,009 of the new files are only in it). Measured after the import: 10,369 new paths, 15,945 sprite ids,
+map 378 renders with its NPCs and radar. Numbers are not rescaled yet (step 4), and the rest of the plan below still
+applies.
 
 ### 1. Assets: an `al2tw` source in the resource store
 
