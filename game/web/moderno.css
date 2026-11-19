@@ -742,3 +742,44 @@ html.moderno .lg-nav button.activa { color: var(--texto); background: rgba(var(-
 .lg-titulos { padding: 10px; border-radius: 12px; background: rgba(var(--rgb-claro), .3); margin-bottom: 6px; }
 .lg-titulos div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .lg-titulos button.activa { background: var(--acento); color: var(--acento-texto); }
+
+/* el diario (ui.js QuestsM) */
+.qd-cuerpo { display: grid; grid-template-columns: 290px 1fr; gap: 12px; height: min(470px, calc(100vh - 220px)); }
+.qd-lista { overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 3px; }
+html.moderno .qd-fila { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; text-align: left; padding: 7px 8px; border-radius: 9px; min-height: 0;
+  background: rgba(var(--rgb-hondo2), .45); border: 1px solid transparent; color: var(--texto); box-shadow: none; font: 12.5px var(--fuente); }
+html.moderno .qd-fila:hover { border-color: var(--borde-suave); }
+html.moderno .qd-fila.sel { background: rgba(var(--rgb-claro), .6); border-color: var(--acento); }
+.qd-fila small { grid-column: 2; color: var(--tenue); font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qd-nv { font: 700 10.5px/1.6 var(--fuente); color: var(--acento-claro); white-space: nowrap; }
+.qd-nv.grande { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(247, 165, 49, .18); }
+.qd-n { font-weight: 600; }
+html.moderno .qd-zona-n { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 4px; background: none; border: 0; box-shadow: none; min-height: 0;
+  color: var(--acento-claro); font: 700 11.5px var(--fuente); letter-spacing: .04em; text-align: left; }
+.qd-zona-n small { margin-left: auto; color: var(--tenue); }
+.qd-zona { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }
+.qd-filtros { display: flex; gap: 12px; padding: 8px 4px 2px; margin-top: auto; border-top: 1px solid var(--borde-suave); font-size: 12px; }
+.qd-det { overflow-y: auto; padding: 4px 6px 8px; display: flex; flex-direction: column; gap: 10px; }
+.qd-titulo { display: flex; align-items: center; gap: 10px; }
+.qd-titulo h3 { margin: 0; font: 700 16px var(--fuente); }
+.qd-donde { font-size: 12.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.qd-intro { font-size: 12.5px; line-height: 1.55; color: var(--texto); padding: 10px 12px; border-radius: 10px; background: rgba(var(--rgb-hondo2), .45); white-space: pre-line; }
+.qd-pasos { display: flex; flex-direction: column; gap: 4px; }
+.qd-paso { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: 9px; font-size: 12.5px; color: var(--tenue); }
+.qd-paso.actual { background: rgba(var(--rgb-claro), .45); color: var(--texto); }
+.qd-paso.hecho { opacity: .7; }
+.qd-punto { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--fuente);
+  background: rgba(var(--rgb-hondo2), .8); border: 1px solid var(--borde-suave); }
+.qd-paso.actual .qd-punto { background: var(--acento); color: var(--acento-texto); border-color: transparent; }
+.qd-paso.hecho .qd-punto { background: #3fa85e; color: #fff; border-color: transparent; }
+.qd-paso-t { flex: 1; } .qd-paso-t small { display: block; color: var(--tenue); font-size: 11px; margin-top: 2px; }
+.qd-premios { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--borde-suave); }
+.qd-premios-t { font: 700 11px var(--fuente); letter-spacing: .08em; text-transform: uppercase; color: var(--acento-claro); margin-right: 4px; }
+.qd-chip { padding: 3px 10px; border-radius: 999px; font: 700 12px var(--fuente); background: rgba(var(--rgb-hondo2), .6); }
+.qd-chip.exp { color: #e3c6ff; } .qd-chip.oro { color: var(--acento-claro); }
+.qd-item { position: relative; width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; background: rgba(var(--rgb-hondo2), .7); border: 1px solid var(--ranura-borde); }
+.qd-item img { max-width: 32px; max-height: 32px; image-rendering: pixelated; }
+.qd-item b { position: absolute; right: 2px; bottom: 0; font-size: 11px; text-shadow: 0 1px 2px #000; }
+.qd-vacio { padding: 18px 8px; font-size: 12.5px; line-height: 1.5; }
+.qd-seguir { font-size: 12px; }
+@media (max-width: 760px) { .qd-cuerpo { grid-template-columns: 1fr; height: auto; } }

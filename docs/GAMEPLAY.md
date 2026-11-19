@@ -56,6 +56,10 @@ Bindings are saved per browser with the rest of the settings.
 - **Modern** (default): themed translucent panels in the RE:AO style, eight colour themes, every HUD panel movable
   (double-click its header to reset), quest tracker with auto-tracking, world map (`M`), chat with tabs that
   select the channel, a whisper box and per-tab filters.
+- Modern windows rebuilt in HTML: the Item Mall (searchable, box contents with odds), the Angel Diary (steps with *Go*,
+  rewards, available quests by zone), Achievements (search, completion per category, medals, titles), Options with
+  Controls, enhancement inheritance; a loot feed and a level-up banner. The other windows use the original layouts
+  inside the modern frame.
 - **Classic**: the original windows of the client (`wnd01..08.xml`) drawn as in the game.
 - **Graphics**: HD-2D filter (depth of field, bloom, grading, vignette), HiDPI rendering, glass effect.
 

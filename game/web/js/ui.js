@@ -667,7 +667,59 @@ function QuestsWnd() {
   });
   return html`<${Wnd} id=${54000} clave="quests" x=${20} y=${130} arrastrable=${true} cerrar=${() => abrir('quests', false)} b=${b} />`;
 }
+// El diario en la interfaz moderna: las mismas dos pestanas (Received / Available), con los pasos de la mision elegida
+// (hecho / en curso / lo que falta, cada uno con su NPC y "Go"), los premios con iconos y los filtros de Available.
+function QuestsM() {
+  const pag = E.questPag || 0;
+  const disp = (E.questsDisp || []).filter((q) => (E.questBajos || !q.bajo) && (E.questRepet || !q.repetible));
+  const qs = E.quests || [];
+  const sel = pag === 0 ? (qs.find((q) => q.id === E.questSel) || qs[0]) : (disp.find((q) => q.id === E.questSelDisp) || disp[0]);
+  const zonas = new Map();
+  for (const q of disp) { const z = q.zona || 'Other'; if (!zonas.has(z)) zonas.set(z, []); zonas.get(z).push(q); }
+  const cerradas = (E.questZonasCerradas ||= {});
+  const fila = (q, onClick, sub) => html`<button class=${'qd-fila' + (q === sel ? ' sel' : '')} onClick=${onClick}>
+    <span class="qd-nv">${q.nivel ? `Lv ${q.nivel}` : ''}</span><span class="qd-n"><${Texto} t=${q.nombre} /></span>${sub ? html`<small><${Texto} t=${sub} /></small>` : ''}</button>`;
+  const pasos = (pag === 0 && sel && sel.pasos) || [];
+  const seguido = !(E.ventanas.seguimiento && E.ventanas.seguimiento.oculto);
+  return html`<${Ventana} id="quests" titulo="Angel Diary" ancho=${Math.min(760, innerWidth - 30)} x0=${20} y0=${110} cerrar=${() => abrir('quests', false)}>
+    <div class="qd">
+      <div class="m-pestanas"><button class=${pag === 0 ? 'activa' : ''} onClick=${() => { E.questPag = 0; avisar(); }}>In progress (${qs.length})</button>
+        <button class=${pag === 1 ? 'activa' : ''} onClick=${() => { E.questPag = 1; avisar(); }}>Available (${disp.length})</button></div>
+      <div class="qd-cuerpo">
+        <div class="qd-lista">
+          ${pag === 0 ? (qs.length ? qs.map((q) => fila(q, () => { E.questSel = q.id; avisar(); }, ((q.pasos || []).find((p) => p.actual) || {}).texto))
+            : html`<div class="tenue qd-vacio">No quests in progress. Open <b>Available</b> to find one, or talk to the NPCs with a mark over their head.</div>`)
+            : [...zonas].map(([z, l]) => html`<div class="qd-zona"><button class="qd-zona-n" onClick=${() => { cerradas[z] = !cerradas[z]; avisar(); }}>
+                <span>${cerradas[z] ? '▸' : '▾'}</span>${z}<small>${l.length}</small></button>
+                ${cerradas[z] ? '' : l.map((q) => fila(q, () => { E.questSelDisp = q.id; avisar(); }))}</div>`)}
+          ${pag === 1 && !disp.length ? html`<div class="tenue qd-vacio">No quests available at your level.</div>` : ''}
+          ${pag === 1 ? html`<div class="qd-filtros">
+            <label class="fila"><input type="checkbox" checked=${!!E.questBajos} onChange=${() => { E.questBajos = !E.questBajos; avisar(); }} /> Low level</label>
+            <label class="fila"><input type="checkbox" checked=${!!E.questRepet} onChange=${() => { E.questRepet = !E.questRepet; avisar(); }} /> Repeatable</label></div>` : ''}
+        </div>
+        <div class="qd-det">${sel ? html`
+          <div class="qd-titulo"><span class="qd-nv grande">${sel.nivel ? `Lv ${sel.nivel}` : ''}</span><h3><${Texto} t=${sel.nombre} /></h3></div>
+          ${pag === 1 && (sel.npc || sel.lugar) ? html`<div class="qd-donde">Starts with <b>${sel.npc || '—'}</b>${sel.lugar ? html` in <b>${sel.lugar}</b>` : ''}
+            ${sel.npc ? html`<button class="chico" onClick=${() => seguirNpc(sel.npc, sel.lugar)}>Go</button>` : ''}</div>` : ''}
+          ${sel.intro ? html`<div class="qd-intro"><${Texto} t=${sel.intro} /></div>` : ''}
+          ${pasos.length ? html`<div class="qd-pasos">${pasos.map((p, i) => html`<div class=${'qd-paso' + (p.hecho ? ' hecho' : p.actual ? ' actual' : '')}>
+            <span class="qd-punto">${p.hecho ? '✓' : i + 1}</span><span class="qd-paso-t"><${Texto} t=${p.texto} />
+            ${p.actual && p.npc ? html`<small>${p.npc}${p.lugar ? ` · ${p.lugar}` : ''}</small>` : ''}</span>
+            ${p.actual && p.npc ? html`<button class="chico" onClick=${() => seguirNpc(p.npc, p.lugar)}>Go</button>` : ''}</div>`)}</div>` : ''}
+          ${sel.oro || sel.exp || (sel.premios || []).length ? html`<div class="qd-premios"><span class="qd-premios-t">Rewards</span>
+            ${sel.exp ? html`<span class="qd-chip exp">${sel.exp.toLocaleString('en-US')} EXP</span>` : ''}
+            ${sel.oro ? html`<span class="qd-chip oro">${sel.oro.toLocaleString('en-US')} Silver</span>` : ''}
+            ${(sel.premios || []).map((it) => html`<span class="qd-item" onMouseMove=${(ev) => tip(ev, tipItem(it))} onMouseLeave=${() => tip(null)}>
+              <img src=${iconoItem(it.icono)} />${it.cant > 1 ? html`<b>${it.cant}</b>` : ''}</span>`)}</div>` : ''}
+          ${pag === 0 ? html`<label class="fila qd-seguir"><input type="checkbox" checked=${seguido}
+            onChange=${() => { const v = (E.ventanas.seguimiento ||= {}); v.oculto = !v.oculto; avisar(); }} /> Show the quest tracker</label>` : ''}`
+          : html`<div class="tenue qd-vacio">Select a quest.</div>`}</div>
+      </div>
+    </div>
+  </${Ventana}>`;
+}
 function Quests() {
+  if (esModerno()) return html`<${QuestsM} />`;
   if (UI.listo) return html`<${QuestsWnd} />`;
   return html`<${Ventana} id="quests" titulo="Quests" ancho=${340} x0=${20} y0=${130}>
     ${!E.quests.length ? html`<div class="tenue">No quests in progress. Talk to the NPCs of Celestial Athens.</div>` : ''}
