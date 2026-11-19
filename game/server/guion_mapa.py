@@ -281,7 +281,20 @@ def accion(s, cod, a, o):
                                          any(abs(e.x - x) <= 2 and abs(e.y - y) <= 2 for x, y in pts)):
                 mapa.quitar(e)
         return False
-    if cod in (59, 105, 108, 119, 123, 2, 0):    # ranking, fuegos, logros, nombre del dialogo: no hay
+    if cod == 123:                                # INCREASE_FINISH_STAGE_BY_KILLER [objetivo]
+        # el que mato al objeto del evento suma una "pasada" de ese objeto (por id de monstruo); la lee 112.
+        # (h) el objetivo (ComboTarget2) no se distingue: cuenta el que lo disparo.
+        mid = str((getattr(o, 'm', None) or {}).get('id') or getattr(o, 'ref', 0) or 0)
+        d = s.p.setdefault('pasadas', {})
+        d[mid] = int(d.get(mid) or 0) + 1
+        return False
+    if cod == 112 and len(a) >= 3:                # SET_MSGARGByID [n, que, objeto]: %n del dialogo
+        # que = 1: cuantas "pasadas" (123) tiene el jugador de ese objeto (el unico uso: 55059 "You have currently
+        # passed %1 Oracle Gate challenges", objeto 588 Oracle King). Los otros valores de ComboMsgArgbyID no se usan.
+        if a[1] == 1:
+            s.__dict__.setdefault('msg_args', {})[a[0]] = str(int((s.p.get('pasadas') or {}).get(str(a[2])) or 0))
+        return False
+    if cod in (59, 105, 108, 119, 2, 0):         # ranking, fuegos, logros, nombre del dialogo: no hay
         return False
     if cod not in _avisados:
         _avisados.add(cod)

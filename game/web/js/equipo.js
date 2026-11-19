@@ -271,6 +271,48 @@ export function VentanaEquipo({ Ventana }) {
     setNombre(''); setPorNombre(false);
   };
   const lleno = hay && eq.miembros.length >= (eq.max || 5);
+  if (document.documentElement.classList.contains('moderno')) {
+    const fl = (etq, valor, menos, mas) => html`<div class="tq-aj"><span>${etq}</span><div class="tq-flechas">
+      <button class="secundario" disabled=${!editable} onClick=${menos}>‹</button><span>${valor}</span>
+      <button class="secundario" disabled=${!editable} onClick=${mas}>›</button></div></div>`;
+    const pct = (v, m) => Math.max(0, Math.min(100, (100 * (v || 0)) / Math.max(1, m || 1)));
+    return html`<${Ventana} id="equipo" titulo=${hay ? `Team · ${eq.miembros.length} / ${eq.max || 5}` : 'Team'} ancho=${420}>
+      <div class="tq">
+        ${hay ? html`<div class="tq-miembros">${eq.miembros.map((x) => html`<div class=${'tq-m' + (x.aqui || x.yo ? '' : ' lejos')}>
+            <span class="tq-cap">${x.nombre === eq.lider ? '♛' : ''}</span>
+            <div><b>${x.nombre}${x.yo ? ' (you)' : ''}</b><small>Lv ${x.nivel}${x.conectado ? (x.aqui || x.yo ? '' : ` · ${x.mapa_nombre}`) : ' · offline'}</small></div>
+            <div class="tq-barras"><div class="eq-barra hp"><div style=${`width:${pct(x.hp, x.hp_max)}%`}></div></div>
+              <div class="eq-barra mp"><div style=${`width:${pct(x.mp, x.mp_max)}%`}></div></div></div>
+            <div class="tq-acc">${lider && !x.yo ? html`<button class="secundario" title="Make captain" onClick=${() => mandar({ t: 'equipo_lider', nombre: x.nombre })}>♛</button>
+              <button class="secundario" title="Kick out" onClick=${() => mandar({ t: 'equipo_echar', nombre: x.nombre })}>✕</button>` : ''}</div></div>`)}</div>`
+          : html`<div class="tenue chico-txt">You are not in a team. Invite players by name, click them in the world, or put up a recruiting sign.</div>`}
+        <h5>Settings${editable ? '' : ' (captain only)'}</h5>
+        <div class="tq-ajustes">
+          ${fl('Loot and EXP', MODOS[modo], () => cambiarModo(-1), () => cambiarModo(1))}
+          ${fl('Difficulty', DIFS[a.dificultad] || DIFS[0], () => ajustar('dificultad', (a.dificultad + 2) % 3), () => ajustar('dificultad', (a.dificultad + 1) % 3))}
+          ${fl('Min. level', a.nivel, () => nivel(-1), () => nivel(1))}
+          ${fl('Party size', a.personas, () => personas(-1), () => personas(1))}
+          <label class="tq-aj"><span>Password</span><input maxLength="8" value=${a.clave || ''} disabled=${!editable} onKeyDown=${(ev) => ev.stopPropagation()} onChange=${(ev) => ajustar('clave', ev.target.value)} /></label>
+          <label class="tq-aj"><span>Sign message</span><input maxLength="16" value=${a.mensaje || ''} disabled=${!editable} onKeyDown=${(ev) => ev.stopPropagation()} onChange=${(ev) => ajustar('mensaje', ev.target.value)} /></label>
+        </div>
+        <div class="tq-invitar"><input maxLength="12" placeholder="Player name" value=${nombre} disabled=${hay && (!lider || lleno)}
+            onInput=${(ev) => setNombre(ev.target.value)} onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') invitarNombre(); }} />
+          <button class="principal" disabled=${(hay && (!lider || lleno)) || !nombre.trim()} onClick=${invitarNombre}>Invite</button>
+          <button class=${E.cursorEquipo === 'invitar' ? 'activo' : 'secundario'} disabled=${hay && (!lider || lleno)} title="Then click a player in the world"
+            onClick=${() => { E.cursorEquipo = E.cursorEquipo === 'invitar' ? null : 'invitar'; if (E.cursorEquipo) aviso('Click the player you want to invite.', 'sistema'); avisar(); }}>Pick…</button></div>
+        <div class="tq-botones">
+          <button class=${E.reclutando ? 'activo' : 'secundario'} disabled=${hay && (!lider || lleno)}
+            onClick=${() => mandar(E.reclutando ? { t: 'reclutar', si: false }
+              : { t: 'reclutar', si: true, modo, dificultad: a.dificultad, nivel: a.nivel, personas: a.personas, clave: a.clave || '', mensaje: a.mensaje || '' })}>
+            ${E.reclutando ? 'Stop recruiting' : 'Recruit'}</button>
+          <button class="secundario" onClick=${() => mandar({ t: 'reiniciar_copias' })} title="Close your instances that have nobody inside">Reset instances</button>
+          <span class="espacio" style="flex:1"></span>
+          ${hay ? html`<button class="secundario" onClick=${() => mandar({ t: 'equipo_salir' })}>Leave</button>` : ''}
+          ${hay && lider ? html`<button class="peligro" onClick=${() => mandar({ t: 'equipo_disolver' })}>Disband</button>` : ''}
+        </div>
+      </div>
+    </${Ventana}>`;
+  }
   return html`<${Ventana} id="equipo" titulo="Team" ancho=${300}>
     <div class="eq-ventana">
       <div class="eq-sub">Team settings</div>

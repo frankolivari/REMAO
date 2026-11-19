@@ -302,7 +302,7 @@ class Sesion:
         if int(mid) == _guard.MAPA:                 # el Guardian: cada gremio en su copia (msg 57659)
             g = _gremio.de(self)
             if not g:
-                self.aviso(self.c.msg(57659) or 'You need a guild to enter.', 'malo')
+                self.aviso(self._msg(57659) or 'You need a guild to enter.', 'malo')
                 return False
             gremio_copia = g['id']
         nueva = etapa and otra is None and self.mundo.copia_viva(mid, self.p.get('id')) is None
@@ -616,7 +616,7 @@ class Sesion:
             if destino:
                 validos.add(destino)
             ops.append({'id': f'g:{destino}' if destino else 'cerrar',
-                        'texto': self.c.msg(msg, nombre) or ('...' if destino else 'Goodbye.')})
+                        'texto': self._msg(msg, nombre) or ('...' if destino else 'Goodbye.')})
         if not n.opciones and n.sig:
             validos.add(n.sig)
             ops.append({'id': f'g:{n.sig}', 'texto': 'Next'})
@@ -626,7 +626,7 @@ class Sesion:
         if not o.id:
             self.dlg['suelto'] = o                  # piso / cartel: el cliente contesta con npc 0
         msg = {'t': 'dialogo', 'npc': o.id, 'nombre': o.nombre, 'sprite': getattr(o, 'sprite', 0), 'cara': n.cara,
-               'texto': self.c.msg(n.msg, nombre) if n.msg else '', 'opciones': ops}
+               'texto': self._msg(n.msg, nombre) if n.msg else '', 'opciones': ops}
         pr = getattr(self, '_premios', None)
         if pr:
             msg['premios'] = [dict(_items.info(self.c, it) or {}, cant=k) for it, k in pr]
@@ -673,6 +673,13 @@ class Sesion:
             if self.acciones(o, accs):
                 break
         return hizo
+
+    def _msg(self, i, nombre=''):
+        """Un texto de dialogo con %1 = nombre y los %n que puso SET_MSGARGByID (112)."""
+        t = self.c.msg(i, '\x00')
+        for k, v in (getattr(self, 'msg_args', None) or {}).items():
+            t = t.replace(f'%{k}', v)
+        return t.replace('\x00', nombre)
 
     def acciones(self, o, acciones):
         """Hace las acciones (setting/eventdef.xml, EVENT_ACT_*). True si el

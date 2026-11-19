@@ -261,6 +261,35 @@ function GremioWnd() {
       elegir=${(n) => mandar({ t: 'gremio', ev: 17, b: n })} cerrar=${() => { w.logos = false; avisar(); }} />` : ''}`;
 }
 
+// la interfaz moderna: crear un gremio (nombre + uno de los 12 emblemas a la vista) y la invitacion como tarjeta
+function CrearM() {
+  const c = E.gremioCrear;
+  if (!c) return null;
+  const cerrar = () => { E.gremioCrear = null; avisar(); };
+  const crear = () => { if (c.nombre.trim()) mandar({ t: 'gremio_crear', nombre: c.nombre.trim(), logo: c.logo }); };
+  return html`<div class="m-velo" onMouseDown=${cerrar}></div>
+    <div class="m-confirmar" style=${`left:${innerWidth / 2 - 180}px;top:${innerHeight / 2 - 170}px;width:360px`}>
+      <div class="t">Create a guild</div>
+      <div class="tenue chico-txt" style="margin:4px 0 8px">Founder: <b>${c.fundador}</b></div>
+      <input autofocus maxLength="12" placeholder="Guild name (max. 12)" value=${c.nombre} style="width:100%"
+        onInput=${(ev) => { c.nombre = ev.target.value.slice(0, 12); avisar(); }} onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') crear(); }} />
+      <div class="gc-emblemas">${Array.from({ length: 12 }, (_, i) => html`<button class=${'gc-emb' + (c.logo === i + 1 ? ' sel' : '')}
+        onClick=${() => { c.logo = i + 1; avisar(); }}><img src=${iconoUI(800 + i + 1)} /></button>`)}</div>
+      <div class="botones"><button class="secundario" onClick=${cerrar}>Cancel</button>
+        <button class="principal" disabled=${!c.nombre.trim()} onClick=${crear}>Create</button></div>
+    </div>`;
+}
+function InvitacionM() {
+  const i = E.gremioInv;
+  if (!i) return null;
+  const responder = (si) => { mandar({ t: 'gremio', ev: 1, b: si ? 1 : 0 }); E.gremioInv = null; avisar(); };
+  return html`<div class="m-confirmar" style=${`left:${innerWidth / 2 - 160}px;top:${innerHeight / 2 - 110}px;width:320px`}>
+    <div class="t">Guild invitation</div><div style="margin:6px 0 10px;white-space:pre-line">${String(i.texto || '').replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '')}</div>
+    <div class="botones"><button class="secundario" onClick=${() => responder(false)}>Decline</button>
+      <button class="principal" onClick=${() => responder(true)}>Join</button></div></div>`;
+}
+
 export function GremioWnds() {
+  if (esModerno()) return html`<${CrearM} /><${InvitacionM} /><${GremioWnd} />`;
   return html`<${CrearWnd} /><${InvitacionWnd} /><${GremioWnd} />`;
 }

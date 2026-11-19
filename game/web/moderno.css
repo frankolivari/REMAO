@@ -1115,7 +1115,7 @@ html.moderno .fb-receta.bajo { opacity: .5; }
 .pm-pb span { flex: 1; }
 .pm-form-der .seg button { flex: 1; }
 @media (max-width: 700px) { .pm, .pm-form { grid-template-columns: 1fr; } .pm-form-izq { width: auto; } }
-.pm-marcos { position: fixed; left: 18px; top: 112px; display: flex; gap: 8px; z-index: 6; }
+.pm-marcos { position: fixed; left: 342px; top: 22px; display: flex; gap: 8px; z-index: 6; }
 .pm-marco { position: relative; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 3px;
   background: conic-gradient(var(--c) var(--p), rgba(0,0,0,.45) 0); box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .15s; }
 .pm-marco:hover { transform: translateY(-2px); }
@@ -1441,3 +1441,37 @@ html.moderno .ac-v.mia, html.moderno .ac-f.mia { box-shadow: 0 0 0 2px var(--ace
   background: radial-gradient(circle at 35% 35%, #fff4b0, #f0b429); color: #5b3a00; box-shadow: 0 0 18px rgba(240, 180, 41, .5); }
 .ac-icono { vertical-align: middle; image-rendering: pixelated; margin: 0 2px; }
 .ac-icono-n { font-weight: 600; margin-right: 4px; }
+
+/* ---- equipo: marcos y ventana */
+html.moderno .eq-marcos { top: 116px; left: 12px; gap: 6px; }
+html.moderno .eq-marco { width: 190px; border-radius: 12px; border: 1px solid var(--borde-suave); padding: 5px 8px 5px 5px;
+  background: linear-gradient(rgba(var(--rgb-hondo), .82), rgba(var(--rgb-hondo2), .82)); backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+html.moderno .eq-marco.elegido { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento), 0 4px 14px rgba(0,0,0,.3); }
+html.moderno .eq-retrato { border-radius: 9px; border: none; background: radial-gradient(circle at 50% 35%, #2a5560, #0e2a31); }
+html.moderno .eq-barra { height: 6px; border: none; border-radius: 999px; background: rgba(0,0,0,.4); }
+html.moderno .eq-barra.hp > div { background: linear-gradient(90deg, #f87171, #dc2626); }
+html.moderno .eq-barra.mp > div { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+html.moderno .eq-capitan { color: #ffe066; }
+html.moderno .eq-menu { background: rgba(var(--rgb-hondo), .96); border: 1px solid var(--borde-suave); border-radius: 12px; padding: 6px; }
+html.moderno .eq-menu-titulo { color: var(--acento-claro); border-bottom-color: var(--borde-suave); }
+.tq { display: flex; flex-direction: column; gap: 10px; }
+.tq h5 { margin: 0; font: 700 10.5px var(--fuente); text-transform: uppercase; letter-spacing: .06em; color: var(--tenue); }
+.tq-miembros { display: flex; flex-direction: column; gap: 4px; }
+.tq-m { display: grid; grid-template-columns: 18px 1fr 90px auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(var(--rgb-hondo2), .5); font-size: 12.5px; }
+.tq-m.lejos { opacity: .6; }
+.tq-m .tq-cap { color: #ffe066; }
+.tq-m small { color: var(--tenue); display: block; font-size: 10.5px; }
+.tq-barras { display: flex; flex-direction: column; gap: 3px; }
+.tq-acc { display: flex; gap: 3px; }
+html.moderno .tq-acc button { padding: 2px 7px; min-height: 0; height: 24px; font-size: 11px; }
+.tq-ajustes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.tq-aj { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--tenue); }
+.tq-aj .tq-flechas { display: flex; align-items: center; gap: 4px; color: var(--texto, #fff); font-size: 12.5px; }
+.tq-aj .tq-flechas span { flex: 1; text-align: center; }
+html.moderno .tq-aj .tq-flechas button { width: 26px; height: 26px; min-height: 0; padding: 0; }
+.tq-invitar { display: flex; gap: 6px; } .tq-invitar input { flex: 1; }
+.tq-botones { display: flex; flex-wrap: wrap; gap: 6px; }
+.gc-emblemas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 10px 0; }
+html.moderno .gc-emb { aspect-ratio: 1; height: auto; min-width: 0; width: 100%; padding: 2px; border-radius: 10px; background: rgba(var(--rgb-hondo2), .7); border: 1px solid var(--borde-suave); }
+html.moderno .gc-emb.sel { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(247, 165, 49, .35); }
+.gc-emb img { width: 100%; height: 100%; object-fit: contain; }

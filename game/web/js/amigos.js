@@ -64,6 +64,50 @@ export function abrirAmigos(tab = 2302) {
 }
 
 // ------------------------------------------------------------------ las ventanitas de confirmar
+// En la interfaz moderna: el mismo pedido como una tarjeta (titulo, texto, botones; elegir pareja con flechas).
+function DialogoM() {
+  const u = st();
+  const d = u.dlg;
+  if (!d) return null;
+  const cerrar = () => { u.dlg = null; avisar(); };
+  const hacer = (f) => () => { f(); cerrar(); };
+  const limpio = (t) => String(t || '').replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '').replace(/\\n/g, '\n');
+  let titulo = '', cuerpo = '', bot = [];
+  if (d.tipo === 'pedido') { titulo = 'Friend request'; cuerpo = limpio(d.texto);
+    bot = [['Decline', () => mandar({ t: 'amigo_responder', ok: false })], ['Accept', () => mandar({ t: 'amigo_responder', ok: true }), 'principal']]; }
+  else if (d.tipo === 'amor_pedido') { titulo = 'Love diary'; cuerpo = limpio(d.texto);
+    bot = [['Decline', () => mandar({ t: 'amor', cod: 3 })], ['Accept', () => mandar({ t: 'amor', cod: 2 }), 'principal']]; }
+  else if (d.tipo === 'amor_romper') { titulo = 'Say goodbye'; cuerpo = 'Are you sure you want to say goodbye?';
+    bot = [['Cancel', () => {}], ['Say goodbye', () => mandar({ t: 'amor', cod: 6, arg: d.id }), 'peligro']]; }
+  else if (d.tipo === 'amor_propuesta') { titulo = 'A proposal'; cuerpo = limpio(d.texto);
+    bot = [['Not now', () => mandar({ t: 'amor', cod: 10 })], ['Yes, I do', () => mandar({ t: 'amor', cod: 9 }), 'principal']]; }
+  else if (d.tipo === 'amor_casar') {
+    const n = d.lista.length, sel = d.lista[((d.i % n) + n) % n];
+    titulo = 'Propose to…';
+    cuerpo = html`<div class="tq-aj"><div class="tq-flechas"><button class="secundario" onClick=${() => { d.i -= 1; avisar(); }}>‹</button>
+      <span><b>${sel ? sel.nombre : '—'}</b></span><button class="secundario" onClick=${() => { d.i += 1; avisar(); }}>›</button></div></div>`;
+    bot = [['Cancel', () => mandar({ t: 'amor', cod: 11 })], ['Propose', () => { if (sel) mandar({ t: 'amor', cod: 8, nombre: sel.nombre }); }, 'principal']];
+  } else if (d.tipo === 'agregar') {
+    titulo = 'Add a friend';
+    cuerpo = html`<input autofocus maxLength="12" placeholder="Player name" value=${u.nombre || ''} style="width:100%"
+      onInput=${(ev) => { u.nombre = ev.target.value; }} onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') { if (u.nombre.trim()) mandar({ t: 'amigo_invitar', nombre: u.nombre.trim() }); cerrar(); } }} />`;
+    bot = [['Cancel', () => {}], ['Add', () => { if ((u.nombre || '').trim()) mandar({ t: 'amigo_invitar', nombre: u.nombre.trim() }); }, 'principal']];
+  } else if (d.tipo === 'borrar') { titulo = 'Remove friend'; cuerpo = limpio(d.texto); bot = [['Cancel', () => {}], ['Remove', () => mandar({ t: 'amigo_borrar', id: d.id }), 'peligro']]; }
+  else if (d.tipo === 'negra') { titulo = 'Block'; cuerpo = limpio(d.texto); bot = [['Cancel', () => {}], ['Block', () => mandar({ t: 'negra', nombre: d.nombre }), 'peligro']]; }
+  else if (d.tipo === 'quitar') { titulo = 'Unblock'; cuerpo = limpio(d.texto); bot = [['Cancel', () => {}], ['Unblock', () => mandar({ t: 'negra', nombre: d.nombre, quitar: true }), 'principal']]; }
+  else if (d.tipo === 'borrar_correo') { titulo = 'Delete mail'; cuerpo = 'Delete this mail?'; bot = [['Cancel', () => {}], ['Delete', () => mandar({ t: 'correo', accion: 'borrar', id: d.id }), 'peligro']]; }
+  else if (d.tipo === 'mib') { titulo = 'Block sender'; cuerpo = limpio(d.texto); bot = [['Cancel', () => {}], ['Block', () => mandar({ t: 'negra', nombre: d.nombre }), 'peligro']]; }
+  else if (d.tipo === 'estado') {
+    titulo = 'Your status';
+    cuerpo = html`<div class="tq-botones">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => html`<button class="secundario chico" onClick=${() => { mandar({ t: 'amigo_estado', estado: k }); cerrar(); }}>${T(301 + k) || k}</button>`)}</div>`;
+    bot = [['Close', () => {}]];
+  } else return null;
+  return html`<div class="m-velo" onMouseDown=${cerrar}></div>
+    <div class="m-confirmar" style=${`left:${innerWidth / 2 - 160}px;top:${innerHeight / 2 - 100}px;width:320px`}>
+      <div class="t">${titulo}</div><div style="margin:6px 0 10px;white-space:pre-line">${cuerpo}</div>
+      <div class="botones">${bot.map(([t, f, cl]) => html`<button class=${cl || 'secundario'} onClick=${hacer(f)}>${t}</button>`)}</div>
+    </div>`;
+}
 function Dialogo() {
   const u = st();
   const d = u.dlg;
@@ -206,7 +250,7 @@ export function AmigosWnd() {
   const u = st();
   if (esModerno()) {
     if (u.tab === 3201 && E.correoPedir) { E.correoPedir = false; mandar({ t: 'correo', accion: 'lista' }); }
-    return html`<div>${UI.listo ? html`<${Dialogo} />` : ''}${E.ventanas.amigos && E.ventanas.amigos.abierta ? html`<${SocialM} />` : ''}</div>`;
+    return html`<div><${DialogoM} />${E.ventanas.amigos && E.ventanas.amigos.abierta ? html`<${SocialM} />` : ''}</div>`;
   }
   if (!UI.listo) return null;
   const out = [html`<${Dialogo} />`];
