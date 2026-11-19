@@ -72,7 +72,8 @@ Bindings are saved per browser with the rest of the settings.
   silver, *Compare*), the Boss Book (search, kills per difficulty, 9 / 99 / 999 medals, loot per difficulty), Star
   Cores (astrolabe ring, storage, upgrade; divination with the five numerals, results and bingo; exchange recipes),
   token exchanges (what each prize needs, quantity steppers, search), Repair (durability bars and costs), Angel Baby
-  (switches and skill slots per profile, Start / Stop, log), pet reincarnation, secrets and fantasy beast eggs, the
+  (switches and skill slots per profile, Start / Stop, log, the town supply run with its buy and loot lists), pet
+  feeding and resurrection, the pet behaviour menu, potential soups, pet reincarnation, secrets and fantasy beast eggs, the
   Cherubian Academy (multiple choice with the 16-square roulette explained, item questions shown with their icons and
   names, helpers with their price, ranking; True or False with sign-up banner and results), Options with Controls,
   enhancement inheritance; a loot feed and a level-up banner. The other windows use the original layouts inside the

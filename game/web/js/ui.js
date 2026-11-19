@@ -37,6 +37,7 @@ import { RobotWnd } from './robot.js';
 import { RefuerzoWnd, empezarRefuerzo, empezarCursor, clicRefuerzo, cancelarRefuerzo } from './refuerzo.js';
 import { MarcosEquipo, MenusEquipo, InvitacionEquipo, VentanaEquipo, PedidosEquipo, abrirEquipo } from './equipo.js';
 import { esModerno, aplicarTema, HudModerno, BolsaM, OpcionesM, EmergentesModernos, MapaGrande, seguirNpc } from './moderno.js';
+import { ACCIONES, tecla, nombreTecla } from './teclas.js';
 
 export const html = htm.bind(h);
 
@@ -892,14 +893,12 @@ function Ayuda() {
       <li><b>Click a monster</b> to attack it, <b>an NPC</b> to talk. <b>Tab</b> selects the nearest monster, <b>Space</b> attacks it.</li>
       <li>Click the <b>minimap</b> to walk there.</li>
       <li>Walk onto the <b>glowing floor points</b> to change map. The one in the south-east of Celestial Athens opens the world map.</li>
-      <li><b>B</b> backpack, <b>C</b>/<b>E</b> character, <b>S</b>/<b>K</b> skills, <b>Q</b> quests, <b>M</b> map, <b>G</b> team, <b>F</b> friends, <b>W</b> guild,
-        <b>P</b> pets, <b>I</b> Item Mall, <b>H</b> achievements, <b>O</b> crafting, <b>X</b> decomposition, <b>N</b> emotes, <b>T</b> trade, <b>L</b> monster manual,
-        <b>Y</b> stars, <b>R</b> Angel Baby, <b>U</b> gold exchange, <b>Z</b> or <b>Insert</b> sit, <b>Esc</b> close / options, <b>Enter</b> chat.</li>
+      <li>${ACCIONES.filter(([id]) => !/^barra/.test(id)).map(([id, nombre], i) => html`${i ? ', ' : ''}<b>${nombreTecla(tecla(id))}</b> ${nombre}`)}; <b>Esc</b> close / options, <b>Enter</b> chat.</li>
       <li><b>1–0</b>, <b>-</b>, <b>=</b> (or <b>F1–F12</b>) use the skills on the bar. All keys can be changed in <b>Options → Controls</b> (presets: single letters, or Alt + letter like the original). Attack skills hit your target (or the monster under the mouse); ground skills like Rush go where the mouse points.</li>
       <li>Defeating monsters gives <b>skill experience</b> to upgrade active skills (the <b>+</b> next to a skill); each level up gives a <b>skill point</b> for passives. New skills come from skill books (Skill Vendor).</li>
       <li><b>Secret skills</b> come from secret scrolls: put them in a <b>Mysteries</b> slot (List of mysteries) to use them. Passive Mysteries slots open at level 100.</li>
       <li>At level 80, go to the <b>Eye of the Sky</b> to take an advanced class: its skills appear in the <b>2nd Job</b> tab.</li>
-      <li><b>P</b> opens the <b>Team</b> window. <b>Right click a player</b> to invite them; teammates show on the left (click a frame to target them for support skills, double click to walk to them). Type <b>/t message</b> or switch the chat to <b>Team</b> to talk to your team.</li>
+      <li><b>${nombreTecla(tecla('equipo'))}</b> opens the <b>Team</b> window. <b>Right click a player</b> to invite them; teammates show on the left (click a frame to target them for support skills, double click to walk to them). Type <b>/t message</b> or switch the chat to <b>Team</b> to talk to your team.</li>
       <li><b>Right click</b>: stop. <b>Esc</b> closes windows and drops the target.</li>
     </ul>
   </${Ventana}>`;
