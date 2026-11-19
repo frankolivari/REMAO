@@ -318,8 +318,8 @@ The idea: keep MAO 7.7.8.4 as the base (English, MAO's rates, everything REMAO h
 the assets layer (`server/sources.py`, add-only plus the `.obd` / icon / brush / mount merges, the radar slash fix),
 the content import (`game/content/import_al2tw.py`, table `capas`) and the provisional English. AL2's `update22` is
 read too (2,009 of the new files are only in it). Measured after the import: 10,369 new paths, 15,945 sprite ids,
-map 378 renders with its NPCs and radar. Numbers are not rescaled yet (step 4), and the rest of the plan below still
-applies.
+map 378 renders with its NPCs and radar. Step 4 is done for quests and stages (the factors below, kept in `datos._al2tw_oficial`); drops keep AL2's tables.
+The way in is AL2's own: Undersea Mystery City (367) opens the world map 50 (372–375), and 375 leads to Volsung (378).
 
 ### 1. Assets: an `al2tw` source in the resource store
 

@@ -183,6 +183,34 @@ def aplicar_en(base):
     return n
 
 
+# Los numeros de MAO (AL2_TW_CLIENT.md, "MAO's own changes to the numbers"): en las filas que tienen los dos clientes,
+# el update22 de MAO multiplica los premios de las misiones (EXP x10, oro x15, EXP de habilidad x20) y de las etapas
+# (x10). Las filas nuevas de AL2 TW traen los valores oficiales: se escalan igual para que entren en la economia de MAO.
+FACTORES = {'quests': {'獎勵經驗': 10, '獎勵金錢': 15, '獎勵技能經驗': 20},
+            'mapas': {'副本經驗': 10, '副本金錢': 10, '副本經驗2': 10}}
+
+
+def escalar(db):
+    n = 0
+    for tabla, campos in FACTORES.items():
+        for i, datos in db.execute(f'select id, datos from {tabla}').fetchall():
+            d = json.loads(datos or '{}')
+            orig = {}
+            for k, f in campos.items():
+                try:
+                    v = float(d.get(k) or 0)
+                except (TypeError, ValueError):
+                    continue
+                if v:
+                    orig[k] = d[k]
+                    d[k] = str(int(v * f))
+            if orig:
+                d['_al2tw_oficial'] = orig
+                db.execute(f'update {tabla} set datos=? where id=?', (json.dumps(d, ensure_ascii=False), i))
+                n += 1
+    print('  escalados:', n)
+
+
 def importar():
     con = sqlite3.connect(f'file:{CORPUS_AL2}?mode=ro', uri=True)
     con.row_factory = sqlite3.Row
@@ -206,6 +234,7 @@ def importar():
         print(p)
         pasos[p](con, nueva)
         nueva.commit()
+    escalar(nueva)
     agregado = {}
 
     def anotar(tabla, i):

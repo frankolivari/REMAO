@@ -74,6 +74,8 @@ The Taiwanese client of 天使之戀2 (AL2 TW 8.1.2.1, [survey](research/AL2_TW_
 - **Translation**: the rows are Traditional Chinese. `game/content/al2tw_en.json` holds the provisional English
   (names, descriptions, quest and dialogue text, made with MAO's English as translation memory); the import writes
   it into the rows and keeps the Chinese in `datos._zh`. GMs correct names from the CMS (*Translation*).
+- **Numbers**: quest and stage rewards are multiplied like MAO's update22 did to its own rows (`FACTORES` in the
+  import; AL2's official values stay in `datos._al2tw_oficial`).
 - **On / off**: the rule `al2tw_activo` (CMS → Rules, off by default). Off, the layer's maps, quests,
   achievements, Item Mall entries, boss list entries and card / scroll / emote lists are hidden; items and monsters
   stay readable so nothing breaks for a character that already has something from it.

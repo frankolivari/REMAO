@@ -537,6 +537,12 @@ def usable(c, p, g):
         return False
     if info['secreta']:
         return int(g) in (p.get('mist_p') if info['pasiva'] else p.get('mist_a')) or []
+    if info['pasiva']:
+        # las pasivas con 裝備限制 (las exclusivas de 2nd Job: Unforgivable 雙手武器 / 雙持) solo valen con esa arma
+        hz = hechizo_actual(c, p, g)
+        d = c.hechizo_datos(hz) if hz else None
+        if d and arma_ok(c, p, d):
+            return False
     return True
 
 
