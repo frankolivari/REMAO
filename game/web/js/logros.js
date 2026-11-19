@@ -24,7 +24,10 @@ al('logros', (m) => { E.logros = m; });
 al('titulo', (m) => { const e = E.ents.get(m.id); if (e) e.titulo = m.titulo; });
 al('logro', (m) => {
   if (E.logros) { E.logros.prog[m.id] = 100; }
-  E.logrosAviso = [...E.logrosAviso.slice(-3), { ...m, t: Date.now() }];
+  // una rafaga (subir varios niveles de golpe): las 3 ultimas y "+N more" en la mas vieja que queda
+  const tapadas = E.logrosAviso.length >= 3 ? E.logrosAviso.length - 2 + (E.logrosAviso[0].mas || 0) : 0;
+  E.logrosAviso = [...E.logrosAviso.slice(-2), { ...m, t: Date.now() }];
+  if (tapadas) E.logrosAviso[0] = { ...E.logrosAviso[0], mas: tapadas };
   setTimeout(() => { E.logrosAviso = E.logrosAviso.filter((x) => Date.now() - x.t < 6000); avisar(); }, 6100);   // (h) cuanto queda
 });
 
@@ -35,7 +38,7 @@ function LogrosAvisoM() {
       onClick=${() => abrirLogros()}>
     <img src=${iconoUI(60034 + 5 * (x.dif || 0))} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
     <div><small>${x.oculto ? 'Hidden achievement unlocked' : 'Achievement unlocked'} · ${DIF[x.dif || 0] || ''}</small>
-      <b>${x.nombre}</b>${x.desc ? html`<span>${limpiar(x.desc)}</span>` : ''}</div>
+      <b>${x.nombre}</b>${x.desc ? html`<span>${limpiar(x.desc)}</span>` : ''}${x.mas ? html`<em class="lg-mas">+${x.mas} more · click to see all</em>` : ''}</div>
   </div>`)}</div>`;
 }
 export function LogrosAviso() {

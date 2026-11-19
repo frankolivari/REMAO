@@ -155,8 +155,24 @@ def aplicar_en(base):
         if base.execute('select 1 from capas where tabla=? and id=? and fuente=?', ('textos', f_id, FUENTE)).fetchone():
             base.execute('update textos set texto=? where fuente=? and id=?', (texto, fuente, int(k)))
             n += 1
+    # los campos de las misiones que nombran un NPC, un monstruo o un mapa (承接 / 地點 / 起始...): por nombre
+    nombres = en.get('nombres_zh') or {}
+    for (i,) in base.execute("select cast(id as integer) from capas where tabla='quests' and fuente=?", (FUENTE,)).fetchall():
+        r = base.execute('select datos from quests where id=?', (i,)).fetchone()
+        d = json.loads(r[0] or '{}')
+        zh = d.setdefault('_zh', {})
+        cambio = False
+        for k, v in list(d.items()):
+            if (k.startswith('承接') or k.startswith('地點') or k in ('起始地點', '起始承接')) and isinstance(v, str) \
+                    and v.strip() in nombres:
+                zh.setdefault(k, v)
+                d[k] = nombres[v.strip()]
+                cambio = True
+        if cambio:
+            base.execute('update quests set datos=? where id=?', (json.dumps(d, ensure_ascii=False), i))
+            n += 1
     for tabla, filas in en.items():
-        if tabla == 'textos' or not isinstance(filas, dict):
+        if tabla in ('textos', 'nombres_zh') or not isinstance(filas, dict):
             continue
         for i, campos in filas.items():
             if not base.execute('select 1 from capas where tabla=? and id=? and fuente=?', (tabla, str(i), FUENTE)).fetchone():

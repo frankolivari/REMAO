@@ -1640,3 +1640,4 @@ html.moderno .ce-x { width: 22px; height: 22px; min-height: 0; padding: 0; }
 b.rn-cal0 { color: #fff; } b.rn-cal1 { color: #6fb8ff; } b.rn-cal2 { color: #ffd23f; }
 .rn-fila.rn-cal1 span { color: #6fb8ff; } .rn-fila.rn-cal2 span { color: #ffd23f; }
 .rn-puestas { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow-y: auto; }
+.lg-mas { display: block; font-style: normal; font-size: 10px; color: var(--acento, #f7a531); margin-top: 2px; }

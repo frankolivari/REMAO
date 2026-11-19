@@ -40,6 +40,25 @@ def main(d):
                 out.setdefault('textos', {})[str(i)] = v
             else:
                 out.setdefault(tabla, {}).setdefault(str(i), {})[campo] = v
+    # los nombres chinos -> ingles (monstruos, NPC, mapas, objetos y el glosario de las misiones): para los campos de
+    # las misiones que nombran algo (承接 / 地點 / 起始承接 / 起始地點)
+    nombres = {}
+    g = d / 'glosario_misiones.tsv'
+    if g.exists():
+        for linea in g.read_text(encoding='utf-8').splitlines():
+            p = linea.split('\t')
+            if len(p) >= 2 and p[0] and p[1]:
+                nombres[p[0].strip()] = p[1].strip()
+    for k, v in en.items():
+        for tabla, _i, campo in refs.get(k, []):
+            if (tabla, campo) in (('monstruos', 'name'), ('npcs', 'name'), ('mapas', 'name'), ('items', '基本名稱')):
+                zh = fuentes.get(k, '').strip()
+                if zh and k not in [m[0] for m in malos]:
+                    nombres[zh] = v
+    # los que la data escribe distinto (erratas de AL2 TW) o que son NPC de MAO con su nombre ingles
+    nombres.update({'打工招募板': 'Part-time job recruitment board', '謎霧大橋': nombres.get('迷霧大橋', 'Misty Bridge'),
+                    '廊道迴廊': nombres.get('城堡廊道', 'Castle Corridor')})
+    out['nombres_zh'] = nombres
     viejo = json.loads(SALIDA.read_text()) if SALIDA.exists() else {}
     for t, filas in out.items():            # suma a lo que ya estaba (las correcciones a mano en el archivo se pisan)
         viejo.setdefault(t, {}).update(filas)

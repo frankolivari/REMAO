@@ -1439,12 +1439,13 @@ class Sesion:
         m = self.c.monstruo(mid)
         if not m:
             return
+        nombres = _nombres_monstruo(self.c, mid)
         _logros.evento(self, 'mata', mid)
         xml_ev = (self.c.q1('select xml from eventos where mapa=?', (self.j.mapa.id,)) or {}).get('xml') or ''
         cambio = False
         for q, e in list(_guion.quests(self.p).items()):
             for item, n, nombre in _guion.contadores(self.c, self.p, int(q)):
-                if not _guion.nombre_coincide(nombre, m['nombre']) or f'數值="{item}"' in xml_ev:
+                if not any(_guion.nombre_coincide(nombre, x) for x in nombres) or f'數值="{item}"' in xml_ev:
                     continue
                 if _items.cuantos(self.p, item) < n:
                     _items.agregar(self.c, self.p, item, 1)
@@ -3172,6 +3173,28 @@ ARMA_INICIAL = {1: [5], 2: [12], 3: [8], 4: [6], 13: [9871], 16: [3]}
 # clase. Los otros dos de la serie (16 Round Hat, 19 Gloves) los da el premio
 # de la mision 80 [Novice] Beginner Guide, por eso no van aca.
 ROPA_INICIAL = [17, 18]
+def _nombres_monstruo(c, mid):
+    """Los nombres con los que una mision puede nombrar al monstruo (承接 / el texto del paso): el que se ve (con la
+    capa de textos), el de content.db y el original en chino de la capa AL2 TW (datos._zh)."""
+    def f():
+        out = set()
+        m = c.monstruo(mid)
+        if m and m.get('nombre'):
+            out.add(m['nombre'])
+        r = c.q1('select nombre, datos from monstruos where id=?', (int(mid),))
+        if r:
+            if r['nombre']:
+                out.add(r['nombre'])
+            try:
+                zh = (json.loads(r['datos'] or '{}').get('_zh') or {}).get('name')
+            except ValueError:
+                zh = None
+            if zh:
+                out.add(zh)
+        return tuple(out)
+    return c._c(('mon_nombres', int(mid)), f)
+
+
 JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo', 'mapselect', 'equipar',
          'desequipar', 'usar', 'tirar', 'mover_item', 'comprar', 'vender', 'chat', 'habilidades', 'subir_hab',
          'barra', 'lanzar', 'misterio', 'gasolinera', 'etapa_salir', 'etapa_siguiente', 'mall',
