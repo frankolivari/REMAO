@@ -48,6 +48,7 @@ import campo as _campo
 import rojoblanco as _rb
 import asedio as _as
 import runas as _runas  # noqa: F401  (registra sus REGLAS antes de armar el Contenido)
+import pase as _pase_  # noqa: F401  (idem)
 import usar as _usar
 import script as _guion
 from saves import NOMBRE_OK
@@ -250,6 +251,10 @@ class Sesion:
         self.mandar(_estrellas.vista(self))           # S->C 395: el estado de los nucleos estelares
         _campo.avisar_activos(self)                   # los campos de batalla abiertos ahora (campo.js)
         _amigos.avisar_a_amigos(self)
+        import pase as _pase
+        _pase.evento(self, 'login')                   # 登入遊戲類 (el pase de AL2 TW)
+        if _pase.temporada(self.c):
+            self.mandar({'t': 'pase_hay', 'nombre': _pase.nombre_temporada(_pase.temporada(self.c))})
         n = self.mundo.partidas.correos_no_leidos(p['id'])
         if n:
             self.mandar({'t': 'correo_nuevo', 'no_leidos': n})      # 0x40: el icono 3351
@@ -2381,6 +2386,17 @@ class Sesion:
         import gremio_skills as _gsk
         _gsk.usar_presi(self, m.get('id', 0))
 
+    def c_pase(self, m):
+        """c2s 'pase': el pase de temporada de AL2 TW (pase.py). {a: 'ver' | 'reclamar' (nivel, pago) | 'premium' |
+        'nivel'}"""
+        import pase as _pase
+        a = m.get('a') or 'ver'
+        if a == 'reclamar':
+            return _pase.reclamar(self, m.get('nivel', 0), bool(m.get('pago')))
+        if a in ('premium', 'nivel'):
+            return _pase.comprar(self, a)
+        _pase.ventana(self)
+
     def c_runas(self, m):
         """c2s 'runas': la ventana 62000 (script/rune.l). {a: 'ver' | 'crear' (k: casilla de la bolsa, el equipo) |
         'energia' (k: el traje) | 'poner' (clave 'nivel:tipo'; otra vez la saca) | 'quitar' (clave o todas)}"""
@@ -3202,7 +3218,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',
-         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'gremio_mist', 'territorios', 'asedio', 'runas', 'mascota_sacar', 'mascota', 'mascota_nombre',
+         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'gremio_mist', 'territorios', 'asedio', 'runas', 'pase', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
          'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'evo_sec', 'robot_servicios', 'robot_npc', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}

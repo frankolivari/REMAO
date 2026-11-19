@@ -211,6 +211,8 @@ def crear(s, k):
     if random.random() * 100 >= exito:
         s.aviso(c.s(3530), 'malo')
         return ventana(s)
+    import pase as _pase
+    _pase.evento(s, 'runa')                        # 製作符石類 (el pase de AL2 TW)
     if color == 'amarillo' and tipo in RARA and random.random() * 100 < int(c.regla('runa_rara_pct')):
         tipo = RARA[tipo]
     poner(s, nv, tipo, calidad)

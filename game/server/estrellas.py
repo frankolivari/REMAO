@@ -241,6 +241,8 @@ def adivinar(s, b):
         return
     if x:
         s.aviso(f"{nombre_de(c, x)} Lv{nivel(x)}" if x != FRAG else nombre_de(c, x), 'sistema')
+        import pase as _pase
+        _pase.evento(s, 'estrella')                # 抽取星核類 (el pase de AL2 TW)
     _enviar(s, oro=True)
 
 

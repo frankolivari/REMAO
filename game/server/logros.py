@@ -114,6 +114,16 @@ def evento(s, tipo, clave, n=1):
     cnt[k] = int(cnt.get(k, 0)) + int(n)
     tipos = [t for t, v in CONTADOR.items() if v == tipo]
     revisar(s, tipos)
+    import pase as _pase                           # el pase de AL2 TW: matar, etapas, fabricar
+    if tipo == 'mata':
+        d = s.c.monstruo_datos(clave)
+        _pase.evento(s, 'mata', n, raza=_pase.RAZA_ZH.get(d.get('element') or ''))
+        if d.get('王') == '是':
+            _pase.evento(s, 'jefe', n)
+    elif tipo == 'etapa':
+        _pase.evento(s, 'etapa', n)
+    elif tipo == 'fabrica':
+        _pase.evento(s, 'fabrica', n)
 
 
 def revisar(s, tipos=None):

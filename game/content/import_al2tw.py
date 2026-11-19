@@ -235,6 +235,8 @@ def importar():
     nueva = sqlite3.connect(tmp)
     nueva.executescript(im.ESQUEMA)
     pasos = dict(im.PASOS)
+    # magic3.xml (nuevo en AL2 TW, 3.453 hechizos de efecto: los 觸發法術 / 轉嫁法術 de sus habilidades nuevas)
+    pasos['hechizos'] = lambda con_, db_: im.imp_hechizos(con_, db_, ('magic', 'magic2', 'magic3'))
     # la base: content.db (en un temporal: SQLite falla en algunas carpetas montadas)
     base_tmp = tmpd / 'content.db'
     shutil.copyfile(im.SALIDA, base_tmp)

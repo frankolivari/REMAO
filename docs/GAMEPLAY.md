@@ -132,6 +132,13 @@ itself once you own the other 24 of that page. Click a runestone to equip it or 
 depends on your rune energy: sacrifice permanent costumes in **Increase rune power** (body 3, feet 1, weapon 7,
 back 10, others 2 energy).
 
+## Season pass (AL2 TW layer)
+
+With the AL2 TW layer on, **Pass** appears in the System group of the menu dock during a season. Daily and weekly
+tasks (defeat monsters of a race, clear instances, defeat bosses, enhance, dismantle, craft runestones…) give pass EXP.
+Every pass level has a free reward, and with the Premium Pass a premium one; claim them in the Rewards tab. A Pass
+Upgrade Stone from the Item Mall raises the pass one level.
+
 ## Item Mall
 
 `I` opens the Mall. In the Modern interface it is searchable across every page, can be sorted by price or name, and

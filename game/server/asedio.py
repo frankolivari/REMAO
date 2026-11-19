@@ -215,6 +215,8 @@ def al_morir(s):
     k = getattr(s.j, 'asesino_j', None)
     if k is not None and getattr(k, 'sesion', None) is not None and enemigos(k, s.j):
         sumar(k.sesion, 43, int(s.c.regla('as_puntos_jugador')))
+        import pase as _pase
+        _pase.evento(k.sesion, 'pk')                   # 贏得PK類 (el pase de AL2 TW)
 
 
 # ---- las fases (campo.py)

@@ -240,9 +240,9 @@ OBJETIVO = {'角色': 'enemigo', '自己': 'propio', '地面': 'suelo', '隊伍'
 ACCION = {'攻擊動作': 'att', '施法動作': 'cast', '射擊動作': 'sht', '無動作': ''}
 
 
-def imp_hechizos(con, db):
+def imp_hechizos(con, db, tablas=('magic', 'magic2')):
     rows, vistos = [], set()
-    for t in ('magic', 'magic2'):
+    for t in tablas:
         for d in filas(con, t):
             i = n(d['id'])
             if i in vistos or not d.get('name'):

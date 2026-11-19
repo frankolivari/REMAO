@@ -79,6 +79,8 @@ def romper(s):
     _oro, objs = _items.tirar_botin(c, {'botin': tabla})
     d['obj'] = None
     d['res'] = [{'item': i, 'cant': n} for i, n in objs[:RESULTADOS]]
+    import pase as _pase
+    _pase.evento(s, 'descomp')                     # 分解物品類 (el pase de AL2 TW)
     if not d['res']:
         s.aviso('Nothing was obtained.', 'malo')
     s.mandar(vista(c, p))

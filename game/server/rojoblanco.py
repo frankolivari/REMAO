@@ -348,6 +348,8 @@ def al_morir(s):
     k = getattr(s.j, 'asesino_j', None)
     if k is not None and getattr(k, 'sesion', None) is not None and cp.fase == 'combate' and enemigos(k, s.j):
         _sumar(cp, k.sesion, 'rb_puntos_muerte')
+        import pase as _pase
+        _pase.evento(k.sesion, 'pk')                   # 贏得PK類 (el pase de AL2 TW)
         marcador(cp, k)
     t = cp.equipo(s.p['id'])
     j = s.j

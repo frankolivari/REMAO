@@ -155,6 +155,8 @@ def reforzar(s, kp, destino):
         bol[kp] = None
     nom = (c.item(obj['item']) or {}).get('nombre', '')
     equipado = donde[0] == 'equipo'
+    import pase as _pase
+    _pase.evento(s, 'refuerzo')                    # 強化裝備類 (el pase de AL2 TW)
     if random.random() * 100 < tasa(c, L):
         obj['ref'] = L + 1
         s.aviso(c.s(1613, nom), 'sistema')
