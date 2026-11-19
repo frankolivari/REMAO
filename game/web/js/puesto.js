@@ -9,7 +9,8 @@ import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoItem, iconoUI, CASILLA } from './graphics.js';
 import { ganchosEscena, irA } from './scene.js';
-import { tip, tipItem } from './ui.js';
+import { tip, tipItem, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 const TOPE = 2000000000;
@@ -85,6 +86,7 @@ function HawkWnd({ w, v, p }) {
 
 export function PuestoWnd() {
   const w = E.puestoWnd, p = E.puesto;
+  if (w && p && esModerno()) return html`<${PuestoM} />`;
   if (!UI.listo || !w || !p) return null;
   const v = E.ventanas.puesto || {};
   const venta = w.pag === 'venta';
@@ -146,6 +148,7 @@ const totalDe = (m) => (m.pag === 'venta' ? m.venta : m.compra).reduce((t, x, i)
 
 export function PuestoVerWnd() {
   const m = E.puestoVer;
+  if (m && esModerno()) return html`<${PuestoVerM} />`;
   if (!UI.listo || !m) return null;
   const v = E.ventanas.puesto_ver || {};
   const cerrar = () => { E.puestoVer = null; P('dejar'); tip(null); avisar(); };
@@ -304,3 +307,135 @@ export function CarritoWnd() {
     cerrar=${() => { E.carritoAbierto = false; avisar(); }} b=${b} />`;
 }
 
+
+// ------------------------------------------------------------------ la interfaz moderna
+// Mi puesto: dos pestañas (lo que vendo / lo que compro) con filas que se quitan con ×; un objeto se agrega con un clic
+// en la mochila o arrastrandolo, y el precio (y la cantidad) se pone en una barra arriba de la lista; el mensaje del
+// cartel, la tarjeta y Open / Close con su confirmacion en la misma ventana.
+// El puesto de otro: las filas con un selector de cantidad, el subtotal, el total contra mi plata y Buy / Sell.
+export function ponerEnPuesto(k, destino) {
+  const w = E.puestoWnd, p = E.puesto;
+  if (!w || !p) return false;
+  if (p.abierto) { aviso('Close the stall to change what it offers.', 'malo'); return true; }
+  const it = (E.bolsa.bolsa || [])[k];
+  if (!it) return true;
+  const lista = destino || w.pag;
+  const lote = it.categoria === '武器精靈';
+  w.precio = { lista, k, apilable: (it.apilable || 1) > 1 && !lote, lote, max: it.cant, precio: '', cant: String(lista === 'venta' ? it.cant : 1), it };
+  avisar();
+  return true;
+}
+function FilaM({ x, der, children, clic, sel }) {
+  const lote = x.categoria === '武器精靈';
+  return html`<div class=${'st-fila' + (sel ? ' sel' : '')} onClick=${clic}>
+    <div class="st-icono" onMouseMove=${(ev) => tip(ev, tipItem(x))} onMouseLeave=${() => tip(null)}>
+      <img src=${iconoItem(x.icono)} draggable="false" onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${x.cant > 1 && !lote ? html`<span class="cant">${x.cant}</span>` : ''}</div>
+    <div class="st-txt"><b>${x.nombre}${lote ? ` (${x.cant})` : ''}</b><span class="tm-oro chico"><i></i>${plata(x.precio)}<em class="tenue">${x.cant > 1 && !lote ? ' each' : ''}</em></span></div>
+    ${children}${der || ''}</div>`;
+}
+function PrecioBarra({ w }) {
+  const pr = w.precio;
+  const maxQ = pr.lista === 'venta' ? pr.max : 200;
+  const ok = () => {
+    const precio = Math.min(TOPE, n(pr.precio)), cant = pr.apilable ? Math.max(1, Math.min(maxQ, n(pr.cant))) : 1;
+    if (!precio) return;
+    P(pr.lista, { k: pr.k, cant, precio });
+    w.precio = null; avisar();
+  };
+  const it = pr.it || (E.bolsa.bolsa || [])[pr.k] || {};
+  return html`<div class="st-precio">
+    <div class="st-icono"><img src=${iconoItem(it.icono)} /></div>
+    <div class="st-precio-campos"><b>${pr.lista === 'venta' ? 'Sell' : 'Buy'} ${it.nombre || ''}</b>
+      <div class="fila"><label>Price each<input autofocus value=${pr.precio} placeholder="0"
+          onInput=${(ev) => { pr.precio = String(Math.min(TOPE, n(ev.target.value)) || ''); avisar(); }}
+          onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') ok(); if (ev.key === 'Escape') { w.precio = null; avisar(); } }} /></label>
+        ${pr.apilable ? html`<label>Quantity<input value=${pr.cant} onInput=${(ev) => { pr.cant = String(Math.min(maxQ, n(ev.target.value)) || ''); avisar(); }}
+          onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') ok(); }} /></label>` : ''}
+        ${pr.apilable && !pr.lote ? html`<span class="st-total">= <span class="tm-oro chico"><i></i>${plata(n(pr.precio) * n(pr.cant))}</span></span>` : ''}</div></div>
+    <div class="st-precio-bot"><button class="principal chico" disabled=${!n(pr.precio)} onClick=${ok}>Add</button>
+      <button class="secundario chico" onClick=${() => { w.precio = null; avisar(); }}>Cancel</button></div>
+  </div>`;
+}
+function PuestoM() {
+  const w = E.puestoWnd, p = E.puesto;
+  const venta = w.pag === 'venta';
+  const cerrar = () => { E.puestoWnd = null; tip(null); avisar(); };
+  const l = venta ? p.venta : p.compra;
+  const hay = p.venta.length || p.compra.length;
+  const soltar = (ev) => { ev.preventDefault(); const k = ev.dataTransfer.getData('text/x-slot'); if (k !== '') ponerEnPuesto(+k); };
+  const ir = (pag) => () => { w.pag = pag; w.precio = null; avisar(); };
+  const total = p.venta.reduce((t, x) => t + (x.categoria === '武器精靈' ? x.precio : x.precio * x.cant), 0);
+  return html`<${Ventana} id="puesto_m" clase="stall" titulo="My stall" ancho=${460} x0=${Math.max(10, innerWidth / 2 - 380)} y0=${110} cerrar=${cerrar}>
+    <div class="st">
+      <div class=${'st-estado' + (p.abierto ? ' abierto' : '')}><span class="st-luz"></span>
+        <b>${p.abierto ? 'Open for business' : 'Closed'}</b><span class="tenue">${p.tarjeta_texto || ''}</span></div>
+      <div class="m-pestanas"><button class=${venta ? 'activa' : ''} onClick=${ir('venta')}>Selling (${p.venta.length})</button>
+        <button class=${!venta ? 'activa' : ''} onClick=${ir('compra')}>Buying (${p.compra.length})</button></div>
+      ${w.precio ? html`<${PrecioBarra} w=${w} />` : ''}
+      <div class=${'st-lista' + (p.abierto ? '' : ' soltable')} onDragOver=${(ev) => ev.preventDefault()} onDrop=${soltar}>
+        ${l.map((x, i) => html`<${FilaM} x=${x} key=${i} der=${!p.abierto ? html`<button class="st-quitar" title="Take it off the stall"
+            onClick=${(ev) => { ev.stopPropagation(); P('quitar', { lista: w.pag, i }); }}>×</button>` : ''} />`)}
+        ${!l.length ? html`<div class="st-vacio">${p.abierto ? 'Nothing here.' : venta ? 'Click items in your backpack (or drag them here) to put them on sale.'
+          : 'Click an item in your backpack to post that you buy it; other players sell it to you here.'}</div>` : ''}
+      </div>
+      <div class="st-pie tenue chico-txt"><span>${l.length} / ${p.ranuras || '–'} slots</span><span class="espacio"></span>
+        ${venta && p.venta.length ? html`<span>Worth <span class="tm-oro chico"><i></i>${plata(total)}</span></span>` : ''}</div>
+      <label class="st-cartel"><span>Sign</span>
+        <textarea rows=${p.renglones} maxlength="47" disabled=${p.abierto} value=${w.hawk ? w.hawk.texto : (p.mensaje || '')} placeholder="What your sign says"
+          onInput=${(ev) => { w.hawk = { texto: ev.target.value.split('\n').slice(0, p.renglones).join('\n') }; avisar(); }}
+          onKeyDown=${(ev) => ev.stopPropagation()}
+          onBlur=${() => { if (w.hawk && w.hawk.texto !== p.mensaje) P('mensaje', { texto: w.hawk.texto }); w.hawk = null; }}></textarea></label>
+      ${w.conf ? html`<div class="dc-conf"><span>${w.conf === 'abrir' ? 'Open your stall? You cannot move while it is open.' : 'Close your stall?'}</span>
+          <button class="secundario chico" onClick=${() => { w.conf = null; avisar(); }}>No</button>
+          <button class="principal chico" onClick=${() => { P(w.conf); w.conf = null; avisar(); }}>Yes</button></div>`
+        : html`<div class="sm-pie"><span class="espacio"></span>
+          ${p.abierto ? html`<button class="peligro" onClick=${() => { w.conf = 'cerrar'; avisar(); }}>Close stall</button>`
+            : html`<button class="principal" disabled=${!hay} onClick=${() => { w.conf = 'abrir'; avisar(); }}>Open stall</button>`}</div>`}
+    </div>
+  </${Ventana}>`;
+}
+
+function PuestoVerM() {
+  const m = E.puestoVer;
+  const cerrar = () => { E.puestoVer = null; P('dejar'); tip(null); avisar(); };
+  const l = m.pag === 'venta' ? m.venta : m.compra;
+  const total = totalDe(m);
+  const elegidas = () => l.map((y, i) => ({ y, q: m.cant[`${m.pag}:${i}`] || 0 })).filter((r) => r.q > 0);
+  const poner = (i, q) => { const x = l[i]; m.cant[`${m.pag}:${i}`] = Math.max(0, Math.min(maximo(m, x), q)); m.sel = i; avisar(); };
+  const compra = m.pag === 'venta';
+  const ir = (pag) => () => { m.pag = pag; m.sel = null; m.conf = null; avisar(); };
+  const falta = compra && total > m.oro;
+  const enviar = () => {
+    if (compra) P('comprar', { id: m.id, filas: elegidas().map(({ y, q }) => ({ uid: y.uid, cant: q, precio: y.precio })) });
+    else P('vender', { id: m.id, filas: elegidas().map(({ y, q }) => ({ item: y.id, cant: q, precio: y.precio })) });
+    E.puestoVer = null; avisar();
+  };
+  return html`<${Ventana} id="puesto_ver_m" clase="stall" titulo=${`${m.nombre}'s stall`} ancho=${460} x0=${Math.max(10, innerWidth / 2 - 230)} y0=${110} cerrar=${cerrar}>
+    <div class="st">
+      <div class="m-pestanas"><button class=${compra ? 'activa' : ''} disabled=${!m.venta.length} onClick=${ir('venta')}>For sale (${m.venta.length})</button>
+        <button class=${!compra ? 'activa' : ''} disabled=${!m.compra.length} onClick=${ir('compra')}>Wanted (${m.compra.length})</button></div>
+      <div class="st-lista">${l.map((x, i) => {
+        const q = m.cant[`${m.pag}:${i}`] || 0, mx = maximo(m, x);
+        return html`<${FilaM} x=${x} key=${i} sel=${m.sel === i} clic=${() => { m.sel = i; avisar(); }}
+          der=${html`<div class="st-cant">
+            ${!compra ? html`<span class="tenue chico-txt">you have ${x.tengo || 0}</span>` : ''}
+            <button class="secundario chico" disabled=${!q} onClick=${(ev) => { ev.stopPropagation(); poner(i, q - 1); }}>−</button>
+            <input value=${q} onClick=${(ev) => ev.stopPropagation()} onInput=${(ev) => poner(i, n(ev.target.value))} onKeyDown=${(ev) => ev.stopPropagation()} />
+            <button class="secundario chico" disabled=${q >= mx} onClick=${(ev) => { ev.stopPropagation(); poner(i, q + 1); }}>+</button>
+            ${mx > 1 ? html`<button class="secundario chico" disabled=${q >= mx} onClick=${(ev) => { ev.stopPropagation(); poner(i, mx); }}>Max</button>` : ''}</div>`} />`;
+      })}</div>
+      <div class="tm-totales"><span class="tenue">You ${compra ? 'pay' : 'receive'}</span>
+        <span class=${'tm-oro' + (falta ? ' falta' : '')}><i></i>${plata(total)}</span><span class="espacio"></span>
+        <span class="tenue">You have</span><span class="tm-oro"><i></i>${plata(m.oro)}</span></div>
+      ${m.conf ? html`<div class="dc-conf"><span>${compra ? 'Buy' : 'Sell'} ${elegidas().map(({ y, q }) => `${q} × ${y.nombre}`).join(', ')} for ${plata(total)} silver?</span>
+          <button class="secundario chico" onClick=${() => { m.conf = null; avisar(); }}>No</button>
+          <button class="principal chico" onClick=${enviar}>Yes</button></div>`
+        : html`<div class="sm-pie">
+          ${compra ? html`<button class="secundario chico" disabled=${m.sel == null} title="Keep this offer to compare prices"
+            onClick=${() => agregarCarrito(m)}>Compare</button>` : ''}
+          <span class="espacio"></span>
+          <button class="principal" disabled=${!elegidas().length || falta || total > TOPE}
+            onClick=${() => { m.conf = compra ? 'comprar' : 'vender'; avisar(); }}>${falta ? 'Not enough silver' : compra ? 'Buy' : 'Sell'}</button></div>`}
+    </div>
+  </${Ventana}>`;
+}

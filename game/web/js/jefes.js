@@ -8,13 +8,14 @@
 // menor nivel). Elegir una fila abre 47000: Easy (47050.., 20) 一般掉寶, Medium (47100.., 15) 特殊掉寶1, Hard (47200.., 10)
 // 特殊掉寶2.
 import { h } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI, Letras, color } from './wnd.js';
 import { iconoUI, iconoItem, sprite } from './graphics.js';
-import { tip, tipItem } from './ui.js';
+import { tip, tipItem, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 const llenar = (t, ...a) => { let s = String(t || ''); for (const x of a) s = s.replace(/%(\d*)[sd]/, String(x)); return s.replace(/\\n/g, '\n'); };
@@ -48,7 +49,7 @@ function ordenar(lista, modo) {
 }
 
 // 44002: el dibujo del jefe (wait, de frente) achicado para entrar; sin matarlo, la silueta quieta
-function Dibujo({ jefe, matado }) {
+function Dibujo({ jefe, matado, w = 180, h: alto = 131, estilo = 'position:absolute;left:0;top:0' }) {
   const ref = useRef();
   useEffect(() => {
     let vivo = true;
@@ -76,7 +77,7 @@ function Dibujo({ jefe, matado }) {
     pintar();
     return () => { vivo = false; };
   }, [jefe && jefe.id, matado]);
-  return html`<canvas ref=${ref} width="180" height="131" style="position:absolute;left:0;top:0"></canvas>`;
+  return html`<canvas ref=${ref} width=${w} height=${alto} style=${estilo}></canvas>`;
 }
 
 function Celda({ x, w, t, col, tipText, al: alin = 'center' }) {
@@ -103,8 +104,63 @@ function BotinWnd({ jefe }) {
     cerrar=${() => { w.botin = false; avisar(); }} b=${b} />`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// Una ventana: a la izquierda la lista (buscar, el orden, la barra de jefes vencidos; cada fila con nivel, nombre o
+// "????", las muertes y las tres medallas de 9 / 99 / 999), a la derecha el elegido: el dibujo (o la silueta), donde
+// aparece, las muertes por dificultad, las medallas con lo que dan y el botin de cada dificultad.
+const DIF = ['Easy', 'Medium', 'Hard'];
+const MEDALLAS = [[9, 5], [99, 10], [999, 15]];
+function JefesM() {
+  const w = E.jefesWnd, tx = E.jefes.textos;
+  const [busca, setBusca] = useState('');
+  const [dif, setDif] = useState(0);
+  const todos = ordenar(E.jefes.cat || [], w.orden);
+  const q = busca.trim().toLowerCase();
+  const lista = q ? todos.filter((j) => (total(j.id) > 0 && j.nombre.toLowerCase().includes(q)) || String(j.nivel) === q) : todos;
+  const jefe = todos.find((j) => j.id === w.sel) || null;
+  const matados = todos.filter((j) => total(j.id) > 0).length;
+  const medalla = (j, [n, pct], k) => html`<i key=${k} class=${'jb-medalla m' + k + (total(j.id) >= n ? ' si' : '')}
+    onMouseMove=${(ev) => tip(ev, html`<div style="white-space:pre-wrap">${llenar(String(tx[2455] || '%s: %d kills').replace(/^\/c#%s\s*/, ''), j.nombre, n, pct, pct)}</div>`)}
+    onMouseLeave=${() => tip(null)}></i>`;
+  const m = jefe ? muertes(jefe.id) : [0, 0, 0], mat = jefe && total(jefe.id) > 0;
+  return html`<${Ventana} id="jefes_m" clase="bosses" titulo="Boss Book" ancho=${720} x0=${Math.max(10, innerWidth / 2 - 360)} y0=${90}
+      cerrar=${() => { E.jefesWnd = null; avisar(); }}>
+    <div class="jb">
+      <div class="jb-izq">
+        <div class="jb-prog"><div class="fm-exp-barra"><i style=${`width:${(100 * matados) / Math.max(1, todos.length)}%`}></i></div>
+          <span><b>${matados}</b> / ${todos.length} defeated</span></div>
+        <div class="fila"><input class="mm-buscar" placeholder="Search defeated bosses or a level" value=${busca}
+            onInput=${(ev) => setBusca(ev.target.value)} onKeyDown=${(ev) => ev.stopPropagation()} />
+          <div class="seg"><button class=${w.orden === 0 ? 'activo' : 'secundario'} onClick=${() => { w.orden = 0; avisar(); }}>Level</button>
+            <button class=${w.orden === 1 ? 'activo' : 'secundario'} onClick=${() => { w.orden = 1; avisar(); }}>Kills</button></div></div>
+        <div class="jb-lista">${lista.map((j) => { const t = total(j.id);
+          return html`<div key=${j.id} class=${'jb-fila' + (j.id === w.sel ? ' sel' : '') + (t ? '' : ' no')} onClick=${() => { w.sel = j.id; avisar(); }}>
+            <span class="jb-nv">${j.nivel}</span><span class="jb-nom">${t ? j.nombre : '????'}</span>
+            <span class="jb-k">${t ? `${t}×` : ''}</span><span class="jb-med">${MEDALLAS.map((x, k) => medalla(j, x, k))}</span></div>`; })}
+          ${!lista.length ? html`<div class="tenue pm-vacio">${E.jefes.cat ? 'No boss matches.' : 'Loading…'}</div>` : ''}</div>
+      </div>
+      <div class="jb-der">${jefe ? html`
+        <div class="jb-escena"><${Dibujo} jefe=${jefe} matado=${mat} w=${300} h=${190} estilo="display:block;margin:0 auto" />
+          <div class="jb-nombre"><span class="fm-chip">Lv ${jefe.nivel}</span><b>${mat ? jefe.nombre : '????'}</b></div></div>
+        ${jefe.mapa ? html`<div class="tenue chico-txt jb-donde">📍 ${llenar(tx[2505] || 'Appears in %s', jefe.mapa, '').trim()}</div>` : ''}
+        <div class="jb-muertes">${DIF.map((d, i) => html`<div><span class="tenue">${d}</span><b>${m[i]}</b></div>`)}
+          <div class="jb-tot"><span class="tenue">Total</span><b>${total(jefe.id)}</b></div></div>
+        <div class="jb-medallas">${MEDALLAS.map(([n, pct], k) => html`<div class=${'jb-med-c' + (total(jefe.id) >= n ? ' si' : '')}>
+            <i class=${'jb-medalla grande m' + k + (total(jefe.id) >= n ? ' si' : '')}></i><b>${n} kills</b>
+            <span class="tenue">+${pct}%</span></div>`)}</div>
+        <div class="m-pestanas chicas">${DIF.map((d, i) => html`<button class=${dif === i ? 'activa' : ''} onClick=${() => setDif(i)}>${d} loot</button>`)}</div>
+        <div class="jb-botin">${((jefe.botin && jefe.botin[dif]) || []).map((it, i) => html`<div class="bm-casilla" key=${i}
+            onMouseMove=${(ev) => tip(ev, tipItem(it))} onMouseLeave=${() => tip(null)}>
+          <img src=${iconoItem(it.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${it.cant > 1 ? html`<span class="cant">${it.cant}</span>` : ''}</div>`)}
+          ${!((jefe.botin && jefe.botin[dif]) || []).length ? html`<div class="tenue pm-vacio">No drops listed.</div>` : ''}</div>`
+        : html`<div class="pm-nada"><div>📖</div><div>Pick a boss to see where it lives and what it drops.</div></div>`}</div>
+    </div>
+  </${Ventana}>`;
+}
+
 export function JefesWnd() {
   const w = E.jefesWnd;
+  if (w && esModerno()) return html`<${JefesM} />`;
   if (!UI.listo || !w) return null;
   const tx = E.jefes.textos;
   const lista = ordenar(E.jefes.cat || [], w.orden);

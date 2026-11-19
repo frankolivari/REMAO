@@ -15,6 +15,7 @@ import { Texto, tip, tipItem, usarItem, Ventana, tinteDur } from './ui.js';
 import { Cara, accionesMenu, pocionSlot, enBolsa } from './hud.js';
 import { invitarComercio, ponerEnComercio } from './comercio.js';
 import { ponerEnDescomp } from './descomp.js';
+import { ponerEnPuesto } from './puesto.js';
 import { plataBanco, guardarEnBanco } from './banco.js';
 import { abrirPuesto } from './puesto.js';
 import { clicRefuerzo, empezarRefuerzo, empezarCursor, cancelarRefuerzo } from './refuerzo.js';
@@ -754,6 +755,7 @@ function usarDeBolsa(k) {
   const it = (E.bolsa.bolsa || [])[k];
   if (it && (it.refuerzo || it.cursor) && !E.comercio && !E.tienda) return it.refuerzo ? empezarRefuerzo(k) : empezarCursor(k, it.cursor);
   if (E.descompWnd && ponerEnDescomp(k)) return undefined;
+  if (E.puestoWnd && ponerEnPuesto(k)) return undefined;
   return E.comercio ? ponerEnComercio(k) : E.tienda ? mandar({ t: 'vender', k }) : usarItem(k);
 }
 const PEST = [['bolsa', 'Bag', 'Backpack'], ['pd', 'PD', 'Dress up (fashion only)'], ['pd2', 'PD 2', 'Dress up 2 (fashion only)']];
