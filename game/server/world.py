@@ -820,6 +820,12 @@ def invocar(j, d, h, centro, mapa):
     return True
 
 
+def _gremio_logo(j):
+    import gremio as _gr
+    s = getattr(j, 'sesion', None)
+    return _gr.logo_de(s.mundo, j.p) if s is not None and getattr(s, 'mundo', None) else None
+
+
 def _gremio_nombre(j):
     """El nombre del gremio sobre la cabeza (S->C 4 +0x2ee)."""
     import gremio as _gr
@@ -867,6 +873,7 @@ class Jugador(Ent):
                     puesto=__import__('puesto').cartel(self.sesion),
                     snd=getattr(self, 'snd', None), genero=self.p.get('genero'),
                     liga=_gremio_nombre(self),          # la linea 13009 Guild de la placa (scene.js e.liga)
+                    glogo=_gremio_logo(self),
                     bando=_bandos.lado_jugador(self))   # el lado en un campo de batalla (PvP, campo.js)
 
     def stat(self, k):

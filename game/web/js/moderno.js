@@ -134,6 +134,8 @@ function ObjetivoM() {
   const tipo = e.tipo === 'monstruo' ? 'tipo-monstruo' : e.tipo === 'npc' ? 'tipo-npc' : 'tipo-jugador';
   return html`<div class="m-panel m-objetivo">
     <b class=${tipo}>${e.nombre}</b>${e.nivel ? html` <span class="tenue">Lv ${e.nivel}</span>` : ''}
+    ${e.tipo === 'jugador' && e.liga ? html`<div class="m-obj-gremio">${e.glogo ? html`<img src=${typeof e.glogo === 'number' ? iconoUI(800 + e.glogo)
+      : `/api/gremio/logo/${String(e.glogo).split(':')[0]}.png?v=${String(e.glogo).split(':')[1] || 0}`} onError=${(ev) => { ev.target.style.display = 'none'; }} />` : ''}<span>${e.liga}</span></div>` : ''}
     ${e.tipo === 'monstruo' || e.tipo === 'jugador' ? html`<${BarraM} v=${e.hp ?? 100} max=${100} clase="hp" izq="" der=${`${e.hp ?? 100}%`} />` : ''}
   </div>`;
 }

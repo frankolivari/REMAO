@@ -105,6 +105,16 @@ def nombre_de(mundo, p):
     return g['nombre'] if g and str(p.get('id')) in g['miembros'] else ''
 
 
+def logo_de(mundo, p):
+    """El emblema junto al nombre del gremio (S->C 4 +0x300): 1..12 = icono 800 + logo; 'gid:v' el PNG propio."""
+    gid = p.get('gremio')
+    gs = getattr(mundo, 'gremios', None)
+    g = gs.g.get(int(gid)) if gs and gid else None
+    if not g or str(p.get('id')) not in g['miembros']:
+        return None
+    return int(g.get('logo') or 0) or f"{g['id']}:{g.get('logo_v', 0)}"
+
+
 def max_miembros(g):
     return (g['nivel'] + 1) * 5
 

@@ -9,6 +9,17 @@ import { CASILLA, BLOQUE, cargarMapa, soltarMapa, bloque, dibujarCapas, objeto, 
 // maquina de script_fx.js, la de AO (r41dv ya tiene las nativas de MAO). Dia y noche, vitrina y apuntar
 // hechizos de AO todavia no estan: quedan los lugares.
 import { FX, sonar } from './script_fx.js';
+// los emblemas de gremio de las placas: 1..12 = icono 800 + n; 'gid:v' = el PNG propio (gremio.logo_de)
+const LOGOS = new Map();
+function imgLogo(l) {
+  let im = LOGOS.get(l);
+  if (!im) {
+    im = new Image();
+    im.src = typeof l === 'number' ? `/api/ui/icono/${800 + l}/normal.png` : `/api/gremio/logo/${String(l).split(':')[0]}.png?v=${String(l).split(':')[1] || 0}`;
+    LOGOS.set(l, im);
+  }
+  return im;
+}
 const tinteHz = () => '';
 const pintarAmbiente = () => {}, pintarClima = () => {};
 // globos: lo que dicen los monstruos (simpleai.xml 說話, msg.xml) y el chat general de los jugadores
@@ -1338,12 +1349,14 @@ function pintar(ahora, dt, W, H) {
       const palabras = +(E.ajustes.nombreModo || 0), jug = e.tipo === 'jugador';
       const lineas = [[etiqueta, color]];
       if (jug && palabras >= 1 && e.titulo) lineas.push([e.titulo, color]);
-      if (jug && palabras >= 2 && e.liga) lineas.push([`<${e.liga}>`, '#ffd77a']);   // r38e: el color de la liga
+      if (jug && palabras >= 2 && e.liga) lineas.push([`<${e.liga}>`, '#ffd77a', e.glogo]);   // r38e: el color de la liga
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
       const yNombre = top - 8 - (lineas.length - 1) * 14;
-      lineas.forEach(([t, col], i) => {
+      lineas.forEach(([t, col, logo], i) => {
         const yl = yNombre + i * 14;
         ctx.strokeText(t, px, yl); ctx.fillStyle = col; ctx.fillText(t, px, yl);
+        const im = logo ? imgLogo(logo) : null;            // el emblema del gremio a la izquierda de la linea (S->C 4 +0x300)
+        if (im && im.complete && im.naturalWidth) ctx.drawImage(im, px - ctx.measureText(t).width / 2 - 16, yl - 11, 14, 14);
       });
       imagenNombre(ctx, e, px, yNombre, ctx.measureText(etiqueta).width);   // r40j: Set ITF -> Image Info (12084)
       e.techoEtiquetas = yNombre - 12;
