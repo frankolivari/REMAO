@@ -25,6 +25,8 @@ def info(c, i):
            'nivel_req': it['nivel_req'], 'clases': it.get('clases') or [], 'precio': it['precio'],
            'venta': it['venta'], 'apilable': it['apilable'], 'usable': it['usable'],
            'stats': it.get('stats') or {}, 'desc': it.get('descripcion') or ''}
+    if out['desc'].strip() == '%s' and it.get('categoria') in ('紅包', '禮物', '扭蛋'):
+        out['desc'] = desc_caja(c, it)       # el cliente pone ahi lo que trae la caja
     if it.get('genero'):
         out['genero'] = it['genero']        # 限男性 / 限女性 (el probador del mall y equipar)
     import conjuntos as _set
@@ -607,3 +609,23 @@ def caben_por_peso(c, p, item_id, cant):
 import content as _contenido
 for _k, _v in REGLAS_PESO.items():
     _contenido.REGLAS.setdefault(_k, _v)
+
+
+def desc_caja(c, it):
+    """La descripcion "%s" de las cajas: lo que trae (todo, o uno de la lista con su probabilidad)."""
+    try:
+        drop = int(float(datos(it).get('動態資料1') or 0))
+    except (TypeError, ValueError):
+        drop = 0
+    caja = contenido_caja(c, drop)
+    if not caja:
+        return 'A gift box.'
+    lineas = []
+    for i, n, pr in caja['items'][:12]:
+        nom = (c.item(i) or {}).get('nombre') or f'Item {i}'
+        q = f' x{n}' if n > 1 else ''
+        lineas.append(f'- {nom}{q}' if caja['todo'] else f'- {nom}{q} ({100 * pr / caja["factor"]:.3g}%)')
+    if len(caja['items']) > 12:
+        lineas.append(f'... and {len(caja["items"]) - 12} more')
+    cab = 'Open it to receive:' if caja['todo'] else 'Open it to receive one of:'
+    return cab + '\n' + '\n'.join(lineas)

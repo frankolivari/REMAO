@@ -940,8 +940,8 @@ export function Juego() {
   const wnd = !mod && hudListo();
   return html`<div class=${'juego' + (wnd ? ' hud-wnd' : '')}>
     ${mod ? html`<${HudModerno} /><${MarcosEquipo} />`
-      : wnd ? html`<${FichaWnd} /><${EquipoWnd} /><${RadarWnd} /><${ComandosWnd} /><${ChatWnd} /><${BarraWnd} /><${SeguimientoWnd} /><${PocionesWnd} />`
-      : html`<${Ficha} /><${MarcosEquipo} /><${Minimapa} /><${Botones} /><${Chat} /><${BarraRapida} />`}
+      : wnd ? html`<${FichaWnd} /><${EquipoWnd} /><${RadarWnd} /><${ComandosWnd} /><${ChatWnd} />${E.dotaEst ? '' : html`<${BarraWnd} /><${SeguimientoWnd} /><${PocionesWnd} />`}`
+      : html`<${Ficha} /><${MarcosEquipo} /><${Minimapa} /><${Botones} /><${Chat} />${E.dotaEst ? '' : html`<${BarraRapida} />`}`}
     <${Buffs} /><${Objetivo} /><${Avisos} /><${Casteo} />
     <${HudEtapa} /><${Cartel} /><${ResultadoEtapa} />
     ${abierta('bolsa') ? html`<${Bolsa} />` : ''}

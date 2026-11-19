@@ -167,3 +167,14 @@ def ui(d):
     _UI.clear()
     _UI[clave] = out
     return out
+
+
+def curados(tipo):
+    """Las correcciones de un tipo (traducciones.json y las del CMS encima): {id: {campo: texto}}."""
+    with _lock:
+        if _estado['curado'] is None:
+            _cargar_curado()
+        out = {k: dict(v) if isinstance(v, dict) else {'texto': v} for k, v in (_estado['curado'].get(tipo) or {}).items()}
+        for k, v in (_cms().get(tipo) or {}).items():
+            out.setdefault(str(k), {}).update(v)
+    return out

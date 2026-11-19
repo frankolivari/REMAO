@@ -509,8 +509,17 @@ class CMS:
         q = (q or '').strip()
         lim, off = 40, max(0, int(pagina)) * 40
         if tipo == 'items':
-            filas = self.c.q('select id from items where nombre like ? or id = ? order by id limit ? offset ?',
-                             (f'%{q}%', q if q.isdigit() else -1, lim, off))
+            # el nombre de la base o el corregido (traducciones.json / CMS): "Straw Hat" encuentra ムギワラハット
+            import traducciones as _tr
+            ids = {r['id'] for r in self.c.q('select id from items where nombre like ? or id = ?', (f'%{q}%', q if q.isdigit() else -1))}
+            ql = q.lower()
+            if ql:
+                for tipo_tr in (_tr.curados('item'),):
+                    for i, e in tipo_tr.items():
+                        n = e.get('nombre') if isinstance(e, dict) else None
+                        if n and ql in n.lower():
+                            ids.add(int(i))
+            filas = [{'id': i} for i in sorted(ids)[off:off + lim]]
             out = []
             for r in filas:
                 i = _items.info(self.c, r['id'])
