@@ -60,6 +60,6 @@ setTimeout(() => { if ($('#estado-hero .punto.off')) $('#estado-hero').innerHTML
 $('#banda').insertAdjacentHTML('beforeend', `<div style="position:absolute;right:-40px;bottom:-30px;pointer-events:none">${NUBE(260, 'flota')}</div>`);
 
 // el borde de nubes de la banda gris y nubecitas en las tarjetas grandes
-const MAR = `<svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 60V38c40-22 80-22 110-6 20-26 70-34 100-10 30-22 80-20 104 2 24-30 86-30 112 0 34-24 84-22 110 4 26-26 90-26 110 2 36-20 80-18 104 6 30-28 86-28 110 0 26-22 74-22 100-2 30-24 82-22 106 4 26-20 72-20 98 0 30-26 80-24 106 0 22-14 50-14 70 2V60z"/></svg>`;
+const MAR = `<svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 60V38c40-22 80-22 110-6 20-26 70-34 100-10 30-22 80-20 104 2 24-30 86-30 112 0 34-24 84-22 110 4 26-26 90-26 110 2 36-20 80-18 104 6 30-28 86-28 110 0 26-22 74-22 100-2 30-24 82-22 106 4 26-20 72-20 98 0 30-26 80-24 106 0 22-14 50-14 70 2 30-24 74-22 100 0V60z"/></svg>`;
 document.querySelectorAll('.seccion.gris').forEach((x) => x.insertAdjacentHTML('afterbegin', `<div class="mar-nubes arriba">${MAR}</div><div class="mar-nubes abajo">${MAR}</div>`));
 document.querySelectorAll('.card.grande').forEach((x, i) => x.insertAdjacentHTML('beforeend', `<div class="deco">${NUBE(i ? 150 : 190)}</div>`));

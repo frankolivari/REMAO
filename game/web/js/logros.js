@@ -28,8 +28,20 @@ al('logro', (m) => {
   setTimeout(() => { E.logrosAviso = E.logrosAviso.filter((x) => Date.now() - x.t < 6000); avisar(); }, 6100);   // (h) cuanto queda
 });
 
+// en la interfaz moderna: tarjetas que bajan arriba a la derecha (abajo del mapa), una debajo de otra; clic abre la ventana
+function LogrosAvisoM() {
+  const DIF = ['Easy', 'Normal', 'Hard', 'Legendary'];
+  return html`<div class="lg-toasts">${E.logrosAviso.map((x) => html`<div class=${'lg-toast d' + (x.dif || 0)} key=${x.t}
+      onClick=${() => abrirLogros()}>
+    <img src=${iconoUI(60034 + 5 * (x.dif || 0))} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
+    <div><small>${x.oculto ? 'Hidden achievement unlocked' : 'Achievement unlocked'} · ${DIF[x.dif || 0] || ''}</small>
+      <b>${x.nombre}</b>${x.desc ? html`<span>${limpiar(x.desc)}</span>` : ''}</div>
+  </div>`)}</div>`;
+}
 export function LogrosAviso() {
-  if (!UI.listo || !E.logrosAviso.length) return null;
+  if (!E.logrosAviso.length) return null;
+  if (esModerno()) return html`<${LogrosAvisoM} />`;
+  if (!UI.listo) return null;
   const cx = innerWidth / 2, cy = innerHeight / 2;
   return html`<div>${E.logrosAviso.map((x, k) => {
     const id = VENTANAS[k];

@@ -47,6 +47,7 @@ void main(){
 
 let gl = null, prog = null, tex = null, salida = null, loc = {}, fallo = false;
 const tiempos = [];
+let ultimo = 0, desde = 0;
 
 function iniciar(lienzo) {
   salida = document.createElement('canvas');
@@ -85,6 +86,7 @@ export const hd2dActivo = () => E.ajustes.hd2d !== false && !fallo && E.pantalla
 export function postproceso(lienzo) {
   const activo = hd2dActivo();
   if (!activo) {
+    ultimo = 0;
     if (salida) salida.style.display = 'none';
     lienzo.style.opacity = '';
     return;
@@ -105,9 +107,14 @@ export function postproceso(lienzo) {
   gl.uniform1f(loc.dof, E.ajustes.hd2dDof === false ? 0 : k);
   gl.uniform1f(loc.bloom, k);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  // si el filtro solo se come mas de ~24 ms por cuadro (sin GPU), se apaga
-  tiempos.push(performance.now() - t0);
-  if (tiempos.length > 90) {
+  // si el filtro solo se come mas de ~24 ms por cuadro, o los cuadros enteros tardan mas de ~45 ms (la subida de la
+  // textura y el dibujo de WebGL no se ven en t0: sin GPU, con SwiftShader, el juego cae a 4 cuadros por segundo), se apaga
+  const ahora = performance.now();
+  tiempos.push(Math.max(ahora - t0, ultimo ? Math.min(200, ahora - ultimo) * 0.53 : 0));   // (tope: una pestaña en segundo plano)
+  ultimo = ahora;
+  if (!desde) desde = ahora;
+  if (tiempos.length > 90 || (tiempos.length >= 8 && ahora - desde > 2500)) {
+    desde = 0;
     const prom = tiempos.reduce((a, b) => a + b, 0) / tiempos.length;
     tiempos.length = 0;
     if (prom > 24) {

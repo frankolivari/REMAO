@@ -33,7 +33,7 @@ Presets and full rebinding: **Options → Controls** (see [Keybindings](#keybind
 | `T` | Trade | `L` | Monster manual |
 | `Y` | Star cores | `R` | Angel Baby |
 | `U` | Gold exchange | `Z` / `Insert` | Sit |
-| `Enter` | Chat | `Esc` | Close windows / Options |
+| `Enter` | Chat | `Esc` | Close the top window / Options |
 
 ## Keybindings
 
@@ -57,9 +57,14 @@ Bindings are saved per browser with the rest of the settings.
   (double-click its header to reset), quest tracker with auto-tracking, world map (`M`), chat with tabs that
   select the channel, a whisper box and per-tab filters.
 - Modern windows rebuilt in HTML: the Item Mall (searchable, box contents with odds), the Angel Diary (steps with *Go*,
-  rewards, available quests by zone), Achievements (search, completion per category, medals, titles), Options with
-  Controls, enhancement inheritance; a loot feed and a level-up banner. The other windows use the original layouts
-  inside the modern frame.
+  rewards, available quests by zone), Achievements (search, completion per category, medals, titles, toasts when one
+  unlocks), the Character sheet (animated paper doll with equipment / fashion slots, grouped stats), NPC shops (search,
+  buy / sell, *Max*), the Storehouse (private and guild warehouse, history, search), Social (friends, mail, love
+  diary, blocked), the Guild (overview, ranks and permissions, members, donations, skills), Crafting (recipes by
+  category with search, materials you have, queue), Options with Controls,
+  enhancement inheritance; a loot feed and a level-up banner. The other windows use the original layouts inside the
+  modern frame.
+- `Esc` closes the window on top (then the next one); with nothing open it opens Options.
 - **Classic**: the original windows of the client (`wnd01..08.xml`) drawn as in the game.
 - **Graphics**: HD-2D filter (depth of field, bloom, grading, vignette), HiDPI rendering, glass effect.
 
@@ -86,4 +91,6 @@ Inventory at the bottom: double-click, drag to the backpack or *Take all*.
 Available to GM accounts, or to everyone when the server runs with `--debug`:
 
 `/ir <map> [x y]`, `/nivel N`, `/item id [n]`, `/oro n`, `/ag n`, `/bonus n`, `/clase k`, `/hab spell`, `/sp n`,
-`/bp n`, `/muerte monster n`, `/banco`, `/canje g`, `/receta id`, `/logro id`, `/grupo g`, `/etapa`, `/etapas`.
+`/bp n`, `/muerte monster n`, `/banco`, `/canje g`, `/receta id`, `/logro id`, `/grupo g`, `/etapa`, `/etapas`,
+`/tienda id` (open an NPC shop), `/gnivel n [sp]` (guild level and skill points), `/accion code [args]` (run a script
+action), `/matar_todo`, `/matar_elfo` (Guardian tests).

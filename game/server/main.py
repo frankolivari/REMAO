@@ -17,6 +17,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import time
 import logging
 import mimetypes
 import os
@@ -368,6 +369,16 @@ async def main_async(a):
     mundo = Mundo(c, Partidas())
     mundo.A = assets
     mundo.debug = a.debug
+    # (rendimiento) lo que la primera vez tarda en armarse se arma antes de atender: si no, el primero que abre el
+    # libro de BOSS o el mall frena el mundo entero un momento
+    try:
+        import jefes as _jefes, mall as _mall
+        t0 = time.time()
+        _jefes.catalogo(c)
+        _mall.catalogo(c)
+        log.info('catalogos listos en %.1f s', time.time() - t0)
+    except Exception:
+        log.exception('precalentar catalogos')
     srv = Servidor(mundo, a.host, a.puerto)
     srv.cms = mundo.cms = CMS(mundo, DATOS)
     await asyncio.gather(srv.correr(), mundo.correr())
@@ -379,7 +390,7 @@ def main():
     ap.add_argument('--puerto', type=int, default=int(os.environ.get('MAO_PUERTO', 8095)))
     ap.add_argument('--debug', action='store_true', default=bool(os.environ.get('MAO_DEBUG')))
     a = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s', force=True)
     try:
         asyncio.run(main_async(a))
     except KeyboardInterrupt:

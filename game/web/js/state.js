@@ -47,6 +47,15 @@ export function abrir(id, si = true) {
   guardarAjustes();
   avisar();
 }
+// las ventanas abiertas que se pueden cerrar (Wnd y Ventana se anotan al dibujarse): Escape cierra la de arriba
+export const CERRABLES = new Map();
+export function cerrarDeArriba() {
+  let mejor = null, z = -1;
+  for (const [k, f] of CERRABLES) { const zz = (E.ventanas[k] && E.ventanas[k].z) || 0; if (zz >= z) { z = zz; mejor = f; } }
+  if (!mejor) return false;
+  mejor();
+  return true;
+}
 export function alFrente(id) { const v = E.ventanas[id]; if (v) { v.z = ++E.zTop; avisar(); } }
 
 export function guardarAjustes() {

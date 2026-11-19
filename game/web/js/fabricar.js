@@ -8,7 +8,9 @@ import { E, avisar, aviso } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoItem } from './graphics.js';
-import { tip, tipItem } from './ui.js';
+import { tip, tipItem, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
+import { useState } from 'preact/hooks';
 
 const html = htm.bind(h);
 E.recetas = [];
@@ -69,8 +71,72 @@ function Icono({ it, rojo }) {
     <span class="cant" style=${rojo ? 'color:#f44' : ''}>${it.cant}</span></div>`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// Una sola ventana: a la izquierda las recetas por 分類 con busqueda (en gris las que todavia no da el nivel, con un
+// punto las que se pueden hacer ya), a la derecha la elegida (lo que da, lo que pide con lo que tenes, la chance, el
+// tiempo), la cantidad con Max y la cola con Start / Stop y las dos barras.
+function FabricarM() {
+  const u = st();
+  const [q, setQ] = useState('');
+  const r = E.recetas.find((x) => x.id === u.sel);
+  const nivel = E.barras.nivel || 1;
+  const max = maximo(r);
+  const cerrar = () => { E.ventanas.fabricar.abierta = false; avisar(); tip(null); };
+  const total = u.cola.reduce((s, c) => { const x = E.recetas.find((y) => y.id === c.id); return s + (x ? x.tiempo * c.n : 0); }, 0);
+  const prog = u.haciendo ? Math.min(1, (performance.now() - u.haciendo.t0) / u.haciendo.ms) : 0;
+  const busca = q.trim().toLowerCase();
+  const grupos = {};
+  for (const x of E.recetas) if (!busca || x.nombre.toLowerCase().includes(busca)) (grupos[x.tipo] ||= []).push(x);
+  const T = E.recetasTextos || {};
+  const agregar = () => {
+    if (!r) return;
+    if (u.cola.some((c) => c.id === r.id)) return aviso('This item is already in the production list.', 'malo');
+    u.cola.push({ id: r.id, n: Math.min(u.n || 1, max) }); u.n = 1; avisar();
+  };
+  const item = (it, rojo) => html`<div class="fb-item" onMouseMove=${(ev) => tip(ev, tipItem({ ...it, venta: 0 }))} onMouseLeave=${() => tip(null)}>
+    <div class="mm-ico"><img src=${iconoItem(it.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></div>
+    <div class="sm-quien"><b>${it.nombre || `Item ${it.id}`}</b><small class=${rojo ? 'falta' : ''}>${rojo != null ? `${cuantos(it.id)} / ${it.cant}` : `×${it.cant}`}</small></div></div>`;
+  return html`<${Ventana} id="fabricar" clase="crafting" titulo="Crafting" ancho=${680} x0=${Math.max(10, innerWidth / 2 - 340)} y0=${80} cerrar=${cerrar}>
+    <div class="fb">
+      <div class="fb-recetas">
+        <label class="mm-buscar"><span>⌕</span><input placeholder="Find a recipe…" value=${q} onInput=${(ev) => setQ(ev.target.value)} onKeyDown=${(ev) => ev.stopPropagation()} /></label>
+        <div class="sm-lista">${Object.keys(grupos).sort().map((g) => html`
+          <button class="fb-grupo" onClick=${() => { u.abiertas[g] = !u.abiertas[g]; avisar(); }}>${u.abiertas[g] || busca ? '▾' : '▸'} ${g}<span>${grupos[g].length}</span></button>
+          ${u.abiertas[g] || busca ? grupos[g].map((x) => html`<button class=${'fb-receta' + (u.sel === x.id ? ' sel' : '') + (nivel < x.nivel ? ' bajo' : '')}
+            onClick=${() => { u.sel = x.id; u.n = 1; avisar(); }}>${maximo(x) && nivel >= x.nivel ? html`<i class="sm-punto on"></i>` : html`<i class="sm-punto"></i>`}${x.nombre}</button>`) : ''}`)}
+          ${!E.recetas.length ? html`<div class="mm-nada">No recipes learned yet. Use a recipe item from your backpack to learn it.</div>` : ''}</div>
+      </div>
+      <div class="fb-detalle">${r ? html`
+        <div class="fb-cab"><b>${r.nombre}</b><span class="tenue">${r.tipo} · Lv ${r.nivel}${nivel < r.nivel ? ' (too low)' : ''} · ${(T[382] || 'Chance: %2d%').replace('%2d', r.prob)} · ${fmtSeg(r.tiempo)}</span></div>
+        <h5>You get</h5><div class="fb-items">${r.da.map((it) => item(it))}</div>
+        <h5>Materials</h5><div class="fb-items">${r.pide.map((it) => item(it, cuantos(it.id) < it.cant))}</div>
+        <div class="sm-pie"><div class="mm-cant"><button class="secundario" onClick=${() => { u.n = Math.max(1, (u.n || 1) - 1); avisar(); }}>−</button>
+            <input value=${u.n} onInput=${(ev) => { u.n = Math.max(0, Math.min(max, parseInt(ev.target.value, 10) || 0)); avisar(); }} onKeyDown=${(ev) => ev.stopPropagation()} />
+            <button class="secundario" onClick=${() => { u.n = Math.min(max, (u.n || 0) + 1); avisar(); }}>+</button>
+            <button class="secundario chico tm-max" onClick=${() => { u.n = max; avisar(); }}>Max ${max}</button></div>
+          <span class="espacio"></span>
+          <button class="principal" disabled=${nivel < r.nivel || !max || !u.n} onClick=${agregar}>Add to queue</button></div>`
+        : html`<div class="mm-nada">Choose a recipe.</div>`}
+        <h5>Queue</h5>
+        <div class="fb-cola">${u.cola.map((c, i) => {
+          const x = E.recetas.find((y) => y.id === c.id);
+          return html`<div class=${'sm-fila' + (u.colaSel === c.id ? ' sel' : '')} onClick=${() => { u.colaSel = c.id; avisar(); }}>
+            <b>${x ? x.nombre : c.id}</b><span class="tenue">× ${c.n}</span><span class="espacio"></span>
+            ${i === 0 && u.haciendo ? html`<div class="fb-barra"><i style=${`width:${prog * 100}%`}></i></div>` : ''}
+            ${!u.corriendo ? html`<button class="secundario chico peligro" onClick=${(ev) => { ev.stopPropagation(); u.cola = u.cola.filter((y) => y.id !== c.id); avisar(); }}>✕</button>` : ''}</div>`;
+        })}${!u.cola.length ? html`<div class="tenue chico-txt">Nothing queued.</div>` : ''}</div>
+        <div class="sm-pie"><span class="tenue">${u.cola.length ? `Time left ${fmtSeg(Math.max(0, total - prog * (u.haciendo ? u.haciendo.ms / 1000 : 0)))}` : ''}</span><span class="espacio"></span>
+          ${u.corriendo ? html`<button class="secundario" onClick=${() => { mandar({ t: 'fabricar', accion: 'parar' }); u.corriendo = false; avisar(); }}>Stop</button>`
+            : html`<button class="principal" disabled=${!u.cola.length} onClick=${() => { u.corriendo = true; u.totalIni = total; mandar({ t: 'fabricar', accion: 'empezar', id: u.cola[0].id }); avisar(); }}>Start</button>`}</div>
+      </div>
+    </div>
+  </${Ventana}>`;
+}
+
 export function FabricarWnd() {
-  if (!UI.listo || !(E.ventanas.fabricar && E.ventanas.fabricar.abierta)) return null;
+  if (!(E.ventanas.fabricar && E.ventanas.fabricar.abierta)) return null;
+  if (esModerno()) return html`<${FabricarM} />`;
+  if (!UI.listo) return null;
   const u = st();
   const r = E.recetas.find((x) => x.id === u.sel);
   const nivel = E.barras.nivel || 1;

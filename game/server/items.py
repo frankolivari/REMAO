@@ -5,6 +5,7 @@ La bolsa es una lista de casillas (None o {'item', 'cant'}). El equipo es
 常駐法術: un hechizo de magic.xml con hp/mp y HP定義/MP定義 (數值 = puntos,
 百分比 = %): Low Potency Red Potion (4501) = +150 HP.
 """
+import functools
 import json
 import random
 import re
@@ -259,9 +260,16 @@ def vista(c, p):
             'pd2_abiertas': pd2_abiertas(p), 'peso': [carga(c, p), carga_max(c, p)]}
 
 
+@functools.lru_cache(maxsize=65536)
+def _datos_json(s):
+    return json.loads(s)
+
+
 def datos(it):
+    """La fila entera del objeto (item.xml) como dict. Se parsea una vez por texto (una copia por llamada: quien la
+    toque no cambia la de los demas)."""
     d = it.get('datos') if it else None
-    return json.loads(d) if isinstance(d, str) else (d or {})
+    return dict(_datos_json(d)) if isinstance(d, str) else (d or {})
 
 
 def _n(v, por=0):

@@ -401,7 +401,7 @@ function DockM() {
   const g = E.dockGrupo;
   const activo = { 117: abiertaV('bolsa'), 118: abiertaV('habilidades'), 124: abiertaV('ficha'), 119: abiertaV('quests'), 55902: abiertaV('quests'),
     122: abiertaV('equipo'), 12600: abiertaV('mall'), 126: abiertaV('opciones') };
-  const aviso2 = { 70001: !!E.estAviso, 61396: !!(E.tf && E.tf.inscripcion) };
+  const aviso2 = { 70001: !!E.estAviso, 61396: !!(E.tf && E.tf.inscripcion), 120: E.noLeidos > 0 };
   const abrirG = (id) => { clearTimeout(cierreDock); if (E.dockGrupo !== id) { E.dockGrupo = id; tip(null); avisar(); } };
   const cerrarG = () => { clearTimeout(cierreDock); cierreDock = setTimeout(() => { E.dockGrupo = null; avisar(); }, 350); };
   return html`<div class="m-panel m-dock m-movil" style=${m.estilo} onMouseDown=${m.arrastrar} onDblClick=${m.reponer} onMouseLeave=${cerrarG}>

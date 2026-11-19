@@ -26,6 +26,7 @@ create index if not exists personajes_usuario on personajes(usuario);
 create table if not exists correos(id integer primary key autoincrement, para integer, de text, asunto text, cuerpo text,
     fecha real, leido integer default 0);
 create index if not exists correos_para on correos(para);
+create table if not exists vars_mundo(nombre integer, indice integer, valor integer, primary key (nombre, indice));
 """
 NOMBRE_OK = re.compile(r'^[A-Za-z0-9_]{3,16}$')
 
@@ -131,6 +132,17 @@ class Partidas:
 
     def borrar(self, usuario, pid):
         self._q('delete from personajes where usuario=? and id=?', (usuario, int(pid)))
+
+    # las variables del mundo (EVENT_COND_WORLDVAR_INT 74 / EVENT_ACT_SET_WORLDVAR_INT 111): 1 CHRISTMAS, 2 MOTHERSDAY,
+    # 3 MAP17VAR, cada una con su indice (el de Asgard 161: lo que juntaron todos para el arbol de Navidad)
+    def var_mundo(self, nombre, indice):
+        r = self._q('select valor from vars_mundo where nombre=? and indice=?', (int(nombre), int(indice)))
+        return int(r[0][0]) if r else 0
+
+    def sumar_var_mundo(self, nombre, indice, n):
+        v = self.var_mundo(nombre, indice) + int(n)
+        self._q('insert or replace into vars_mundo(nombre, indice, valor) values (?,?,?)', (int(nombre), int(indice), v))
+        return v
 
     def renombrar(self, pid, nuevo):
         """Cambia el nombre del personaje pid (Angel Name Change Book). False si el nombre ya esta."""

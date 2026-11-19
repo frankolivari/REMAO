@@ -143,7 +143,20 @@ export function markdown(md) {
   if (lista) out += '</ul>';
   return out;
 }
-export const resumenMd = (md, n = 220) => esc(String(md || '').replace(/[#*`>\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, n));
+// el texto de una noticia en Markdown, plano y corto: los enlaces quedan con su texto, las listas separadas con " · "
+export const resumenMd = (md, n = 220) => {
+  let t = String(md || '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')                 // imagenes
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')                // [texto](url) -> texto
+    .replace(/^\s{0,3}#{1,6}\s*/gm, '')                     // titulos
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+(.*)$/gm, '$1 ·')       // listas
+    .replace(/^\s*>\s?/gm, '')                              // citas
+    .replace(/[*_`~]/g, '')
+    .replace(/([^.!?·:\s])\s*\n+(?=\S)/g, '$1. ')           // renglones sueltos: oraciones
+    .replace(/\s+/g, ' ').replace(/\s*·\s*$/g, '').replace(/·\s*\./g, '·').replace(/\s*·\s*/g, ' · ').trim();
+  if (t.length > n) t = t.slice(0, n).replace(/\s+\S*$/, '') + '…';
+  return esc(t);
+};
 
 // los modulos corren con el documento ya armado
 cabecera(); pie(); revelar(); parallax();

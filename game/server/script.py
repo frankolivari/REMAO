@@ -317,6 +317,13 @@ class Interprete:
             elif cod in (44, 45, 46):                        # GUILD_CANLEVELUP_EXP / _MONEY / _ITEM
                 import gremio as _gr
                 v = _gr.puede_subir(self.s, cod)
+            elif cod == 74:                                  # WORLDVAR_INT [nombre, indice, comparar, valor]
+                v = CMP.get(a[2], CMP[0])(self.s.mundo.partidas.var_mundo(a[0], a[1]), a[3])
+            elif cod == 62:                                  # MAP_NPC_IS_LIFE [TAG, npc]: hay uno vivo en ese TAG del mapa
+                pts = c.puntos_marca(self.s.j.mapa.id, a[0]) or c.punto(self.s.j.mapa.id, a[0]) or []
+                v = any((getattr(e, 'ref', None) == a[1] or (getattr(e, 'm', None) or {}).get('id') == a[1])
+                        and not getattr(e, 'muerto', False) and any(abs(e.x - x) <= 2.5 and abs(e.y - y) <= 2.5 for x, y in pts)
+                        for e in self.s.j.mapa.ents.values())
             elif cod == 77:                                  # BF5_COND [1 en curso / 2 quedan / 3 ola, comparar, valor]
                 import guardian as _guard
                 g = _guard.de(self.s.j.mapa) if self.s.j else None

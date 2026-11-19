@@ -2,7 +2,7 @@
 import { h } from 'preact';
 import { useEffect, useRef, useState, useLayoutEffect } from 'preact/hooks';
 import htm from 'htm';
-import { E, avisar, abrir, alFrente, guardarAjustes, aviso, usarEstado } from './state.js';
+import { E, avisar, abrir, alFrente, guardarAjustes, aviso, usarEstado, CERRABLES } from './state.js';
 import { mandar, al } from './network.js';
 import { animarRetrato, iconoItem, iconoUI, DOLL, CASILLA } from './graphics.js';
 import { ElegirClase, VentanaHabilidades, BarraRapida, Buffs, Casteo } from './skills.js';
@@ -101,6 +101,9 @@ export function Ventana({ id, titulo, children, ancho = 320, x0, y0, cerrar, cla
     addEventListener('mousemove', mover); addEventListener('mouseup', soltar);
   };
   const x = () => (cerrar ? cerrar() : abrir(id, false));
+  const cierre = useRef(x);
+  cierre.current = x;
+  useEffect(() => { CERRABLES.set(id, () => cierre.current()); return () => CERRABLES.delete(id); }, [id]);
   if (UI.listo && !esModerno()) return html`<${VentanaMAO} id=${id} v=${v} titulo=${titulo} ancho=${ancho} arrastrar=${arrastrar} cerrar=${x}>${children}</${VentanaMAO}>`;
   return html`<div class=${'ventana m-' + (clase || id)} style=${`left:${v.x}px;top:${v.y}px;width:${ancho}px;z-index:${v.z || 10}`} onMouseDown=${() => alFrente(id)}>
     <div class="ventana-titulo" onMouseDown=${arrastrar}><span>${titulo}</span>

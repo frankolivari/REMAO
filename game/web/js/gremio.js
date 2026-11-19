@@ -9,13 +9,15 @@ import { mandar, al } from './network.js';
 import { Wnd, UI, Letras, color } from './wnd.js';
 import { iconoUI, iconoItem, iconoSkill } from './graphics.js';
 import { tip } from './ui.js';
+import { esModerno } from './moderno.js';
+import { GremioM } from './gremioM.js';
 
 const html = htm.bind(h);
 // permisos (guild.txt)
-const P = { INVITE: 0x10000, KICK: 0x20000, PROMOTE: 0x40000, DEMOTE: 0x80000, ABDICATE: 0x100000, DISMISS: 0x200000,
+export const P = { INVITE: 0x10000, KICK: 0x20000, PROMOTE: 0x40000, DEMOTE: 0x80000, ABDICATE: 0x100000, DISMISS: 0x200000,
   SET_RANK_NAME: 0x400000, CHANGE_PERM: 0x800000, UPDATE_BULLETIN: 0x1000000, UPDATE_LOGO: 0x2000000 };
 const PANEL = [[576, 579], [577, 581], [578, 693], [692, 51500]];
-const llenar = (t, ...a) => { let s = String(t || ''); for (const x of a) s = s.replace(/%\s?[sd]/, x); return s.replace(/\\n/g, '\n'); };
+export const llenar = (t, ...a) => { let s = String(t || ''); for (const x of a) s = s.replace(/%\s?[sd]/, x); return s.replace(/\\n/g, '\n'); };
 
 E.gremio = null;
 al('gremio', (m) => {
@@ -33,9 +35,9 @@ al('gremio_invitacion', (m) => {
 });
 al('gremio_cartel', (m) => { const e = E.ents.get(m.id); if (e) e.liga = m.gremio; });
 
-const yo = () => (E.gremio && E.gremio.yo) || { perm: 0, rango: 3 };
+export const yo = () => (E.gremio && E.gremio.yo) || { perm: 0, rango: 3 };
 // isallowguild: el bit en mis permisos y las reglas sobre el miembro elegido
-function permite(p, m) {
+export function permite(p, m) {
   const y = yo();
   if (!(y.perm & p)) return false;
   if (!m) return p === P.INVITE || p === P.DISMISS || p === P.UPDATE_BULLETIN || p === P.UPDATE_LOGO || p === P.SET_RANK_NAME || p === P.CHANGE_PERM;
@@ -108,7 +110,7 @@ function Confirma({ w }) {
 }
 
 // ------------------------------------------------------------------ la ventana 572
-function haceCuanto(tx, m) {
+export function haceCuanto(tx, m) {
   if (m.en_linea) return tx[2472];
   const d = Date.now() / 1000 - (m.ultima || 0);
   if (d < 3600) return tx[2473];
@@ -118,7 +120,7 @@ function haceCuanto(tx, m) {
   return tx[2477];
 }
 // el ratio de recompensa: base por rango (40/30/20/10) + 6..60 segun el percentil de contribucion
-function ratio(m, lista) {
+export function ratio(m, lista) {
   const mas = lista.filter((x) => (x.contrib || 0) > (m.contrib || 0)).length + 1;
   const p = mas / Math.max(1, lista.length);
   return [40, 30, 20, 10][m.rango] + Math.max(6, 60 - Math.max(0, Math.ceil(p * 10) - 1) * 6);
@@ -240,6 +242,7 @@ function Skills(g, w, b) {
 
 function GremioWnd() {
   const g = E.gremio, w = E.gremioWnd;
+  if (g && w && esModerno()) return html`<${GremioM} />`;
   if (!UI.listo || !g || !w) return null;
   const b = {};
   PANEL.forEach(([t, p], i) => {

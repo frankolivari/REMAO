@@ -874,6 +874,8 @@ class Sesion:
                 g = _gremio.de(self)
                 if g:
                     _gremio.sumar_rep(self, g, int(a[0]), self)
+            elif cod == 111 and len(a) >= 3:               # SET_WORLDVAR_INT [nombre, indice, sumar] (saves.vars_mundo)
+                self.mundo.partidas.sumar_var_mundo(a[0], a[1], a[2])
             elif cod == 114 and a:                         # BF5_ACTION [1 continuar / 2 de nuevo]: el Guardian
                 g = _guard.de(self.j.mapa)
                 if g is not None:

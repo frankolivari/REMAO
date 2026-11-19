@@ -16,6 +16,8 @@ import { Wnd, UI, color } from './wnd.js';
 import { tip } from './ui.js';
 import { iconoUI } from './graphics.js';
 import { ganchosEscena } from './scene.js';
+import { esModerno } from './moderno.js';
+import { SocialM } from './socialM.js';
 
 const html = htm.bind(h);
 E.amigos = null;
@@ -201,8 +203,12 @@ function ListaCorreo({ filas, local }) {
 }
 
 export function AmigosWnd() {
-  if (!UI.listo) return null;
   const u = st();
+  if (esModerno()) {
+    if (u.tab === 3201 && E.correoPedir) { E.correoPedir = false; mandar({ t: 'correo', accion: 'lista' }); }
+    return html`<div>${UI.listo ? html`<${Dialogo} />` : ''}${E.ventanas.amigos && E.ventanas.amigos.abierta ? html`<${SocialM} />` : ''}</div>`;
+  }
+  if (!UI.listo) return null;
   const out = [html`<${Dialogo} />`];
   if (E.noLeidos > 0) {
     out.push(html`<${Wnd} id=${3351} clave="correo_icono" x=${70} y=${0} z=${7} b=${{ 3352: { clic: () => abrirAmigos(3201), tip: 'You have unread mail' } }} />`);

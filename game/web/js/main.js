@@ -2,7 +2,7 @@
 // mensajes al estado.
 import './cursor.js';
 import { render } from 'preact';
-import { E, avisar, aviso, abrir, reiniciarPersonaje } from './state.js';
+import { E, avisar, aviso, abrir, reiniciarPersonaje, cerrarDeArriba } from './state.js';
 import { conectar, al, mandar, recibir } from './network.js';
 import { escena } from './scene.js';
 import { html, App } from './ui.js';
@@ -82,6 +82,7 @@ addEventListener('keydown', (ev) => {
     else if (E.eligiendo != null) E.eligiendo = null;
     else if (E.cursorEquipo || E.menuJugador || E.menuEquipo) { E.cursorEquipo = null; E.menuJugador = null; E.menuEquipo = null; }
     else if (E.menuItem || E.confirmar) { E.menuItem = null; E.confirmar = null; }
+    else if (cerrarDeArriba()) { /* la ventana de arriba */ }
     else if (!Object.entries(E.ventanas).some(([k, v]) => v.abierta && k !== 'emotes' && k !== 'seguimiento' && !k.startsWith('m_'))) abrir('opciones', true);
     else for (const [k, v] of Object.entries(E.ventanas)) if (k !== 'emotes' && k !== 'seguimiento' && !k.startsWith('m_')) v.abierta = false;
     E.objetivo = null;

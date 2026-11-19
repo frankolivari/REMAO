@@ -13,9 +13,9 @@
 // b[id]: { texto, html, valor, max, icono, oculto, mostrar, clic, tip, check, apagado, estado,
 //          x, y, w, h, clase, estilo, onInput, valorEdit, onKeyDown, ref }
 import { h } from 'preact';
-import { useState, useRef } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import htm from 'htm';
-import { E, avisar, alFrente, guardarAjustes } from './state.js';
+import { E, avisar, alFrente, guardarAjustes, CERRABLES } from './state.js';
 import { iconoUI } from './graphics.js';
 
 const html = htm.bind(h);
@@ -287,6 +287,13 @@ export function Wnd({ id, b = {}, x, y, clave, arrastrable, cerrar, z }) {
   const st = E.ventanas[k] || (E.ventanas[k] = { abierta: true });
   const px = st.x ?? x ?? r[0], py = st.y ?? y ?? r[1];
   const ref = useRef();
+  const cierre = useRef(cerrar);
+  cierre.current = cerrar;
+  useEffect(() => {
+    if (!cerrar || (z ?? st.z) === 6) return undefined;
+    CERRABLES.set(k, () => cierre.current && cierre.current());
+    return () => CERRABLES.delete(k);
+  }, [k, !!cerrar]);
   const arrastrar = (ev) => {
     if (ev.button !== 0) return;
     ev.preventDefault();

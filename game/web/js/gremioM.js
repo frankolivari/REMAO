@@ -1,0 +1,164 @@
+// El gremio en la interfaz moderna: los mismos datos y mensajes que la 572 (gremio.js), en cuatro pestañas:
+//   Overview: emblema, nombre, fundador, nivel con la barra de reputacion, miembros, territorios, el boletin (editable
+//     con el permiso) y los rangos con sus permisos (Bank / Silver / Invite, los mismos bits de la 579)
+//   Members: la lista ordenable (nivel, nombre, clase, rango, contribucion, ratio, ultima conexion) con las acciones
+//     sobre el elegido (Promote, Demote, Kick, Hand over) e invitar por nombre
+//   Donate: lo que se puede donar por reputacion (guild_contrib), con la cantidad de cada cosa
+//   Skills: las tres columnas (Community / Member / President) con sus niveles, y subir con los SP del gremio
+import { h } from 'preact';
+import { useState } from 'preact/hooks';
+import htm from 'htm';
+import { E, avisar } from './state.js';
+import { mandar } from './network.js';
+import { iconoItem, iconoSkill, iconoUI } from './graphics.js';
+import { tip, Ventana } from './ui.js';
+import { P, yo, permite, haceCuanto, ratio, llenar } from './gremio.js';
+
+const html = htm.bind(h);
+const fmt = (n) => (n ?? 0).toLocaleString('en-US');
+const COLS = ['Community', 'Member', 'President'];
+const limpiar = (t) => String(t || '').replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '').replace(/\\n/g, '\n');
+
+function confirmar(titulo, texto, si, hacer) {
+  E.confirmar = { titulo, texto, si, hacer: () => hacer() };
+  avisar();
+}
+
+function General({ g, w }) {
+  const editable = permite(P.UPDATE_BULLETIN);
+  const txt = w.boletin ?? g.boletin ?? '';
+  const pct = Math.min(100, (100 * (g.rep || 0)) / Math.max(1, g.rep_sig || 1));
+  const bits = [[1, 'Bank', 'Take items out of the guild warehouse'], [2, 'Silver', 'Take silver out of the guild warehouse'], [4, 'Invite', 'Invite new members']];
+  return html`<div class="gm-general">
+    <div class="gm-ficha">
+      <button class="gm-emblema" title=${permite(P.UPDATE_LOGO) ? 'Change the emblem' : ''} disabled=${!permite(P.UPDATE_LOGO)}
+        onClick=${() => { w.logos = !w.logos; avisar(); }}><img src=${iconoUI(800 + (g.logo || 1))} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></button>
+      <div class="gm-datos"><div class="gm-nombre">${g.nombre}</div>
+        <div class="tenue chico-txt">Founded by ${g.fundador || '—'}</div>
+        <div class="gm-nivel"><span class="fm-chip">Lv ${g.nivel}</span>
+          <div class="gm-barra" title=${`${fmt(g.rep)} / ${fmt(g.rep_sig)} reputation`}><i style=${`width:${pct}%`}></i></div>
+          <small class="tenue">${fmt(g.rep)} / ${fmt(g.rep_sig)}</small></div>
+        <div class="gm-cifras"><span><b>${g.n}</b> / ${g.max} members</span><span><b>${g.territorios || 0}</b> / 3 territories</span><span><b>${g.sp || 0}</b> skill points</span></div>
+      </div>
+    </div>
+    ${w.logos ? html`<div class="gm-logos">${[...Array(12)].map((_, i) => html`<button class=${(g.logo || 1) === i + 1 ? 'activo' : 'secundario'}
+        onClick=${() => { mandar({ t: 'gremio', ev: 17, b: i + 1 }); w.logos = false; avisar(); }}><img src=${iconoUI(801 + i)} /></button>`)}</div>` : ''}
+    <h5>Bulletin</h5>
+    <textarea class="gm-boletin" maxLength="511" readOnly=${!editable} value=${txt} placeholder=${editable ? 'Write something for your guild…' : 'No bulletin yet.'}
+      onInput=${(ev) => { w.boletin = ev.target.value; avisar(); }} onKeyDown=${(ev) => ev.stopPropagation()}></textarea>
+    ${editable && w.boletin != null && w.boletin !== g.boletin ? html`<div class="sm-pie"><span class="espacio"></span>
+      <button class="secundario chico" onClick=${() => { w.boletin = null; avisar(); }}>Discard</button>
+      <button class="chico" onClick=${() => { mandar({ t: 'gremio', ev: 10, texto: w.boletin }); w.boletin = null; }}>Save bulletin</button></div>` : ''}
+    <h5>Ranks and permissions</h5>
+    <div class="gm-rangos">
+      <div class="gm-rango cab"><span>Rank</span>${bits.map(([, n, t]) => html`<span title=${t}>${n}</span>`)}</div>
+      ${[0, 1, 2, 3].map((r) => html`<div class="gm-rango">
+        ${permite(P.SET_RANK_NAME) ? html`<input value=${(w.rangos && w.rangos[r]) ?? g.rangos[r]} maxLength="12"
+            onInput=${(ev) => { (w.rangos ||= [])[r] = ev.target.value; }} onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') { mandar({ t: 'gremio', ev: 9, a: r, texto: ev.target.value.slice(0, 12) }); ev.target.blur(); } }}
+            onBlur=${(ev) => { if (ev.target.value !== g.rangos[r]) mandar({ t: 'gremio', ev: 9, a: r, texto: ev.target.value.slice(0, 12) }); }} />`
+          : html`<b>${g.rangos[r]}</b>`}
+        ${bits.map(([bit]) => {
+          const on = !!(g.perm[r] & bit), puede = permite(P.CHANGE_PERM) && r > 0;
+          return html`<span><input type="checkbox" checked=${on || r === 0} disabled=${!puede}
+            onChange=${() => mandar({ t: 'gremio', ev: 8, a: r, b: on ? g.perm[r] & ~bit : g.perm[r] | bit })} /></span>`;
+        })}</div>`)}
+    </div>
+  </div>`;
+}
+
+const ORDEN = [['Lv', (m) => m.nivel], ['Name', (m) => m.nombre.toLowerCase()], ['Rank', (m) => m.rango], ['Contribution', (m) => m.contrib || 0],
+  ['Last online', (m) => (m.en_linea ? 1e12 : m.ultima || 0)]];
+function Miembros({ g, w }) {
+  const tx = g.textos || {};
+  const [inv, setInv] = useState('');
+  const lista = (E.gremioMiembros || []).slice();
+  const [k, asc] = [w.ordenM ?? 2, w.ascM ?? true];
+  lista.sort((p, q) => { const a = ORDEN[k][1](p), b = ORDEN[k][1](q); return (a < b ? -1 : a > b ? 1 : 0) * (asc ? 1 : -1) || p.rango - q.rango; });
+  const sel = lista.find((m) => m.id === w.sel);
+  const ordenar = (i) => { if ((w.ordenM ?? 2) === i) w.ascM = !(w.ascM ?? true); else { w.ordenM = i; w.ascM = i !== 3 && i !== 4; } avisar(); };
+  const disolver = permite(P.DISMISS);
+  const invitar = () => { const n = inv.trim(); if (n) { mandar({ t: 'gremio_invitar', nombre: n }); setInv(''); } };
+  return html`<div class="sm-cuerpo">
+    <div class="gm-tabla">
+      <div class="gm-fila cab">${ORDEN.map(([n], i) => html`<button onClick=${() => ordenar(i)}>${n}${k === i ? (asc ? ' ▲' : ' ▼') : ''}</button>`)}<span>Ratio</span></div>
+      <div class="gm-cuerpo-t">${lista.map((m) => html`<div class=${'gm-fila' + (m.id === w.sel ? ' sel' : '') + (m.en_linea ? '' : ' off')} key=${m.id}
+          onClick=${() => { w.sel = m.id; avisar(); }}>
+        <span>${m.nivel}</span><span class="nom"><i class=${'sm-punto' + (m.en_linea ? ' on' : '')}></i>${m.nombre}<small>${m.clase_nombre || ''}</small></span>
+        <span class=${'gm-r r' + m.rango}>${g.rangos[m.rango]}</span><span>${fmt(m.contrib)}</span><span class="tenue">${haceCuanto(tx, m)}</span>
+        <span>${ratio(m, lista)}%</span></div>`)}</div>
+    </div>
+    <div class="sm-pie gm-acciones">
+      ${sel ? html`<b>${sel.nombre}</b>
+        <button class="secundario chico" disabled=${!permite(P.PROMOTE, sel)} onClick=${() => mandar({ t: 'gremio', ev: 4, a: sel.id })}>Promote</button>
+        <button class="secundario chico" disabled=${!permite(P.DEMOTE, sel)} onClick=${() => mandar({ t: 'gremio', ev: 5, a: sel.id })}>Demote</button>
+        <button class="secundario chico" disabled=${!(permite(P.ABDICATE, sel) && sel.id !== yo().id)}
+          onClick=${() => confirmar('Hand over the guild', limpiar(llenar(tx[645], sel.nombre)) || `Make ${sel.nombre} the new president?`, 'Hand over', () => mandar({ t: 'gremio', ev: 6, a: sel.id }))}>Make president</button>
+        <button class="secundario chico peligro" disabled=${!permite(P.KICK, sel)}
+          onClick=${() => confirmar('Kick member', limpiar(llenar(tx[644], sel.nombre)) || `Kick ${sel.nombre}?`, 'Kick', () => mandar({ t: 'gremio', ev: 2, a: sel.id }))}>Kick</button>`
+        : html`<span class="tenue">Select a member.</span>`}
+      <span class="espacio"></span>
+      <button class="secundario chico peligro" onClick=${() => confirmar(disolver ? 'Dissolve the guild' : 'Leave the guild', limpiar(disolver ? tx[648] : tx[647]) || 'Are you sure?',
+        disolver ? 'Dissolve' : 'Leave', () => mandar({ t: 'gremio', ev: disolver ? 7 : 3 }))}>${disolver ? 'Dissolve guild' : 'Leave guild'}</button>
+    </div>
+    ${permite(P.INVITE) ? html`<div class="sm-pie"><input placeholder="Invite a character by name" value=${inv} onInput=${(ev) => setInv(ev.target.value)}
+      onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') invitar(); }} /><button class="chico" onClick=${invitar}>Invite</button></div>` : ''}
+  </div>`;
+}
+
+function Donar({ w }) {
+  const don = E.gremioDon;
+  if (!don) { mandar({ t: 'gremio_donar' }); E.gremioDon = []; }
+  const tengo = (id) => ((E.bolsa && E.bolsa.bolsa) || []).reduce((s, x) => s + (x && x.id === id ? x.cant : 0), 0);
+  const filas = (don || []).filter((d) => !w.soloDonables || tengo(d.item) >= d.cant);
+  const total = filas.reduce((s, d) => s + (w.don[d.id] || 0) * d.fama, 0);
+  return html`<div class="sm-cuerpo">
+    <div class="sm-pie"><label class="sm-check"><input type="checkbox" checked=${w.soloDonables} onChange=${(ev) => { w.soloDonables = ev.currentTarget.checked; avisar(); }} /> Only what I can donate</label>
+      <span class="espacio"></span><span class="tenue chico-txt">Your contribution: <b>${fmt(yo().contrib)}</b></span></div>
+    <div class="sm-lista">${filas.map((d) => {
+      const max = Math.floor(tengo(d.item) / Math.max(1, d.cant)), n = w.don[d.id] || 0;
+      const poner = (v) => { w.don[d.id] = Math.max(0, Math.min(max, v | 0)); avisar(); };
+      return html`<div class=${'sm-fila' + (max ? '' : ' off')} key=${d.id}>
+        <div class="mm-ico"><img src=${iconoItem(d.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></div>
+        <div class="sm-quien"><b>${d.nombre || `Item ${d.item}`} ×${d.cant}</b><small>+${fmt(d.fama)} reputation each · you have ${tengo(d.item)}</small></div>
+        <div class="mm-cant"><button class="secundario" disabled=${!n} onClick=${() => poner(n - 1)}>−</button>
+          <input value=${n} onInput=${(ev) => poner(+ev.target.value)} onKeyDown=${(ev) => ev.stopPropagation()} />
+          <button class="secundario" disabled=${n >= max} onClick=${() => poner(n + 1)}>+</button></div></div>`;
+    })}${!filas.length ? html`<div class="mm-nada">Nothing to donate.</div>` : ''}</div>
+    <div class="sm-pie"><span>Reputation to add: <b>${fmt(total)}</b></span><span class="espacio"></span>
+      <button class="principal" disabled=${!total} onClick=${() => confirmar('Donate', `Donate these items for ${fmt(total)} reputation?`, 'Donate', () => {
+        mandar({ t: 'gremio_donar', lista: Object.entries(w.don).filter(([, n]) => n > 0).map(([id, n]) => ({ id: +id, n })) }); w.don = {}; })}>Donate</button></div>
+  </div>`;
+}
+
+function Habilidades({ g }) {
+  const inf = g.skills_info || {};
+  const puedo = yo().rango === 0 && (g.sp || 0) > 0;
+  return html`<div class="sm-cuerpo">
+    <div class="sm-pie"><span>Guild skill points: <b>${g.sp || 0}</b></span><span class="espacio"></span>
+      <span class="tenue chico-txt">${yo().rango === 0 ? 'Each level costs 1 point; each skill needs the one above it.' : 'Only the president can learn guild skills.'}</span></div>
+    <div class="gm-skills">${(g.columnas || []).map((col, c) => html`<div class="gm-col"><h5>${COLS[c]}</h5>${col.map((base, k) => {
+      const nv = +(g.skills[base] || 0), id = nv ? base + nv - 1 : base, x = inf[id] || {}, sig = inf[base + nv];
+      const previo = k ? +(g.skills[col[k - 1]] || 0) : 1;
+      return html`<div class=${'gm-skill' + (nv ? '' : ' no')} key=${base}
+          onMouseMove=${(ev) => tip(ev, html`<div style="max-width:300px"><b>${limpiar(x.nombre)}</b> (${nv}/2)<div style="white-space:pre-wrap">${limpiar(x.texto)}</div>
+            ${sig && nv < 2 ? html`<div class="tenue">Next: ${limpiar(sig.nombre)}</div>` : ''}</div>`)} onMouseLeave=${() => tip(null)}>
+        <img src=${iconoSkill(x.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
+        <div class="sm-quien"><b>${limpiar(x.nombre).replace(/^\[[^\]]+\]\s*/, '')}</b><small>${['Not learned', 'Level I', 'Level II'][nv]}</small></div>
+        ${puedo && nv < 2 && previo ? html`<button class="chico" onClick=${() => mandar({ t: 'gremio_skill', id: base })}>+</button>` : ''}
+      </div>`;
+    })}</div>`)}</div>
+  </div>`;
+}
+
+export function GremioM() {
+  const g = E.gremio, w = E.gremioWnd;
+  if (!g || !w) return null;
+  const cerrar = () => { E.gremioWnd = null; avisar(); tip(null); };
+  const ir = (i) => () => { w.pag = i; if (i === 1) mandar({ t: 'gremio', ev: 13 }); avisar(); };
+  return html`<${Ventana} id="gremio" clase="guild" titulo=${`Guild · ${g.nombre}`} ancho=${600} x0=${Math.max(10, innerWidth / 2 - 300)} y0=${80} cerrar=${cerrar}>
+    <div class="sm">
+      <div class="m-pestanas">${['Overview', `Members · ${g.n}`, 'Donate', `Skills${g.sp ? ` · ${g.sp}` : ''}`].map((n, i) => html`<button class=${w.pag === i ? 'activa' : ''} onClick=${ir(i)}>${n}</button>`)}</div>
+      ${w.pag === 0 ? html`<${General} g=${g} w=${w} />` : w.pag === 1 ? html`<${Miembros} g=${g} w=${w} />` : w.pag === 2 ? html`<${Donar} w=${w} />` : html`<${Habilidades} g=${g} />`}
+    </div>
+  </${Ventana}>`;
+}
