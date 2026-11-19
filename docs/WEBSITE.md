@@ -4,9 +4,11 @@
 
 The game server also serves the public website:
 
+![The REMAO landing page](img/website.png)
+
 | Path | Page |
 |---|---|
-| `/` | Landing page: the sky with parallax clouds, floating islands and hanging cloud signs, features, live numbers, latest news |
+| `/` | Landing page: the sky with parallax clouds, floating islands and hanging cloud signs, features, live numbers, the battle calendar (next Holy Battlefield, city wars with the guild that holds each city, True or False; `/api/site/eventos`), latest news |
 | `/news` | All news posts (written in the [CMS](CMS.md), Markdown) |
 | `/rankings` | Top characters by level, wealth and achievements, and top guilds |
 | `/database` | Search every item, monster and map; item pages show attributes and where to get it (Item Mall, NPC shops, monsters); monster pages show stats, drops and maps |

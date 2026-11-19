@@ -7,6 +7,7 @@
   GET  /api/site/estado                                      -> online, cuentas, personajes...
   GET  /api/site/noticias                                    -> las publicadas
   GET  /api/site/ranking?tipo=nivel|riqueza|logros|gremios
+  GET  /api/site/eventos                                     -> los eventos con horario: proxima vez, estado, duenios
   GET  /api/site/buscar?tipo=items|monstruos|mapas&q=&pag=
   GET  /api/site/item/<id>                                   -> el objeto + de donde sale (mall, tiendas, monstruos)
   GET  /api/site/monstruo/<id>                               -> el monstruo + lo que tira + donde esta
@@ -98,6 +99,8 @@ def _sitio(cms, ruta, g):
         return 200, {k: r[k] for k in ('en_linea', 'cuentas', 'personajes', 'arriba_desde')}
     if ruta == '/api/site/noticias':
         return 200, cms.noticias(n=_int(g('n', '20'), 20))
+    if ruta == '/api/site/eventos':
+        return 200, eventos(cms)
     if ruta == '/api/site/ranking':
         return 200, cms.ranking(g('tipo', 'nivel'))
     if ruta == '/api/site/buscar':
@@ -241,3 +244,53 @@ def _cms(cms, metodo, ruta, g, d, autor):
     if ruta == '/api/cms/buscar_item':
         return 200, cms.buscar('items', g('q'))
     raise Error(404, 'not found')
+
+
+def eventos(cms):
+    """Los eventos con horario para la portada: el Holy Battlefield y las guerras de ciudades (campo.py / asedio.py) y el
+    Verdadero / Falso de la academia (preguntas.py): cuando empiezan la proxima vez, si estan abiertos y quien tiene cada
+    ciudad."""
+    import time
+    import campo as _campo
+    import asedio as _as
+    import preguntas as _preg
+    c, mundo = cms.c, cms.mundo
+    ahora = time.time()
+
+    def proxima(dia, hm):
+        """La proxima vez (epoch) que es ese dia de la semana (0 domingo) a esa hora."""
+        lt = time.localtime(ahora)
+        base = time.mktime(lt[:3] + (0, 0, 0) + lt[6:])
+        h, m = (int(x) for x in str(hm).split(':'))
+        for k in range(0, 8):
+            t = base + k * 86400 + h * 3600 + m * 60
+            if (time.localtime(t).tm_wday + 1) % 7 == int(dia) and t > ahora - 1:
+                return t
+        return None
+    out = []
+    hor = c.regla('campo_horarios') or {}
+    for mid, filas in sorted(hor.items(), key=lambda x: int(x[0])):
+        mid = int(mid)
+        cp = getattr(mundo, 'campos', {}).get(mid)
+        prox = sorted(filter(None, (proxima(d, ini) for d, ins, ini, fin in filas)))
+        e = {'mapa': mid, 'nombre': (c.mapa(mid) or {}).get('nombre', ''), 'tipo': 'asedio' if _as.es_mapa(mid) else 'campo',
+             'horario': [{'dia': d, 'inscripcion': ins, 'empieza': ini, 'termina': fin} for d, ins, ini, fin in filas],
+             'proxima': prox[0] if prox else None, 'fase': cp.fase if cp else None, 'hasta': cp.hasta if cp and cp.fase else None}
+        if _as.es_mapa(mid):
+            d = _as.dueno(mundo, mid)
+            e['ciudad'] = _as._nombre_ciudad(c, mid)
+            e['dueno'] = _as._nombre_gremio(mundo, d) if d else ''
+            e['defensas'] = _as.defensas(mundo, mid)
+        out.append(e)
+    tf = []
+    for h in _preg.horarios(c) or []:
+        try:
+            dia = int(h.get('星期幾舉辦'))
+            hm = f"{int(h.get('幾點開始報名')):02d}:{int(h.get('幾分開始報名')):02d}"
+        except (TypeError, ValueError):
+            continue
+        tf.append({'dia': dia, 'inscripcion': hm, 'proxima': proxima(dia, hm)})
+    if tf:
+        out.append({'tipo': 'academia', 'nombre': 'True or False', 'horario': tf,
+                    'proxima': min(x['proxima'] for x in tf if x['proxima']) if any(x['proxima'] for x in tf) else None})
+    return {'ahora': ahora, 'eventos': out}

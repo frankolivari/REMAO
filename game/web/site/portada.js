@@ -56,6 +56,44 @@ setTimeout(() => { if ($('#estado-hero .punto.off')) $('#estado-hero').innerHTML
   revelarNuevos(caja);
 })();
 
+// los eventos con horario (/api/site/eventos): el Holy Battlefield, las guerras de ciudades y el True or False
+const DIAS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const ICONO = {
+  campo: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 30 18M14 42l-6-6M30 18l8-10-10 8M38 38 18 18M34 42l6-6M18 18 8 8l2 10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  asedio: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V18h6v5h5v-5h10v5h5v-5h6v24zM20 42v-9a4 4 0 0 1 8 0v9M24 6v10M24 6l8 3-8 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
+  academia: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18.5 19a5.5 5.5 0 1 1 8 4.9c-1.7.9-2.5 2-2.5 3.6V29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="35" r="2.2" fill="currentColor"/></svg>',
+};
+const cuando = (t, ahora) => {
+  const s = Math.max(0, t - ahora), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return d ? `in ${d}d ${h}h` : h ? `in ${h}h ${m}m` : `in ${m}m`;
+};
+(async () => {
+  const caja = $('#lista-eventos');
+  try {
+    const r = await api('/api/site/eventos');
+    const ahora = r.ahora;
+    const filas = r.eventos.filter((e) => e.tipo !== 'asedio' || e.nombre).map((e) => {
+      const ds = [...new Set(e.horario.map((x) => x.dia))];
+      const dias = ds.length >= 7 ? 'Every day' : ds.map((d) => DIAS[d]).join(' & ');
+      const h = e.horario[0] || {};
+      const horas = e.tipo === 'academia' ? `sign-up ${h.inscripcion}` : `${h.empieza}–${h.termina}`;
+      const vivo = e.fase === 'combate' ? '<span class="estado-ev vivo">Live now</span>' : e.fase === 'inscripcion' ? '<span class="estado-ev abierto">Sign-up open</span>'
+        : e.proxima ? `<span class="estado-ev">${cuando(e.proxima, ahora)}</span>` : '';
+      const extra = e.tipo === 'asedio' ? `<p class="dueno">${e.dueno ? `🏰 Held by <b>${esc(e.dueno)}</b>${e.defensas > 1 ? ` · ${e.defensas} defences` : ''}` : '🏳️ Nobody holds ' + esc(e.ciudad || 'this city')}</p>`
+        : e.tipo === 'campo' ? '<p class="dueno">Steal the enemy crystal: first legion to 20 wins.</p>'
+        : '<p class="dueno">Thirty questions, one answer each: true or false.</p>';
+      const nombre = e.tipo === 'asedio' ? `City war · ${esc(e.ciudad || e.nombre)}` : esc(e.nombre);
+      return `<div class="evento rev t-${e.tipo}"><div class="ev-icono">${ICONO[e.tipo] || ''}</div>
+        <div class="ev-cuerpo"><div class="ev-cab"><h3>${nombre}</h3>${vivo}</div>
+        <p class="ev-cuando">${dias} · ${horas}</p>${extra}</div></div>`;
+    });
+    caja.innerHTML = filas.join('') || '<div class="vacio-caja">No scheduled events.</div>';
+  } catch (e) {
+    caja.innerHTML = '<div class="vacio-caja">The calendar could not be loaded.</div>';
+  }
+  revelarNuevos(caja);
+})();
+
 // una nube en la banda final
 $('#banda').insertAdjacentHTML('beforeend', `<div style="position:absolute;right:-40px;bottom:-30px;pointer-events:none">${NUBE(260, 'flota')}</div>`);
 
