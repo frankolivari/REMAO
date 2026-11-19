@@ -51,7 +51,7 @@ al('dialogo', (m) => { E.dialogo = m; E.tienda = null; const v = E.ventanas.dial
 al('dialogo_fin', () => { E.dialogo = null; });
 al('tienda', (m) => { E.tienda = m; abrir('bolsa', true); const v = E.ventanas.tienda || (E.ventanas.tienda = {}); v.z = ++E.zTop; });
 al('mapselect', (m) => { E.mapsel = m; if (!E.territorios) mandar({ t: 'territorios' }); E.mapselK = null; const v = E.ventanas.mapsel || (E.ventanas.mapsel = {}); v.z = ++E.zTop; });
-al('muerte', (m) => { E.muerte = m; E.muerto = true; });
+al('muerte', (m) => { E.muerte = m.cuenta ? { ...m, hasta: Date.now() + m.cuenta * 1000 } : m; E.muerto = true; });
 al('revivio', () => { E.muerte = null; E.muerto = false; });
 al('expulsado', (m) => { E.error = m.texto; });
 

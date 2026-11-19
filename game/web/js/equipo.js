@@ -191,6 +191,7 @@ export function MenusEquipo() {
       <div class="eq-menu-titulo">${mj.nombre}</div>
       <button disabled=${!puedeInvitar || companero(mj.id)} onClick=${() => { mandar({ t: 'equipo_invitar', id: mj.id, modo: E.modoEquipo }); c1(); }}>Invite to team</button>
       <button onClick=${() => { mandar({ t: 'comercio_invitar', id: mj.id }); c1(); }}>Trade</button>
+      <button onClick=${() => { mandar({ t: 'inspeccionar', id: mj.id }); c1(); }}>View equipment</button>
       <button onClick=${() => { mandar({ t: 'amigo_invitar', id: mj.id }); c1(); }}>Add friend</button>
       <button onClick=${() => { mandar({ t: 'negra', nombre: mj.nombre }); c1(); }}>Blacklist</button>
     </${Menu}>` : ''}

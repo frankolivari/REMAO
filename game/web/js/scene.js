@@ -475,7 +475,7 @@ al('espiritu', (m) => {
   e.espiritu = true; e.accionHasta = 0; accion(e, 'wait');
   if (m.capas) e.capas = m.capas;
 });
-al('muerte', (m) => { E.muerte = m; });
+al('muerte', (m) => { E.muerte = m.cuenta ? { ...m, hasta: Date.now() + m.cuenta * 1000 } : m; });
 al('revivir_pedido', (m) => { E.revivirPedido = m; });
 
 // ------------------------------------------------------------------ caminos (cliente)

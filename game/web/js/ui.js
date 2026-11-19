@@ -12,7 +12,7 @@ import { UI, Piezas, DLG1, DLG1_ARRIBA, Letras, Cerrar, Wnd, PALETA } from './wn
 import { FichaWnd, RadarWnd, BarraWnd, ChatWnd, ComandosWnd, EquipoWnd, SeguimientoWnd, PocionesWnd, hudListo } from './hud.js';
 import { MallWnd, abrirMall } from './mall.js';
 import { MallM } from './mallm.js';
-import { PersonajeM, TiendaM } from './fichaM.js';
+import { PersonajeM, TiendaM, InspeccionWnd } from './fichaM.js';
 import { HerenciaWnd } from './herencia.js';
 import { ComercioWnd, invitarComercio, ponerEnComercio } from './comercio.js';
 import { BancoWnd, plataBanco, guardarEnBanco } from './banco.js';
@@ -919,7 +919,11 @@ function Muerte() {
   // los objetos de revivir donde se cayo (使用公式 10: Phoenix Feathers, Revival Scroll)
   const bolsa = (E.bolsa && E.bolsa.bolsa) || [];
   const k = bolsa.findIndex((it) => it && it.revive);
-  if (E.muerte.auto) return html`<div class="muerte"><div class="caja"><p>${E.muerte.texto}</p></div></div>`;
+  if (E.muerte.auto) {
+    // con cuenta regresiva (el renacer del DotA): el numero de segundos baja solo
+    const t = E.muerte.hasta ? E.muerte.texto.replace(/\d+(?= seconds)/, String(Math.max(0, Math.ceil((E.muerte.hasta - Date.now()) / 1000)))) : E.muerte.texto;
+    return html`<div class="muerte"><div class="caja"><p>${t}</p></div></div>`;
+  }
   return html`<div class="muerte"><div class="caja"><p>${E.muerte.texto}</p>
     <button onClick=${() => mandar({ t: 'revivir' })}>Revive</button>
     ${k >= 0 ? html` <button onClick=${() => mandar({ t: 'usar', k })}>Revive here (${bolsa[k].nombre})</button>` : ''}</div></div>`;
@@ -950,7 +954,7 @@ export function Juego() {
     ${abierta('mall') ? html`<${Mall} />` : ''}
     ${abierta('herencia') ? html`<${HerenciaWnd} />` : ''}
     ${abierta('equipo') ? html`<${VentanaEquipo} Ventana=${Ventana} />` : ''}
-    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} /><${EventosCampo} /><${AsedioWnd} /><${RunasWnd} /><${PaseWnd} /><${DotaWnds} />
+    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} /><${EventosCampo} /><${AsedioWnd} /><${RunasWnd} /><${PaseWnd} /><${DotaWnds} /><${InspeccionWnd} />
     <${Dialogo} /><${Tienda} /><${MapSelect} /><${Peluqueria} /><${Muerte} /><${Cargando} />
     ${mod ? html`<${EmergentesModernos} />` : ''}
   </div>`;

@@ -9,7 +9,7 @@ import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar } from './state.js';
-import { mandar } from './network.js';
+import { mandar, al } from './network.js';
 import { iconoItem, animarRetrato } from './graphics.js';
 import { tip, tipItem, tinteDur, Ventana, NOMBRE_RANURA } from './ui.js';
 import { clicRefuerzo } from './refuerzo.js';
@@ -107,6 +107,44 @@ export function PersonajeM() {
           <div class="fm-pie"><button class="secundario chico" onClick=${abrirTitulos}>Titles…</button>
             <span class="tenue">Drag gear from your backpack onto a slot.</span></div>
         </div>
+      </div>
+    </div>
+  </${Ventana}>`;
+}
+
+// ------------------------------------------------------------------ ver el equipo de otro (clic derecho -> View equipment)
+E.inspeccion = null;
+al('inspeccion', (m) => { E.inspeccion = m; avisar(); });
+function CasillaAjena({ it, r }) {
+  return html`<div class=${'fm-casilla' + (it ? '' : ' vacia')}
+      onMouseMove=${(ev) => tip(ev, it ? tipItem(it) : html`<div><b>${NOMBRE_RANURA[r]}</b><div class="tenue">Empty</div></div>`)}
+      onMouseLeave=${() => tip(null)}>
+    ${it ? html`<img src=${iconoItem(it.icono)} draggable="false" onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
+      ${it.ref ? html`<span class="fm-mas">+${it.ref}</span>` : ''}` : html`<span class="fm-ranura">${NOMBRE_RANURA[r].replace('Fashion ', '')}</span>`}
+  </div>`;
+}
+function MunecoAjeno({ capas }) {
+  const ref = useRef();
+  useEffect(() => animarRetrato(ref.current, () => ({ capas: (E.inspeccion || {}).capas || capas, dir: 4, escala: 2, ajustar: true }), { cada: 100 }), []);
+  return html`<canvas ref=${ref} width="170" height="230" class="fm-muneco"></canvas>`;
+}
+export function InspeccionWnd() {
+  const x = E.inspeccion;
+  const [moda, setModa] = useState(false);
+  if (!x || E.pantalla !== 'juego') return null;
+  const cerrar = () => { E.inspeccion = null; tip(null); avisar(); };
+  const lista = moda ? MODA : EQUIPO;
+  const lado = (col) => lista.filter((y) => y[1] === col).sort((a, c) => a[2] - c[2]).map(([r]) => html`<${CasillaAjena} r=${r} it=${x.equipo[r]} key=${r} />`);
+  const titulo = x.titulo ? String(x.titulo).replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '') : '';
+  return html`<${Ventana} id="inspeccion" clase="personaje" titulo=${`${x.nombre}'s equipment`} ancho=${380} cerrar=${cerrar}>
+    <div class="fm">
+      <div class="fm-cab"><div><div class="fm-nombre">${x.nombre}</div>
+        <div class="fm-sub"><span class="fm-chip">Lv ${x.nivel}</span><span>${x.clase_nombre}</span>${x.gremio ? html`<span class="tenue">· ${x.gremio}</span>` : ''}</div>
+        ${titulo ? html`<div class="fm-titulo">❝ ${titulo} ❞</div>` : ''}</div></div>
+      <div class="fm-doll">
+        <div class="seg fm-pest"><button class=${moda ? 'secundario' : 'activo'} onClick=${() => setModa(false)}>Equipment</button>
+          <button class=${moda ? 'activo' : 'secundario'} onClick=${() => setModa(true)}>Fashion</button></div>
+        <div class="fm-doll-fila"><div class="fm-col">${lado(0)}</div><div class="fm-centro"><${MunecoAjeno} capas=${x.capas} /></div><div class="fm-col">${lado(2)}</div></div>
       </div>
     </div>
   </${Ventana}>`;

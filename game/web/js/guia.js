@@ -43,7 +43,7 @@ function Teclas() {
   const fijas = [
     ['Walk', 'Left click the ground (hold to keep walking) · Arrow keys'],
     ['Talk / attack', 'Left click an NPC or a monster'],
-    ['Player menu', 'Right click a player (invite to team, trade, add friend, blacklist)'],
+    ['Player menu', 'Right click a player (invite to team, trade, view equipment, add friend, blacklist)'],
     ['Stop', 'Right click the ground'],
     ['Close window', 'Esc (with no window open: Options)'],
     ['Chat', 'Enter'],

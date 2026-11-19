@@ -2443,6 +2443,21 @@ class Sesion:
         if a == 'quitar':
             return _runas.quitar(self, str(m['clave']) if m.get('clave') else None)
 
+    def c_inspeccionar(self, m):
+        """Ver el equipo de otro jugador del mapa (clic derecho en el jugador -> View equipment; el NPC de Glory City lo
+        menciona, msg 15436): su aspecto, su clase y nivel, su gremio y las piezas puestas con sus tooltips."""
+        o = self.j.mapa.ents.get(int(m.get('id', 0) or 0))
+        if not isinstance(o, Jugador) or o is self.j:
+            return
+        if dist(self.j, o) > 30:
+            return self.aviso('That player is too far away.', 'malo')
+        v = _items.vista(self.c, o.p)
+        f = _pj.ficha(self.c, o.p, o.d)
+        self.mandar({'t': 'inspeccion', 'id': o.id, 'nombre': o.p.get('nombre', ''), 'nivel': o.p.get('nivel', 1),
+                     'clase_nombre': f.get('clase_nombre', ''), 'titulo': o.p.get('titulo') or '', 'capas': o.capas,
+                     'gremio': o.vista().get('liga') or '', 'equipo': v['equipo']})
+        o.sesion.aviso(f"{self.p.get('nombre', '')} is looking at your equipment.", 'sistema')
+
     def c_dota(self, m):
         """c2s 'dota': el lobby (65250 / 65201 / 65350), la eleccion del heroe (65400) y la partida (32500, 34100,
         65490): dota.accion."""
