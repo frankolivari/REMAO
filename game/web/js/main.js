@@ -25,7 +25,7 @@ import { abrirAcademia } from './preguntas.js';
 import { abrirDescomp } from './descomp.js';
 import { abrirLogros } from './logros.js';
 import { abrirMall } from './mall.js';
-import { abrirRobot, alternarRobot } from './robot.js';
+import { abrirRobot, alternarRobot, centroRobot } from './robot.js';
 import { abrirRanking } from './ranking.js';
 
 al('login', (m) => {
@@ -64,7 +64,7 @@ const HACER = {
   quests: () => abrir('quests', 'alternar'), mapa: () => abrir('mapa', 'alternar'), equipo: () => abrirEquipo(), amigos: () => abrirAmigos(2302),
   gremio: () => abrirGremio(), mascotas: () => abrirFormacion(), emotes: () => alternarEmotes(), mall: () => abrirMall(), oro: () => abrirOro(),
   jefes: () => abrirJefes(), logros: () => abrirLogros(), fabricar: () => abrirFabricar(), descomp: () => abrirDescomp(),
-  estrellas: () => abrirEstrellas(), academia: () => abrirAcademia(), robot: () => abrirRobot(), comercio: () => invitarComercio(), ranking: () => abrirRanking(),
+  estrellas: () => abrirEstrellas(), academia: () => abrirAcademia(), robot: () => abrirRobot(), robotMarcha: () => alternarRobot(), robotCentro: () => centroRobot(), comercio: () => invitarComercio(), ranking: () => abrirRanking(),
   sentarse: () => mandar({ t: 'sentarse' }), objetivo: () => elegirMonstruo(), atacar: () => atacarObjetivo(),
 };
 addEventListener('keydown', (ev) => {

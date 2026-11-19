@@ -140,7 +140,8 @@ function Sistemas() {
     <table class="gd-sistemas">${filas.map(([n, id, t]) => html`<tr><td><b>${n}</b><kbd>${K(id)}</kbd></td><td>${t}</td></tr>`)}</table>
     <h5>Battles</h5>
     <ul>
-      <li><b>DotA</b>: 5 vs 5 hero battles. Talk to the DotA Master in the Battlefront Area to open the lobby.</li>
+      <li><b>DotA</b>: hero battles, up to 5 vs 5 (or 1 vs 1). Talk to the <b>DotA Master</b> in the Battlefront Area (reached from Lady Justice in any capital) to open the lobby.
+        In a match, <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> (or <kbd>F1</kbd>–<kbd>F4</kbd>) cast your hero's skills, <kbd>1</kbd>–<kbd>6</kbd> use the items in your hero's slots, and you buy, sell and combine items by standing next to a merchant.</li>
       <li><b>Holy Battlefield</b> (Friday and Sunday, 20:00) and the <b>city war</b> (Wednesday and Saturday, 20:00): sign up with Lady Justice in any capital.</li>
     </ul>
     ${E.paseHay ? html`<p class="gd-nota"><b>Season Pass</b> and <b>Runestones</b> (Angels Love Online 2 content) are enabled on this server: find them in the menu on the right.</p>` : ''}

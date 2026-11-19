@@ -830,7 +830,7 @@ export function BolsaM() {
       <button class=${'secundario m-tacho' + (tacho ? ' sobre' : '')} title="Drag an item here to throw it away"
         onDragOver=${(ev) => { ev.preventDefault(); setTacho(true); }} onDragLeave=${() => setTacho(false)} onDrop=${alTacho}
         onClick=${() => aviso('Drag an item onto the bin (or right click it) to throw it away.', 'sistema')}>🗑</button>
-      <button class="secundario" title="Trade with a player [Alt+T]" onClick=${invitarComercio}>Trade</button>
+      <button class="secundario" title=${`Trade with a player (${nombreTecla(tecla('comercio'))})`} onClick=${invitarComercio}>Trade</button>
       <button class="secundario" title="Set up a stall" onClick=${abrirPuesto}>Stall</button>
       ${E.banco ? html`<button class="secundario" title="Store silver in the bank" onClick=${() => plataBanco('guardar')}>Deposit</button>` : ''}
     </div>
@@ -870,7 +870,7 @@ export function OpcionesM() {
       <label class="fila"><input type="checkbox" checked=${a.hd2dDof !== false} onChange=${(e) => poner('hd2dDof', e.target.checked)} /> Depth of field (blur top and bottom)</label>` : ''}
       <label class="fila" title="Draws the game at the full resolution of Retina / HiDPI screens: sharper names, but 4x the pixels per frame">
         <input type="checkbox" checked=${!!a.hidpi} onChange=${(e) => poner('hidpi', e.target.checked)} /> HiDPI rendering (sharper, slower)</label>
-      <div class="fila"><button class="secundario chico" onClick=${() => abrir('ayuda', true)}>How to play</button></div>
+      <div class="fila"><button class="secundario chico" onClick=${() => abrir('ayuda', true)}>Game Guide</button></div>
     </div>`}
   </${Ventana}>`;
 }

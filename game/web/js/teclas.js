@@ -17,6 +17,8 @@ export const ACCIONES = [
   ['academia', 'Academy', 'KeyJ', 'Alt+KeyJ', 'World'],
   ['ranking', 'Rankings', 'KeyK', 'Alt+KeyK', 'World'],
   ['robot', 'Angel Baby (auto-hunt)', 'KeyR', 'Alt+KeyR', 'World'],
+  ['robotMarcha', 'Angel Baby: start / stop', 'Alt+KeyD', 'Alt+KeyD', 'World'],
+  ['robotCentro', 'Angel Baby: set hunting center here', 'Alt+KeyC', 'Alt+KeyC', 'World'],
   ['equipo', 'Team', 'KeyG', 'Alt+KeyG', 'Social'],
   ['amigos', 'Friends', 'KeyF', 'Alt+KeyF', 'Social'],
   ['gremio', 'Guild', 'KeyW', 'Alt+KeyW', 'Social'],

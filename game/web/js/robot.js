@@ -23,6 +23,7 @@ import { tip, usarItem, Ventana } from './ui.js';
 import { esModerno } from './moderno.js';
 import { infoGrupo, lanzar, iconoHab } from './skills.js';
 import { irA } from './scene.js';
+import { tecla, nombreTecla } from './teclas.js';
 
 const html = htm.bind(h);
 const DEF = { autoataque: false, area: 20, s1: null, s2: null, mp: 20, mpOn: false, distancia: false, ssp: null, sarea: null, nArea: 3,
@@ -207,13 +208,9 @@ function terminarCiudad() {
   E.robot.corre = false;
   log(A.volverMarca ? 'Supplies done, but there is no Mark Teleport Scroll: Angel Baby stopped.' : 'Supplies done. Angel Baby stopped.');
 }
-addEventListener('keydown', (ev) => {
-  if (!ev.altKey || E.pantalla !== 'juego' || ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
-  const k = ev.key.toLowerCase();
-  if (k === 'r') { abrirRobot(); ev.preventDefault(); }          // "Angel Baby [Alt+R]" (45004)
-  else if (k === 'd') { alternarRobot(); ev.preventDefault(); }  // 14219 "Start hunting mode" [Alt+D]
-  else if (k === 'c' && A.autoataque) { fijarCentro(); log('The center point of the search has been set.'); ev.preventDefault(); }   // 10047 [Alt+C]
-});
+// Alt+D (14219 "Start hunting mode") y Alt+C (10047, el centro de la busqueda) son acciones de teclas.js
+// (robotMarcha / robotCentro), editables en Options > Controls como el resto
+export function centroRobot() { if (A.autoataque) { fijarCentro(); log('The center point of the search has been set.'); } }
 
 // ------------------------------------------------------------------ las listas de Supply (10076 compras, 10081 botin)
 const nombreDe = (id) => { const x = bolsa().find((y) => y && y.id === id); return x ? x.nombre : `Item ${id}`; };
@@ -344,7 +341,7 @@ function RobotM() {
   let cuerpo;
   if (R.tab === 959) cuerpo = html`<div class="rb-sec">
       <${Interruptor} k="autoataque" extra=${() => { if (A.autoataque) fijarCentro(); }}>Hunt around a center point, within <${Num} k="area" max=${99} suf="tiles" /></${Interruptor}>
-      <div class="fila"><button class="secundario chico" onClick=${() => { fijarCentro(); log('The center point of the search has been set.'); }}>Set center here (Alt+C)</button>
+      <div class="fila"><button class="secundario chico" onClick=${() => { fijarCentro(); log('The center point of the search has been set.'); }}>Set center here (${nombreTecla(tecla('robotCentro'))})</button>
         <span class="tenue chico-txt">${R.centro ? `Center: ${Math.round(R.centro.x)}, ${Math.round(R.centro.y)}` : 'No center set'}</span></div>
       <div class="rb-habs"><${Hab} k="s1" titulo="Opening skill" /><${Hab} k="s2" titulo="Main skill" /><${Hab} k="ssp" titulo="SP skill" /><${Hab} k="sarea" titulo="Area skill" /></div>
       <div class="rb-linea">Use the area skill with at least <${Num} k="nArea" max=${20} suf="enemies" /></div>
@@ -397,7 +394,7 @@ function RobotM() {
         <button class="secundario chico" onClick=${() => { R.log = []; avisar(); }}>Clear</button></div></div>`;
   return html`<${Ventana} id="robot_m" clase="robot" titulo="Angel Baby" ancho=${440} x0=${200} y0=${100} cerrar=${cerrar}>
     <div class="rb">
-      <div class="rb-cab"><button class=${R.corre ? 'peligro' : 'principal'} onClick=${alternarRobot}>${R.corre ? '■ Stop (Alt+D)' : '▶ Start (Alt+D)'}</button>
+      <div class="rb-cab"><button class=${R.corre ? 'peligro' : 'principal'} onClick=${alternarRobot}>${R.corre ? '■ Stop' : '▶ Start'} (${nombreTecla(tecla('robotMarcha'))})</button>
         <span class=${'rb-estado' + (R.corre ? ' on' : '')}>${R.corre ? 'Running' : 'Idle'}</span><span class="espacio"></span>
         <div class="seg">${[1, 2, 3].map((n) => html`<button class=${R.perfil === n ? 'activo' : 'secundario'} onClick=${() => { guardar(); R.perfil = n; cargar(); avisar(); }}>Profile ${n}</button>`)}</div></div>
       <div class="m-pestanas">${PEST_R.map(([t, n]) => html`<button class=${R.tab === t ? 'activa' : ''} onClick=${() => { R.tab = t; avisar(); }}>${n}</button>`)}</div>
