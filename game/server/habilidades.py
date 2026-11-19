@@ -631,6 +631,10 @@ def _mods_de(d, out):
     for e, (ca, cp, _) in ELEMENTOS.items():     # ataque elemental de los buffs (Fire Sword: 火焰攻擊 160)
         if _n(d.get(ca)):
             out['el_' + e] = out.get('el_' + e, 0) + _n(d.get(ca))
+    if _n(d.get('直接傷害')) and d.get('攻擊型') != SI and not d.get('觸發方式'):
+        # 直接傷害 de los buffs y pasivas (Holy Blade, Eye of Precision, [President] All Assault): fijo, como el de las
+        # gemas (los de ataque lo suman a su propio golpe; los que disparan algo lo usan como parametro)
+        out['directo'] = out.get('directo', 0) + _n(d.get('直接傷害'))
     if _n(d.get('BP最大值')):
         # se suman al tope (Unyielding fighting spirit I..X: +1..+10, Sublimation +10, Continuum +20 "Increase the
         # upper limit of your own combat skill value by 20"): con un maximo no servirian los de +1
@@ -710,6 +714,12 @@ def poner_buff(c, p, hz, d):
     if cada and _n(d.get('SP')) > 0:                    # Ghost Tactics: "Recover 2sp every 2 seconds"
         b['cada'], b['sp'], b['prox'] = cada, sp_interno(c, _n(d.get('SP'))), time.time() + cada
         b.setdefault('hp', 0)
+    if d.get('護盾類型') in ('吸收盾', '法力盾'):
+        # Light Shield (吸收盾, 護盾值 400): absorbe hasta 護盾值 (sin 護盾值, 護盾參數: Fighter Will "Absorb 10,000 points
+        # of damage"); Mana Shield (法力盾, 護盾值 1400 "Total damage shielded from mana", 護盾參數 10): ademas gasta MP
+        b['escudo'] = _n(d.get('護盾值')) or _n(d.get('護盾參數'))
+        if d['護盾類型'] == '法力盾':
+            b['escudo_mp'] = _n(d.get('護盾參數'), 10)
     p['buffs'].append(b)
     cnt = p.setdefault('logro_n', {})       # 被施放指定編號buff次數 (logros.py)
     cnt[f'buff:{int(hz)}'] = int(cnt.get(f'buff:{int(hz)}', 0)) + 1
@@ -724,6 +734,8 @@ def buffs_vista(c, p):
             h = c.hechizo(b['hz']) or {}
             v = {'hz': b['hz'], 'nombre': h.get('nombre', ''), 'icono': h.get('icono', 0),
                  'resta': round(b['hasta'] - ahora, 1)}
+            if b.get('escudo') is not None:
+                v['escudo'] = int(b['escudo'])
             est = estado_de(bits(c.hechizo_datos(b['hz'])))
             if est:
                 v['estado'] = est

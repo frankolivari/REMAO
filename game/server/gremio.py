@@ -151,7 +151,8 @@ def vista(s, g):
             'nivel': g['nivel'], 'rep': g['rep'], 'rep_sig': rep_sig, 'sp': g['sp'], 'orbes': g.get('orbes', 0),
             'skills': g['skills'], 'n': len(g['miembros']), 'max': max_miembros(g), 'territorios': 0,
             'rangos': [nombre_rango(c, g, i) for i in range(4)], 'perm': [int(x) & 7 for x in g['perm']],
-            'boletin': g['boletin'], 'columnas': COLUMNAS, 'skills_info': info_skills(c), 'yo': {'id': s.p['id'], 'rango': r, 'perm': permisos(g, r),
+            'boletin': g['boletin'], 'columnas': COLUMNAS,
+            'presi_cd': {k: int(v) for k, v in (g.get('presi_cd') or {}).items() if float(v) > time.time()}, 'skills_info': info_skills(c), 'yo': {'id': s.p['id'], 'rango': r, 'perm': permisos(g, r),
                                             'contrib': g['miembros'][str(s.p['id'])].get('contrib', 0)},
             'textos': {i: c.texto(i, 'string') for i in (643, 644, 645, 647, 648, 670, 671, 2159, 2160, 2161, 2162, 2471,
                                                          2472, 2473, 2474, 2475, 2476, 2477, 2478, 2479, 2480)}}

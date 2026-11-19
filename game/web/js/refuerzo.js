@@ -28,7 +28,7 @@ al('mapa', () => { E.objCursor = null; E.objConf = null; E.gemasQuitar = null; E
 const TEXTO = { refuerzo: 'Click the equipment you want to enhance', gema: 'Click the equipment to set the gem in',
   quitar_gema: 'Click the equipment to remove a gem from', recast: 'Click the equipment to recast its green attributes',
   quitar_verde: 'Click the equipment to remove a green attribute from', manteca: 'Click the pet item to separate a fused pet from', mender: 'Click the equipment to repair',
-  grabar: 'Click the Diamond you want to engrave' };
+  grabar: 'Click the Diamond you want to engrave', evo_sec: 'Click the main pet whose fused secondary pet you want to evolve' };
 export function empezarCursor(k, tipo) { E.objCursor = { k, tipo }; aviso(`${TEXTO[tipo] || 'Click the target'} (right click to cancel).`, 'sistema'); avisar(); }
 export const empezarRefuerzo = (k) => empezarCursor(k, 'refuerzo');
 export function cancelarRefuerzo() { if (E.objCursor) { E.objCursor = null; avisar(); } }
@@ -38,7 +38,7 @@ export function clicRefuerzo(destino) {
   const c = E.objCursor;
   if (!c) return false;
   if (destino.cont === 'bolsa' && destino.k === c.k) return true;
-  mandar({ t: { refuerzo: 'refuerzo_tasa', gema: 'gema_tasa', quitar_gema: 'gema_lista', recast: 'recast_conf', quitar_verde: 'verde_lista', manteca: 'manteca_lista', mender: 'mender', grabar: 'grabar' }[c.tipo],
+  mandar({ t: { refuerzo: 'refuerzo_tasa', gema: 'gema_tasa', quitar_gema: 'gema_lista', recast: 'recast_conf', quitar_verde: 'verde_lista', manteca: 'manteca_lista', mender: 'mender', grabar: 'grabar', evo_sec: 'evo_sec' }[c.tipo],
     k: c.k, destino });
   E.objCursor = null;
   avisar();

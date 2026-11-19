@@ -300,9 +300,10 @@ Ordenado por lo que más se nota al jugar.
 5. **Interfaz:** la ventana de personaje es la 33800 del cliente (qué casilla es qué pieza sale de la tabla del exe;
    Offense / Guard son h), las de habilidades / equipo todavía son HTML con el marco del cliente. La barra de atajos
    tiene sus 2 páginas (33501); las filas 2 y 3 el cliente no las muestra nunca.
-6. **Sistemas que faltan** (ver `docs/SISTEMAS.md`): la herencia del refuerzo, el depósito del gremio, campos de batalla
-   y héroes (DOTA), la evolución de secundarias de fusión (使用公式 50: el menú lo armaba el servidor), el grabado del
-   diamante y la llamada de pareja, y el paseo del robot por los NPC de la ciudad. Lo que en MAO no se abre (runas,
+6. **Sistemas que faltan** (ver `docs/SISTEMAS.md`): héroes (DOTA), los misterios del gremio (la lista la mandaba el
+   servidor), las murallas y el cuartel de la guerra de ciudades. Ya están la herencia del refuerzo, el depósito del
+   gremio, los campos de batalla, la evolución de secundarias, el grabado del diamante, Love Call, las habilidades del
+   presidente, los escudos (吸收盾 / 法力盾), el revivir de los 死亡觸發 y el paseo del robot por los NPC. Lo que en MAO no se abre (runas,
    rueda de ropa, minijuegos, álbum de cartas) queda así a propósito. Varias reglas del servidor original
    (desgaste, favor del diario, tiempos de crianza, reencarnación) son hipótesis `(h)` en `REGLAS`.
 7. **Efectos visuales:** los de magic.so corren; los efectos que piden un objeto en particular (effect016,

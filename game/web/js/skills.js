@@ -303,7 +303,7 @@ export function Buffs() {
     const s = Math.max(0, Math.round((b.fin - performance.now()) / 1000));
     const fijo = s > 86400;            // las posturas y lo que no se va al morir (死亡不消失): sin tiempo
     const resta = fijo ? '' : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s left` : `${s} s left`;
-    return html`<div class="buff" onMouseMove=${(ev) => tip(ev, html`<div><b>${b.nombre}</b><div class="tenue">${resta}</div></div>`)}
+    return html`<div class="buff" onMouseMove=${(ev) => tip(ev, html`<div><b>${b.nombre}</b>${b.escudo != null ? html`<div style="color:#8fd3ff">Shield: ${b.escudo} damage left</div>` : ''}<div class="tenue">${resta}</div></div>`)}
       onMouseLeave=${() => tip(null)}><img src=${iconoHab(b.icono)} onError=${ocultarRoto} /><span>${fijo ? '' : s >= 60 ? `${Math.floor(s / 60)}m` : s}</span></div>`;
   })}</div>`;
 }

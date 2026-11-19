@@ -56,6 +56,8 @@ _MASCOTA_F = ('3', '4', '5', '6', '28', '29', '33', '49')
 def _sin_sistema(it, d):
     """El mensaje para lo que necesita un sistema que no hay, o None."""
     cat, obj, f = it.get('categoria') or '', d.get('使用目標') or '', d.get('使用公式') or ''
+    if f == '50':
+        return 'Click the main pet (its item in your backpack) to pick the fused secondary pet to evolve.'
     if ((f in _MASCOTA_F or f == '18') and obj == '目標寵物') or (f == '5' and obj == '道具') or f in ('51', '52') \
             or cat == '幻獸培養皿':
         return None                                  # los objetos de mascota que hay (mascotas.py, mascotas_avanzado.py)
@@ -75,7 +77,7 @@ def _sin_sistema(it, d):
         return 'Equipment enhancement is not available yet.'
     if cat == 'DOTA道具' or f in ('48', '35'):
         return 'That item belongs to a game mode that is not available yet.'
-    if f in ('11', '41', '45', '47', '20', '36'):
+    if f in ('11', '41', '45', '47', '36'):
         return 'That item is not available yet.'
     return None
 
@@ -214,8 +216,14 @@ def usar(s, m):
         return _tarjeta_felicidad(s, k, x, it, d)
     if f in ('8', '9'):
         return _marca(s, k, x, it, f)
+    if f == '19' and _n(d.get('動態資料1')) == 0:
+        return _gremio_item(s, k, x, it, 'orbe')     # Research And Development Orb (gremio_skills.orbe)
     if f == '19':
         return _orbe(s, k, x, it)
+    if f == '20':
+        if _n(d.get('動態資料1')) == 1:
+            return _gremio_item(s, k, x, it, 'reset')    # Reset Crystal
+        return s.mandar({'t': 'gremio_bajar', 'k': k})   # Wash Some Crystals: se elige la habilidad en la ventana
     if f == '24':
         return s.aviso('The Mysteries slots are already open.', 'sistema')
     if f in ('25', '53'):
@@ -385,6 +393,13 @@ def _marca(s, k, x, it, f):
         s.mandar(_items.vista(c, p))
         return s.entrar_mapa(mk['mapa'], mk['x'], mk['y'])
     s.mandar(_items.vista(c, p))
+
+
+def _gremio_item(s, k, x, it, que):
+    import gremio_skills as _gsk
+    if (_gsk.orbe(s) if que == 'orbe' else _gsk.reset(s)):
+        _gastar(s.p, k, x, it)
+        s.mandar(_items.vista(s.c, s.p))
 
 
 def _orbe(s, k, x, it):

@@ -149,10 +149,27 @@ function SopaWnd() {
 // ------------------------------------------------------------------ mantequilla (59410): la secundaria que se quita
 E.manteca = null;
 al('manteca', (m) => { E.manteca = m; });
+// en la interfaz moderna: una tarjeta con la lista para elegir (la mantequilla y la evolucion de secundarias)
+function ElegirM({ titulo, filas, cerrar }) {
+  return html`<div class="m-velo" onMouseDown=${cerrar}></div>
+    <div class="m-confirmar" style=${`left:${innerWidth / 2 - 190}px;top:${Math.max(40, innerHeight / 2 - 200)}px;width:380px`}>
+      <div class="t">${titulo}</div>
+      <div class="ms-elegir">${filas.map((f) => html`<button class=${'ms-elegir-fila' + (f.ok ? '' : ' off')} disabled=${!f.ok}
+          onClick=${() => { f.hacer(); cerrar(); }}><b>${f.texto}</b>${f.sub ? html`<small>${f.sub}</small>` : ''}</button>`)}</div>
+      <div class="botones"><button class="secundario" onClick=${cerrar}>Cancel</button></div>
+    </div>`;
+}
+
 function MantecaWnd() {
   const w = E.manteca;
-  if (!UI.listo || !w) return null;
+  if (!w) return null;
   const cerrar = () => { E.manteca = null; avisar(); };
+  if (esModerno()) {
+    return html`<${ElegirM} titulo="Select the secondary pet you want to remove (it will disappear)" cerrar=${cerrar}
+      filas=${w.lista.map((f, i) => ({ texto: f.nombre, ok: true, sub: Object.entries(f.bono).map(([k, v]) => `${k} +${v}`).join(' · '),
+        hacer: () => mandar({ t: 'manteca', k: w.k, destino: w.destino, i }) }))} />`;
+  }
+  if (!UI.listo) return null;
   const b = { 59411: { texto: 'Select the secondary pet you want to adjust' }, 59412: { clic: cerrar } };
   for (let i = 0; i < 20; i++) {
     const f = w.lista[i];
@@ -160,6 +177,29 @@ function MantecaWnd() {
       title=${Object.entries(f.bono).map(([k, v]) => `${k} +${v}`).join(', ')}>${f.nombre}</div>` } : { oculto: true };
   }
   return html`<${Wnd} id=${59410} clave="manteca" x=${Math.round(innerWidth / 2 - 130)} y=${100} z=${70} arrastrable=${true} cerrar=${cerrar} b=${b} />`;
+}
+
+// ------------------------------------------------------------------ evolucion de secundarias (使用公式 50): el menu de 3637
+// (el original lo armaba el servidor; aca la misma lista en una tarjeta / en la ventana 59410)
+E.evoSec = null;
+al('evo_sec', (m) => { E.evoSec = m; });
+function EvoSecWnd() {
+  const w = E.evoSec;
+  if (!w) return null;
+  const cerrar = () => { E.evoSec = null; avisar(); };
+  const elegir = (i) => mandar({ t: 'evo_sec', k: w.k, destino: w.destino, i });
+  if (esModerno()) {
+    return html`<${ElegirM} titulo=${w.titulo} cerrar=${cerrar} filas=${w.lista.map((f) => ({ ok: f.ok, hacer: () => elegir(f.i),
+      texto: `${f.nombre} (${f.etapa})`, sub: f.ok ? `Evolves into ${f.a} (${f.a_etapa})` : f.texto }))} />`;
+  }
+  if (!UI.listo) return null;
+  const b = { 59411: { texto: w.titulo }, 59412: { clic: cerrar } };
+  for (let i = 0; i < 20; i++) {
+    const f = w.lista[i];
+    b[59413 + i] = f ? { mostrar: true, html: html`<div class="mascota-fila" style=${`cursor:${f.ok ? 'pointer' : 'default'};height:18px;opacity:${f.ok ? 1 : 0.5}`}
+      onClick=${() => { if (f.ok) { elegir(f.i); cerrar(); } }} title=${f.ok ? `-> ${f.a} (${f.a_etapa})` : f.texto}>${f.nombre} (${f.etapa})</div>` } : { oculto: true };
+  }
+  return html`<${Wnd} id=${59410} clave="evo_sec" x=${Math.round(innerWidth / 2 - 130)} y=${100} z=${70} arrastrable=${true} cerrar=${cerrar} b=${b} />`;
 }
 
 // ------------------------------------------------------------------ marcos (40000)
@@ -348,8 +388,8 @@ function RevivirWnd() {
 }
 
 export function MascotasWnds() {
-  if (esModerno()) return html`<${MarcosM} clicExp=${clicExpMascota} /><${MascotasM} /><${ComidaWnd} /><${RevivirWnd} /><${Menu} /><${ExpPropiaWnd} /><${SopaWnd} /><${MantecaWnd} />`;
-  return html`<${MarcosWnd} /><${FormacionWnd} /><${DetalleWnd} /><${ComidaWnd} /><${RevivirWnd} /><${Menu} /><${ExpPropiaWnd} /><${SopaWnd} /><${MantecaWnd} /><${FormacionListaWnd} /><${FormacionMenu} />`;
+  if (esModerno()) return html`<${MarcosM} clicExp=${clicExpMascota} /><${MascotasM} /><${ComidaWnd} /><${RevivirWnd} /><${Menu} /><${ExpPropiaWnd} /><${SopaWnd} /><${MantecaWnd} /><${EvoSecWnd} />`;
+  return html`<${MarcosWnd} /><${FormacionWnd} /><${DetalleWnd} /><${ComidaWnd} /><${RevivirWnd} /><${Menu} /><${ExpPropiaWnd} /><${SopaWnd} /><${MantecaWnd} /><${EvoSecWnd} /><${FormacionListaWnd} /><${FormacionMenu} />`;
 }
 
 // el tooltip de una mascota en la mochila (string 605: Prototype, Level, Potential, HP, Satisfaction, Intimacy)

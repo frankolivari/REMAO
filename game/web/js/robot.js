@@ -8,12 +8,15 @@
 //   en la ciudad, 997 no atacar jefes. Aid: 14051 los auxiliares de la lista (14060 / 14126, objetivo 14075 propio),
 //   59789 + 59790 seguir, 2455 + 2456 + 2459 curar compañeros, 24608 recoger la mascota (HP / saciedad / intimidad).
 //  Supply: volver a la ciudad (el objeto de 10070) sin pociones del auto-beber (10063), con el equipo roto (10065) o con
-//   pocos huecos (10071 + 10068). El paseo por los NPC de la ciudad (comprar, vender, reparar, depositar) no esta (h).
+//   pocos huecos (10071 + 10068). En la ciudad (runInTownBehavior): pide los NPC que sirven (robot_servicios, del guion
+//   de cada NPC: OPEN_SHOP / OPEN_REPAIR / OPEN_BANK), camina hasta cada uno y repara lo puesto (10072), vende o guarda
+//   lo de la lista de botin (10080: 10089 Sell / 10087 Store), compra hasta tener N de cada objeto de la lista (10075 +
+//   10079) y, con 10073, vuelve a la marca con un Mark Teleport Scroll y sigue cazando (h: si no, se queda).
 //  Course: el historial 14301 (1961 / 1962), 14304 lo borra.
 import { h } from 'preact';
 import htm from 'htm';
 import { E, avisar, aviso } from './state.js';
-import { mandar } from './network.js';
+import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoItem } from './graphics.js';
 import { tip, usarItem, Ventana } from './ui.js';
@@ -25,7 +28,11 @@ const html = htm.bind(h);
 const DEF = { autoataque: false, area: 20, s1: null, s2: null, mp: 20, mpOn: false, distancia: false, ssp: null, sarea: null, nArea: 3,
   revivir: false, jefes: false, auxOn: false, aux: [], seguir: false, seguirA: '', curar: false, curarPct: 50, curarHab: null,
   soloSeguido: false, recoger: false, rHp: 40, rSac: 20, rIni: 20, volverPots: false, volverRoto: false, volverHuecos: false,
-  huecos: 0, tp: null };
+  huecos: 0, tp: null, reparar: true, botinOn: false, botin: [], comprarOn: false, compras: [], cantCompra: 200,
+  volverMarca: false };
+// botin: [{id?, nombre, modo: 'vender' | 'guardar'}] (10081, 10089 Sell / 10087 Store, 10092 por nombre)
+// compras: [{id, nombre, on}] (10076 con casillas; 10079 la cantidad a tener de cada uno)
+const MARCA = [5404, 6525, 20342];          // Mark Teleport Scroll (使用公式 9: vuelve a la posicion de la Marker Stone)
 E.robot = { abierta: false, tab: 959, perfil: 1, corre: false, log: [], centro: null };
 
 const clave = () => `mao_robot_${(E.ficha && E.ficha.nombre) || 'pj'}_${E.robot.perfil}`;
@@ -66,10 +73,17 @@ function tick() {
   const sinPots = (E.ajustes.pociones || []).some((p) => p && p.id && !bolsa().some((x) => x && x.id === p.id));
   const motivo = A.volverPots && sinPots ? 'out of potions' : A.volverRoto && (roto.some((x) => x.ranura === 'mano_der') || roto.length >= 2) ? 'equipment broken'
     : A.volverHuecos && huecos < A.huecos ? 'bag is full' : null;
+  if (ciudad) return enCiudad(yo, ahora);
   if (motivo && !volviendo) {
     volviendo = true;
     const k = A.tp ? bolsa().findIndex((x) => x && x.id === A.tp) : -1;
-    if (k >= 0) { usarItem(k); log(`Returning to the city (${motivo}).`); } else log(`Should return to the city (${motivo}) but there is no teleport item.`);
+    if (k >= 0) {
+      usarItem(k); log(`Returning to the city (${motivo}).`);
+      ciudad = { fase: 'viaje', desde: E.mapa && E.mapa.id, hasta: ahora + 20000 };
+      proxAccion = ahora + 1500;
+      return;
+    }
+    log(`Should return to the city (${motivo}) but there is no teleport item.`);
     E.robot.corre = false; log('The hunt for elves is suspended.');
     return;
   }
@@ -97,6 +111,7 @@ function tick() {
   }
   // AutoFight
   if (!A.autoataque) return;
+  if (E.robot.centro && E.mapa && E.robot.centro.mapa != null && E.robot.centro.mapa !== E.mapa.id) fijarCentro();   // (h) volvio por la marca
   const c = E.robot.centro || { x: yo.x, y: yo.y };
   const vale = (e) => e && e.tipo === 'monstruo' && !e.muerto && !(A.jefes && e.jefe) && d2(e, c) <= A.area;
   if (!vale(blanco && E.ents.get(blanco.id))) {
@@ -123,6 +138,75 @@ function tick() {
   proxAccion = ahora + 1000;
 }
 setInterval(tick, 300);
+
+// ------------------------------------------------------------------ en la ciudad (runInTownBehavior)
+let ciudad = null;     // {fase: viaje | pedir | tareas, tareas: [{que, npc, nombre, hecho}], t0}
+const tengo = (id) => bolsa().reduce((n, x) => n + (x && x.id === id ? x.cant || 1 : 0), 0);
+const gastado = () => Object.values((E.bolsa && E.bolsa.equipo) || {}).some((x) => x && x.dur && x.dur.max && x.dur.act < x.dur.max);
+al('robot_servicios', (m) => {
+  if (!ciudad || ciudad.fase !== 'pedir') return;
+  const yo = E.ents.get(E.yo) || { x: 0, y: 0 };
+  const cerca = (l) => l.sort((a, b) => d2(a, yo) - d2(b, yo))[0];
+  const t = [];
+  if (A.reparar && gastado()) {
+    const n = cerca(m.lista.filter((x) => x.reparar));
+    if (n) t.push({ que: 'reparar', npc: n, hecho: () => mandar({ t: 'reparar', todo: true, robot: true }) });
+    else log('No repairer in this town.');
+  }
+  if (A.botinOn && A.botin.length) {
+    for (const guardar of [false, true]) {
+      const ks = bolsa().map((x, k) => (x && A.botin.some((e) => (e.modo === 'guardar') === guardar && (e.id ? e.id === x.id : e.nombre === x.nombre)) ? k : -1))
+        .filter((k) => k >= 0);
+      if (!ks.length) continue;
+      const n = cerca(m.lista.filter((x) => (guardar ? x.banco : x.tienda)));
+      if (n) t.push({ que: guardar ? 'banco' : 'tienda', npc: n,
+        hecho: () => ks.forEach((k) => mandar(guardar ? { t: 'banco', accion: 'guardar', k } : { t: 'vender', k })) });
+      else log(guardar ? 'No storehouse keeper in this town.' : 'No merchant in this town.');
+    }
+  }
+  if (A.comprarOn) {
+    for (const c of A.compras.filter((x) => x.on)) {
+      if (tengo(c.id) >= A.cantCompra) continue;
+      const n = cerca(m.lista.filter((x) => (x.items || []).includes(c.id)));
+      if (n) t.push({ que: 'tienda', npc: n, hecho: () => { const falta = A.cantCompra - tengo(c.id); if (falta > 0) mandar({ t: 'comprar', item: c.id, cant: Math.min(999, falta) }); } });
+      else log(`Nobody in this town sells ${c.nombre || c.id}.`);
+    }
+  }
+  ciudad = { fase: 'tareas', tareas: t, t0: performance.now() };
+  if (!t.length) log('Nothing to do in town.');
+});
+al('robot_npc', (m) => {
+  const x = ciudad && ciudad.tareas && ciudad.tareas[0];
+  if (!x || !x.esperando || m.que !== x.que) return;
+  if (m.ok) { x.hecho(); log(`${x.que === 'reparar' ? 'Repaired at' : x.que === 'banco' ? 'Stored items with' : 'Traded with'} ${x.npc.nombre}.`); }
+  else log(`${x.npc.nombre} could not help.`);
+  ciudad.tareas.shift(); ciudad.t0 = performance.now(); proxAccion = performance.now() + 900;
+});
+function enCiudad(yo, ahora) {
+  const c = ciudad;
+  if (c.fase === 'viaje') {
+    if (E.mapa && E.mapa.id !== c.desde) { c.fase = 'pedir'; mandar({ t: 'robot_servicios' }); proxAccion = ahora + 1000; return; }
+    if (ahora > c.hasta) { ciudad = null; E.robot.corre = false; log('The teleport did not work; the hunt is suspended.'); }
+    return;
+  }
+  if (c.fase !== 'tareas') return;
+  const x = c.tareas[0];
+  if (!x) return terminarCiudad();
+  if (ahora - c.t0 > 45000) { log(`Could not reach ${x.npc.nombre}.`); c.tareas.shift(); c.t0 = ahora; return; }
+  if (x.esperando) return;
+  const n = E.ents.get(x.npc.id) || x.npc;
+  if (d2(n, yo) > 2.5) { irA(Math.round(n.x), Math.round(n.y), true); proxAccion = ahora + 1200; return; }
+  x.esperando = true;
+  mandar({ t: 'robot_npc', npc: x.npc.id, que: x.que });
+  proxAccion = ahora + 600;
+}
+function terminarCiudad() {
+  ciudad = null; volviendo = false;
+  const k = A.volverMarca ? bolsa().findIndex((x) => x && MARCA.includes(x.id)) : -1;
+  if (k >= 0) { log('Supplies done. Back to the marked spot.'); usarItem(k); proxAccion = performance.now() + 3000; return; }
+  E.robot.corre = false;
+  log(A.volverMarca ? 'Supplies done, but there is no Mark Teleport Scroll. The hunt is suspended.' : 'Supplies done. The hunt is suspended.');
+}
 addEventListener('keydown', (ev) => {
   if (!ev.altKey || E.pantalla !== 'juego' || ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
   const k = ev.key.toLowerCase();
@@ -130,6 +214,33 @@ addEventListener('keydown', (ev) => {
   else if (k === 'd') { alternarRobot(); ev.preventDefault(); }  // 14219 "Start hunting mode" [Alt+D]
   else if (k === 'c' && A.autoataque) { fijarCentro(); log('The center point of the search has been set.'); ev.preventDefault(); }   // 10047 [Alt+C]
 });
+
+// ------------------------------------------------------------------ las listas de Supply (10076 compras, 10081 botin)
+const nombreDe = (id) => { const x = bolsa().find((y) => y && y.id === id); return x ? x.nombre : `Item ${id}`; };
+function listaCompras() {          // lo elegido + las pociones del auto-beber (58500) como sugerencia
+  const sug = (E.ajustes.pociones || []).filter((p) => p && p.id && !A.compras.some((c) => c.id === p.id))
+    .map((p) => ({ id: p.id, nombre: nombreDe(p.id), on: false }));
+  return [...A.compras, ...sug];
+}
+function marcarCompra(c) {
+  const ya = A.compras.find((x) => x.id === c.id);
+  poner('compras', ya ? A.compras.map((x) => (x.id === c.id ? { ...x, on: !x.on } : x)) : [...A.compras, { id: c.id, nombre: c.nombre, on: true }]);
+}
+function soltarCompra(ev) {
+  ev.preventDefault();
+  const id = +ev.dataTransfer.getData('text/x-item');
+  if (id && !A.compras.some((x) => x.id === id)) poner('compras', [...A.compras, { id, nombre: nombreDe(id), on: true }]);
+}
+function soltarBotin(ev, modo = 'vender') {
+  ev.preventDefault();
+  const id = +ev.dataTransfer.getData('text/x-item');
+  if (id && !A.botin.some((x) => x.id === id)) poner('botin', [...A.botin, { id, nombre: nombreDe(id), modo }]);
+}
+function botinPorNombre(nombre, modo = 'vender') {
+  const n = String(nombre || '').trim();
+  if (n && !A.botin.some((x) => x.nombre === n)) poner('botin', [...A.botin, { nombre: n, modo }]);
+}
+const modoBotin = (i, modo) => poner('botin', modo ? A.botin.map((x, j) => (j === i ? { ...x, modo } : x)) : A.botin.filter((_, j) => j !== i));
 
 // ------------------------------------------------------------------ la ventana
 const num = (k, max) => ({ valorEdit: String(A[k]), onInput: (ev) => { const v = Math.max(0, Math.min(max, parseInt(ev.target.value, 10) || 0)); A[k] = v; guardar(); } });
@@ -185,9 +296,19 @@ function RobotWnd() {
         onDrop=${(ev) => { ev.preventDefault(); const it = +ev.dataTransfer.getData('text/x-item'); if (it) poner('tp', it); }}
         onContextMenu=${(ev) => { ev.preventDefault(); poner('tp', null); }} title="Teleport item (right click: clear)">
       ${tp ? html`<img src=${iconoItem(tp.icono)} draggable="false" style="position:absolute;left:0;top:0" />` : ''}</div>` },
-    10072: { apagado: true, tip: 'Not available.' }, 10073: { apagado: true }, 10075: { apagado: true }, 10080: { apagado: true },
-    10076: { oculto: true }, 10081: { oculto: true }, 10087: { apagado: true }, 10089: { apagado: true }, 10093: { apagado: true },
-    10092: { apagado: true }, 10058: { apagado: true }, 59764: { apagado: true }, 59765: { apagado: true },
+    10072: chk('reparar'), 10073: chk('volverMarca'), 10075: chk('comprarOn'), 10080: chk('botinOn'), 10079: num('cantCompra', 9999),
+    10076: { html: html`<div class="mascota-lista" style="height:60px;overflow:auto" onDragOver=${(ev) => ev.preventDefault()} onDrop=${soltarCompra}
+        title="Drag an item here from a shop or your backpack">${listaCompras().map((c) => html`<div class="mascota-fila" style="height:14px;cursor:pointer"
+        onClick=${() => marcarCompra(c)}>${c.on ? '☑' : '☐'} ${c.nombre}</div>`)}</div>` },
+    10081: { html: html`<div class="mascota-lista" style="height:60px;overflow:auto" onDragOver=${(ev) => ev.preventDefault()} onDrop=${(ev) => soltarBotin(ev)}>
+        ${A.botin.map((x, i) => html`<div class=${'mascota-fila' + (R.botinSel === i ? ' sel' : '')} style="height:14px;cursor:pointer"
+          onClick=${() => { R.botinSel = i; avisar(); }}>${x.nombre} · ${x.modo === 'guardar' ? 'Store' : 'Sell'}</div>`)}</div>` },
+    10087: { clic: () => { if (R.botinSel != null) modoBotin(R.botinSel, 'guardar'); } },
+    10089: { clic: () => { if (R.botinSel != null) modoBotin(R.botinSel, 'vender'); } },
+    10093: { clic: () => { if (R.botinSel != null) { modoBotin(R.botinSel, null); R.botinSel = null; } } },
+    10091: { valorEdit: R.botinTxt || '', onInput: (ev) => { R.botinTxt = ev.target.value.slice(0, 30); } },
+    10092: { clic: () => { botinPorNombre(R.botinTxt); R.botinTxt = ''; avisar(); } },
+    10058: { apagado: true, tip: 'Not available.' }, 59763: { texto: 'Do not use' }, 59764: { apagado: true }, 59765: { apagado: true },
     // Course
     14301: { html: html`<div class="mascota-lista" style="height:350px;overflow:auto">${R.log.map((t) => html`<div style="height:14px">${t}</div>`)}</div>` },
     14302: { oculto: true },
@@ -253,7 +374,24 @@ function RobotM() {
           onDrop=${(ev) => { ev.preventDefault(); const it = +ev.dataTransfer.getData('text/x-item'); if (it) poner('tp', it); }}
           onContextMenu=${(ev) => { ev.preventDefault(); poner('tp', null); }} title="Drag a teleport item from your backpack (right click: clear)">
         ${tp ? html`<img src=${iconoItem(tp.icono)} />` : html`<span class="dc-vacio">+</span>`}</div><span>Teleport item</span></div></div>
-      <p class="tenue chico-txt">Walking around the town's NPCs to buy, sell and repair is not part of REMAO's Angel Baby yet.</p></div>`;
+      <p class="tenue chico-txt">In town, before going back:</p>
+      <${Interruptor} k="reparar">Repair my equipment</${Interruptor}>
+      <${Interruptor} k="comprarOn">Buy until I have <${Num} k="cantCompra" max=${9999} /> of each ticked item</${Interruptor}>
+      <div class="rb-lista" onDragOver=${(ev) => ev.preventDefault()} onDrop=${soltarCompra}>
+        ${listaCompras().map((c) => html`<label class="rb-li"><input type="checkbox" checked=${c.on} onChange=${() => marcarCompra(c)} /><span>${c.nombre}</span>
+          ${A.compras.some((x) => x.id === c.id) ? html`<button class="chico secundario" title="Remove" onClick=${(ev) => { ev.preventDefault(); poner('compras', A.compras.filter((x) => x.id !== c.id)); }}>×</button>` : ''}</label>`)}
+        <div class="tenue chico-txt">Drag items here (your auto-drink potions are suggested).</div></div>
+      <${Interruptor} k="botinOn">Process loot</${Interruptor}>
+      <div class="rb-lista" onDragOver=${(ev) => ev.preventDefault()} onDrop=${(ev) => soltarBotin(ev)}>
+        ${A.botin.map((x, i) => html`<div class="rb-li"><span>${x.nombre}${x.id ? '' : html` <i class="tenue">(by name)</i>`}</span>
+          <div class="seg"><button class=${x.modo !== 'guardar' ? 'activo' : 'secundario'} onClick=${() => modoBotin(i, 'vender')}>Sell</button>
+            <button class=${x.modo === 'guardar' ? 'activo' : 'secundario'} onClick=${() => modoBotin(i, 'guardar')}>Store</button></div>
+          <button class="chico secundario" title="Remove" onClick=${() => modoBotin(i, null)}>×</button></div>`)}
+        <div class="fila"><input class="rb-txt" placeholder="Item name…" value=${E.robot.botinTxt || ''} onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') { botinPorNombre(ev.target.value); E.robot.botinTxt = ''; avisar(); } }}
+          onInput=${(ev) => { E.robot.botinTxt = ev.target.value.slice(0, 30); }} />
+          <button class="chico secundario" onClick=${() => { botinPorNombre(E.robot.botinTxt); E.robot.botinTxt = ''; avisar(); }}>Add</button>
+          <span class="tenue chico-txt">or drag items here</span></div></div>
+      <${Interruptor} k="volverMarca">Then go back to the marked spot with a Mark Teleport Scroll and keep hunting</${Interruptor}></div>`;
   else cuerpo = html`<div class="rb-sec"><div class="rb-log">${R.log.map((t) => html`<div>${t}</div>`)}${!R.log.length ? html`<div class="tenue">Nothing yet.</div>` : ''}</div>
       <div class="fila"><button class="secundario chico" onClick=${() => { const f = E.ficha || {}; log(`${f.nombre || ''} Lv ${E.barras.nivel || 1} · HP ${E.barras.hp}/${E.barras.hp_max} · MP ${E.barras.mp}/${E.barras.mp_max}`); }}>Note my status</button>
         <button class="secundario chico" onClick=${() => { R.log = []; avisar(); }}>Clear</button></div></div>`;

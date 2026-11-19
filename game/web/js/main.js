@@ -24,7 +24,7 @@ import { abrirAcademia } from './preguntas.js';
 import { abrirDescomp } from './descomp.js';
 import { abrirLogros } from './logros.js';
 import { abrirMall } from './mall.js';
-import { abrirRobot } from './robot.js';
+import { abrirRobot, alternarRobot } from './robot.js';
 import { abrirRanking } from './ranking.js';
 
 al('login', (m) => {
@@ -125,3 +125,4 @@ window.__oro = abrirOro;
 window.__jefes = abrirJefes;
 window.__estrellas = abrirEstrellas;
 window.__robot = abrirRobot;
+window.__robotAlternar = alternarRobot;

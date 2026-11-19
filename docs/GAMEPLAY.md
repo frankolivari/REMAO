@@ -92,6 +92,12 @@ Write a name in the *Whisper* box to whisper. Shortcuts: `/w name text`, `/t` pa
 
 Which items count as each broadcaster is a rule editable in the [CMS](CMS.md) (`altavoces`).
 
+## Guild president skills
+
+The president learns the *President* column with guild skill points and uses each skill from the Guild window
+(*Use* in the modern interface, double-click in the classic one). Every guild member who is online, alive and on the
+same map gets the effect. A skill can be used again once its effect ends; the button shows the time left.
+
 ## Love and marriage
 
 - Right-click a player of the opposite sex and pick *Join love diary*; play together in a party to raise favour, then use

@@ -264,7 +264,7 @@ def main():
         k = P.item(10957)
         P.usar(k)
         av = P.avisos()
-        ok(any('pet item is not available' in a for a in av), f'la evolucion de secundarias (50) todavia no: {av}')
+        ok(any('fused secondary pet' in a for a in av), f'la evolucion de secundarias (50): pide la mascota principal {av}')
         P.gm('/hp 10')
     finally:
         srv.terminate()

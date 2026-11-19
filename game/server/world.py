@@ -990,6 +990,7 @@ class Jugador(Ent):
         if self.sentado:
             self.sentado = False
             self.mapa.difundir({'t': 'sentado', 'id': self.id, 'si': False})
+        dano = self._escudos(dano)
         self.p['hp'] = max(0, self.p['hp'] - dano)
         self.yo()
         if self.p['hp'] <= 0:
@@ -999,7 +1000,65 @@ class Jugador(Ent):
         if atacante is not None and self.sesion is not None:
             _dur.al_recibir(self.sesion)
 
+    def _escudos(self, dano):
+        """Los buffs con 護盾類型 se comen el dano antes que la vida (habilidades.poner_buff): 吸收盾 hasta su resto;
+        法力盾 ademas gasta MP (護盾參數 / escudo_mp_div por punto, h) y sin MP no cubre. Al gastarse, el buff se va."""
+        if dano <= 0:
+            return dano
+        ahora = time.time()
+        cambio = False
+        for b in self.p.get('buffs') or []:
+            if dano <= 0:
+                break
+            if b.get('escudo') is None or b.get('hasta', 0) <= ahora:
+                continue
+            tapa = min(dano, int(b['escudo']))
+            if b.get('escudo_mp'):
+                por = b['escudo_mp'] / max(1, self.c.regla('escudo_mp_div') or 10)
+                tapa = min(tapa, int(self.p.get('mp', 0) / por) if por > 0 else tapa)
+                self.p['mp'] = max(0, int(self.p.get('mp', 0) - round(tapa * por)))
+            if tapa <= 0:
+                continue
+            b['escudo'] = int(b['escudo']) - tapa
+            dano -= tapa
+            if b['escudo'] <= 0:
+                b['hasta'] = 0                       # roto
+            cambio = True
+        if cambio:
+            self.p['buffs'] = [b for b in self.p['buffs'] if b.get('hasta', 0) > ahora]
+            self._mandar_buffs()
+        return dano
+
+    def _revivir_disparado(self):
+        """死亡觸發 que revive (觸發法術 con 公式 6 sobre uno mismo: Consciousness, Unyielding, [President] Automatic
+        Resurrection 80 / 100 %): las pasivas, los buffs vigentes y el equipo. Devuelve el % de vida o 0."""
+        c = self.c
+        fuentes = []
+        for g in list(self.p.get('hab') or {}):
+            info = _hab.grupo(c, g)
+            if info and info['pasiva'] and _hab.usable(c, self.p, g):
+                hz = _hab.hechizo_actual(c, self.p, g)
+                if hz:
+                    fuentes.append(hz)
+        ahora = time.time()
+        fuentes += [b['hz'] for b in self.p.get('buffs') or [] if b.get('hasta', 0) > ahora]
+        mono = time.monotonic()
+        for hz in fuentes:
+            d = c.hechizo_datos(hz) or {}
+            if d.get('觸發方式') != '死亡觸發' or mono < self.disparos.get(hz, 0):
+                continue
+            td = c.hechizo_datos(_hab._n(d.get('觸發法術'))) or {}
+            if _hab._n(td.get('公式')) != 6 or td.get('對象') != '自己':
+                continue
+            prob = _hab._n(d.get('觸發機率'))
+            if random.random() * 100 >= (prob if prob <= 100 else prob / 100):
+                continue
+            self.disparos[hz] = mono + max(1, _hab._n(d.get('最短觸發間隔')) or 1)
+            return max(1, _hab._n(td.get('動態參數1'), 50)), _hab._n(d.get('觸發法術'))
+        return 0, 0
+
     def morir(self):
+        revive, th = self._revivir_disparado()
         self.muerto = True
         self.ruta, self.objetivo = [], None
         if getattr(self, 'asesino_mid', None):
@@ -1009,6 +1068,16 @@ class Jugador(Ent):
                      'tipo': 'malo'})
         _dur.al_morir(self.sesion)
         self.sesion.al_morir()
+        if revive:
+            ses, mapa = self.sesion, self.mapa
+            nombre = (self.c.hechizo(th) or {}).get('nombre', '')
+
+            def volver():
+                if ses.j is self and self.muerto and self.mapa is mapa and ses.revivir_aqui(revive):
+                    ses.j.mapa.difundir({'t': 'efecto', 'id': ses.j.id, 'efecto': (self.c.hechizo(th) or {}).get('efecto') or 0,
+                                         'hz': th})
+                    ses.aviso(f'{nombre}: you rise again!', 'sistema')
+            mapa.mundo.programar(self.c.regla('revivir_auto_s') or 2, volver)
         # el Statue Of Susheng Goddess (msg 31964: "when you fall to the enemy's blade ... a statue of the Goddess of
         # Resurrection will occasionally appear inside your backpack"): lleva al Hall of Valor (mapa 188). Cuanto es
         # "occasionally" no se sabe (h). Fuera de las etapas y no en el mismo Hall of Valor.

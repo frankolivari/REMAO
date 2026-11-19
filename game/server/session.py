@@ -2371,6 +2371,16 @@ class Sesion:
         except (TypeError, ValueError):
             pass
 
+    def c_gremio_presi(self, m):
+        """c2s 'gremio_presi': {id} (las del presidente, gremio_skills.usar_presi)."""
+        import gremio_skills as _gsk
+        _gsk.usar_presi(self, m.get('id', 0))
+
+    def c_gremio_bajar(self, m):
+        """c2s 'gremio_bajar': {k, id} (Wash Some Crystals sobre una habilidad del gremio)."""
+        import gremio_skills as _gsk
+        _gsk.bajar(self, m.get('k'), m.get('id'))
+
     def c_gremio_skill(self, m):
         """c2s 'gremio_skill': {id} (C->S 47 sub 0x30)."""
         _gremio.subir_skill(self, m.get('id', 0))
@@ -2430,7 +2440,32 @@ class Sesion:
         self.mandar(_items.vista(self.c, self.p))
         _mascotas.mandar(self)
 
-    def _manteca(self, m):
+    def c_evo_sec(self, m):
+        """c2s 'evo_sec': {k: el alimento (使用公式 50), destino: la mascota principal, i?}. Sin i: el menu de 3637 (el
+        original lo armaba el servidor); con i: sube una etapa esa secundaria (3636)."""
+        x, y = self._manteca(m, '50')
+        if y is None:
+            return
+        tope = _mascotas._n(_items.datos(self.c.item(x['item']) or {}).get('動態資料1'), 9)
+        if not _mascotas.datos(self.c, y).get('fus'):
+            return self.aviso(self.c.s(2790), 'malo')
+        if m.get('i') is None:
+            return self.mandar({'t': 'evo_sec', 'k': int(m.get('k')), 'destino': m.get('destino'),
+                                'titulo': self.c.s(3637).replace('  ', ' '), 'lista': _mascotas.evo_sec_lista(self.c, y, tope)})
+        r = _mascotas.evo_sec(self.c, y, int(m.get('i', -1)), tope)
+        if r is None:
+            return
+        if isinstance(r, str):
+            return self.aviso(r, 'malo')
+        x['cant'] -= 1
+        if x['cant'] <= 0:
+            self.p['bolsa'][int(m['k'])] = None
+        principal = _mascotas.datos(self.c, y).get('nombre') or (self.c.item(y['item']) or {}).get('nombre', '')
+        self.aviso(self.c.s(3636, r[0], principal, r[1], r[2]), 'nivel')
+        self.mandar(_items.vista(self.c, self.p))
+        _mascotas.mandar(self)
+
+    def _manteca(self, m, formula='34'):
         bol = self.p['bolsa']
         try:
             k, kd = int(m.get('k')), int((m.get('destino') or {}).get('k'))
@@ -2438,7 +2473,7 @@ class Sesion:
             return None, None
         if not (0 <= k < len(bol) and 0 <= kd < len(bol)) or not bol[k] or not bol[kd]:
             return None, None
-        if _items.datos(self.c.item(bol[k]['item']) or {}).get('使用公式') != '34':
+        if _items.datos(self.c.item(bol[k]['item']) or {}).get('使用公式') != formula:
             return None, None
         if not _mascotas.es_mascota(self.c, bol[kd]):
             self.aviso(self.c.s(2790), 'malo')
@@ -2529,13 +2564,23 @@ class Sesion:
         if v:
             self.mandar(v)
 
+    def c_robot_servicios(self, m):
+        """c2s 'robot_servicios': los NPC del mapa que venden, reparan o guardan (robot.py, el paseo del Angel Baby)."""
+        import robot as _robot
+        self.mandar({'t': 'robot_servicios', 'mapa': self.j.mapa.id if self.j else 0, 'lista': _robot.lista(self)})
+
+    def c_robot_npc(self, m):
+        """c2s 'robot_npc': {npc, que}: abre esa funcion del NPC sin ventana (robot.npc)."""
+        import robot as _robot
+        self.mandar({'t': 'robot_npc', 'npc': m.get('npc'), 'que': m.get('que'), 'ok': _robot.npc(self, m.get('npc'), m.get('que'))})
+
     def c_reparar(self, m):
         """c2s 'reparar': {donde, k} una (C->S 0x3B) / {todo: true} lo puesto (C->S 0x3C) / {cerrar: true}."""
         if m.get('cerrar'):
             self.reparar_abierto = False
             return
         if m.get('todo'):
-            return _dur.reparar(self, _dur.todo_puesto(self))
+            return _dur.reparar(self, _dur.todo_puesto(self), ventana=not m.get('robot'))
         if m.get('donde') in ('equipo', 'bolsa'):
             _dur.reparar(self, [(m['donde'], m.get('k'))])
 
@@ -2880,6 +2925,15 @@ class Sesion:
             if len(args) > 1:
                 self.p['mp'] = max(0, min(self.j.d['mp_max'], int(args[1])))
             self.j.yo()
+        elif cmd == 'dano' and args:                 # (pruebas) /dano n: recibe n de dano sin atacante (escudos, 死亡觸發)
+            self.j.recibir(None, max(0, int(args[0])))
+        elif cmd == 'buff' and args:                 # (pruebas) /buff hz: se pone ese buff
+            d = self.c.hechizo_datos(int(args[0]))
+            if d:
+                _hab.poner_buff(self.c, self.p, int(args[0]), d)
+                self.j.recalcular()
+                self.j.yo()
+                self.j._mandar_buffs()
         elif cmd == 'morir':                         # para probar los objetos de revivir
             self.p['hp'] = 0
             self.j.morir()
@@ -3062,10 +3116,10 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',
-         'gremio_donar', 'gremio_skill', 'mascota_sacar', 'mascota', 'mascota_nombre',
+         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
-         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
+         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'evo_sec', 'robot_servicios', 'robot_npc', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
 
 
 def _items_ruta_mapas(grafo, desde, hasta):

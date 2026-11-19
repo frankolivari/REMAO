@@ -203,6 +203,58 @@ def quitar_fusion(c, x, i):
     return True
 
 
+def evo_siguiente(c, pid):
+    """La forma siguiente de una secundaria (使用公式 50: "can only be upgraded by one stage, but cannot be upgraded in
+    rarity"): la de 升階變化1-3 con el mismo 稀有度 y la etapa siguiente (h: la primera que cumpla)."""
+    fo = forma(c, pid) or {}
+    for i in (1, 2, 3):
+        o = _n(fo.get(f'升階變化{i}'))
+        no = forma(c, o) if o else None
+        if no and no.get('稀有度') == fo.get('稀有度') and etapa_idx(no) > etapa_idx(fo):
+            return o
+    return 0
+
+
+def evo_sec_lista(c, x, tope):
+    """El menu de 3637: cada secundaria con su etapa y lo que puede (3638) o por que no (3635 / 3639)."""
+    m = datos(c, x)
+    out = []
+    for i, pid in enumerate(m.get('fus') or []):
+        fo = forma(c, pid) or {}
+        sig = evo_siguiente(c, pid)
+        etapa = c.s(ETAPA.get(fo.get('階段'), 2417))
+        v = {'i': i, 'pid': pid, 'nombre': fo.get('name', ''), 'etapa': etapa, 'ok': False}
+        if etapa_idx(fo) >= tope:
+            v['texto'] = c.s(3635)
+        elif not sig:
+            v['texto'] = c.s(3639, fo.get('name', ''), etapa).strip()
+        else:
+            nf = forma(c, sig) or {}
+            v.update(ok=True, a=nf.get('name', ''), a_etapa=c.s(ETAPA.get(nf.get('階段'), 2417)))
+        out.append(v)
+    return out
+
+
+def evo_sec(c, x, i, tope):
+    """Sube una etapa la secundaria i del registro de fusion. Devuelve (nombre, etapa vieja, etapa nueva) o un error."""
+    m = datos(c, x)
+    fus = list(m.get('fus') or [])
+    if not 0 <= int(i) < len(fus):
+        return None
+    fo = forma(c, fus[int(i)]) or {}
+    if etapa_idx(fo) >= tope:
+        return c.s(3635)
+    sig = evo_siguiente(c, fus[int(i)])
+    if not sig:
+        return c.s(3639, fo.get('name', ''), '').strip()
+    nf = forma(c, sig) or {}
+    fus[int(i)] = sig
+    m['fus'] = fus
+    st = stats(c, m)
+    m['hp'], m['mp'] = min(m.get('hp') or st['hp_max'], st['hp_max']), min(m.get('mp') or 0, st['mp_max'])
+    return (fo.get('name', ''), c.s(ETAPA.get(fo.get('階段'), 2417)), c.s(ETAPA.get(nf.get('階段'), 2417)), nf.get('name', ''))
+
+
 def lista_fusion(c, x):
     m = datos(c, x)
     out = []

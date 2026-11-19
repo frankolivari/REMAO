@@ -47,6 +47,8 @@ def info(c, i):
         out['exp_propia'] = True            # esencia de EXP: mascota o uno mismo (58800)
     if datos(it).get('使用公式') == '34':
         out['cursor'] = 'manteca'           # Pet Butter: sobre el objeto mascota (59410)
+    if datos(it).get('使用公式') == '50':
+        out['cursor'] = 'evo_sec'           # Fusion Of Secondary Pet Evolution Feed: sobre la mascota principal
     if datos(it).get('使用公式') == '41':
         out['cursor'] = 'grabar'            # Oath Carving Knife: sobre el diamante 4993 (cursor 0x24)
     if datos(it).get('使用公式') == '21':

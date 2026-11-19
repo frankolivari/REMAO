@@ -182,7 +182,7 @@ def mandar(s):
     s.mandar({'t': 'reparar', 'lista': lista(s), 'oro': int(s.p.get('oro') or 0), 'gratis': bool(getattr(s, 'reparar_gratis', False))})
 
 
-def reparar(s, cuales):
+def reparar(s, cuales, ventana=True):
     """C->S 0x3B (una: [donde, k]) / 0x3C (todo lo puesto). Cobra la suma; sin plata no repara nada (h)."""
     c, p = s.c, s.p
     if not getattr(s, 'reparar_abierto', False):
@@ -203,7 +203,8 @@ def reparar(s, cuales):
         e['dur'] = maxima(c, e)
     s.aviso(f'Repaired ({total} silver).' if total else 'Repaired.', 'sistema')
     _cambio(s, True)
-    mandar(s)
+    if ventana:
+        mandar(s)
 
 
 def todo_puesto(s):

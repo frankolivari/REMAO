@@ -150,6 +150,13 @@ def main():
         r = paso({'t': 'mascota_sacar', 'k': kp, 'pos': 7}, 0.8)
         st = lista()[0]['stats']
         ok(st['alma'] >= 25, f"suma los 融合* de la secundaria (心靈抵抗 +25): alma {st['alma']}")
+        # --- evolucion de secundaria (10962, 使用公式 50, tope 頂階V): el menu de 3637 y sube una etapa (3636)
+        gm('/item 10962 1')
+        r = paso({'t': 'evo_sec', 'k': donde(10962), 'destino': {'cont': 'bolsa', 'k': kp}})
+        ev = (r.get('evo_sec') or [{}])[-1]
+        ok(ev.get('lista') and ev['lista'][0]['ok'] and ev['lista'][0]['a'] == 'Elf', f"3637: Goblin eggs -> Elf {ev.get('lista')}")
+        r = paso({'t': 'evo_sec', 'k': donde(10962), 'destino': {'cont': 'bolsa', 'k': kp}, 'i': 0}, 0.8)
+        ok(any('evolved successfully' in t for t in avisos(r)) and donde(10962) is None, f'3636 y se gasta {avisos(r)}')
         # --- mantequilla 7097
         gm('/item 7097 1')
         r = paso({'t': 'manteca_lista', 'k': donde(7097), 'destino': {'cont': 'bolsa', 'k': kp}})

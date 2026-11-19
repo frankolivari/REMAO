@@ -6,13 +6,13 @@
 //   Donate: lo que se puede donar por reputacion (guild_contrib), con la cantidad de cada cosa
 //   Skills: las tres columnas (Community / Member / President) con sus niveles, y subir con los SP del gremio
 import { h } from 'preact';
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar } from './state.js';
 import { mandar } from './network.js';
 import { iconoItem, iconoSkill, iconoUI } from './graphics.js';
 import { tip, Ventana } from './ui.js';
-import { P, yo, permite, haceCuanto, ratio, llenar } from './gremio.js';
+import { P, yo, permite, haceCuanto, ratio, llenar, bajarSkill } from './gremio.js';
 
 const html = htm.bind(h);
 const fmt = (n) => (n ?? 0).toLocaleString('en-US');
@@ -130,11 +130,22 @@ function Donar({ w }) {
   </div>`;
 }
 
+// las del presidente: se usan (los miembros del mapa reciben el buff); el boton muestra lo que falta para volver a usarla
+function UsarPresi({ g, base }) {
+  const hasta = +((g.presi_cd || {})[base] || 0), falta = Math.max(0, Math.ceil(hasta - Date.now() / 1000));
+  const [, tic] = useState(0);
+  useEffect(() => { if (!falta) return undefined; const t = setTimeout(() => tic((x) => x + 1), 1000); return () => clearTimeout(t); });
+  return html`<button class="chico principal" disabled=${falta > 0} title="Bless the guild members on this map"
+    onClick=${() => mandar({ t: 'gremio_presi', id: base })}>${falta ? `${Math.floor(falta / 60)}:${String(falta % 60).padStart(2, '0')}` : 'Use'}</button>`;
+}
+
 function Habilidades({ g }) {
   const inf = g.skills_info || {};
   const puedo = yo().rango === 0 && (g.sp || 0) > 0;
   return html`<div class="sm-cuerpo">
-    <div class="sm-pie"><span>Guild skill points: <b>${g.sp || 0}</b></span><span class="espacio"></span>
+    ${E.gremioBajar != null ? html`<div class="sm-pie"><b>Wash Some Crystals:</b><span>pick the skill to lower.</span><span class="espacio"></span>
+      <button class="chico secundario" onClick=${() => { E.gremioBajar = null; avisar(); }}>Cancel</button></div>` : ''}
+    <div class="sm-pie"><span>Guild skill points: <b>${g.sp || 0}</b> · orbs ${g.orbes || 0}/${Math.floor((g.nivel + 1) / 2)}</span><span class="espacio"></span>
       <span class="tenue chico-txt">${yo().rango === 0 ? 'Each level costs 1 point; each skill needs the one above it.' : 'Only the president can learn guild skills.'}</span></div>
     <div class="gm-skills">${(g.columnas || []).map((col, c) => html`<div class="gm-col"><h5>${COLS[c]}</h5>${col.map((base, k) => {
       const nv = +(g.skills[base] || 0), id = nv ? base + nv - 1 : base, x = inf[id] || {}, sig = inf[base + nv];
@@ -145,6 +156,8 @@ function Habilidades({ g }) {
         <img src=${iconoSkill(x.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
         <div class="sm-quien"><b>${limpiar(x.nombre).replace(/^\[[^\]]+\]\s*/, '')}</b><small>${['Not learned', 'Level I', 'Level II'][nv]}</small></div>
         ${puedo && nv < 2 && previo ? html`<button class="chico" onClick=${() => mandar({ t: 'gremio_skill', id: base })}>+</button>` : ''}
+        ${c === 2 && nv && yo().rango === 0 && E.gremioBajar == null ? html`<${UsarPresi} g=${g} base=${base} />` : ''}
+        ${E.gremioBajar != null && nv ? html`<button class="chico peligro" title="Lower one level and refund 1 point" onClick=${() => bajarSkill(base)}>−1</button>` : ''}
       </div>`;
     })}</div>`)}</div>
   </div>`;
@@ -155,7 +168,7 @@ export function GremioM() {
   if (!g || !w) return null;
   const cerrar = () => { E.gremioWnd = null; avisar(); tip(null); };
   const ir = (i) => () => { w.pag = i; if (i === 1) mandar({ t: 'gremio', ev: 13 }); avisar(); };
-  return html`<${Ventana} id="gremio" clase="guild" titulo=${`Guild · ${g.nombre}`} ancho=${600} x0=${Math.max(10, innerWidth / 2 - 300)} y0=${80} cerrar=${cerrar}>
+  return html`<${Ventana} id="gremio" clase="guild" titulo=${`Guild · ${g.nombre}`} ancho=${660} x0=${Math.max(10, innerWidth / 2 - 330)} y0=${80} cerrar=${cerrar}>
     <div class="sm">
       <div class="m-pestanas">${['Overview', `Members · ${g.n}`, 'Donate', `Skills${g.sp ? ` · ${g.sp}` : ''}`].map((n, i) => html`<button class=${w.pag === i ? 'activa' : ''} onClick=${ir(i)}>${n}</button>`)}</div>
       ${w.pag === 0 ? html`<${General} g=${g} w=${w} />` : w.pag === 1 ? html`<${Miembros} g=${g} w=${w} />` : w.pag === 2 ? html`<${Donar} w=${w} />` : html`<${Habilidades} g=${g} />`}

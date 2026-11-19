@@ -25,6 +25,7 @@ al('gremio', (m) => {
   E.gremio = m;
 });
 al('gremio_miembros', (m) => { E.gremioMiembros = m.lista; });
+al('gremio_presi_cd', (m) => { if (E.gremio) E.gremio.presi_cd = m.cd; });
 al('gremio_donaciones', (m) => { E.gremioDon = m.lista; });
 al('gremio_crear', (m) => { E.gremioCrear = { fundador: m.fundador, nombre: '', logo: 1 }; });
 al('gremio_creado', (m) => { if (m.codigo === 0) E.gremioCrear = null; });
@@ -56,6 +57,17 @@ export function abrirGremio() {
   avisar();
 }
 al('mapa', () => { E.gremioInv = null; });
+// Wash Some Crystals (使用公式 20, 使用目標 技能): se abre la pestaña Skills para elegir la habilidad que baja
+E.gremioBajar = null;
+al('gremio_bajar', (m) => {
+  if (!E.gremio) { aviso('Not currently a member of a guild.', 'malo'); return; }
+  E.gremioBajar = m.k;
+  if (!E.gremioWnd) abrirGremio();
+  E.gremioWnd.pag = 3;
+  aviso('Pick the guild skill to lower (right click: cancel).', 'sistema');
+  avisar();
+});
+export const bajarSkill = (base) => { mandar({ t: 'gremio_bajar', k: E.gremioBajar, id: base }); E.gremioBajar = null; avisar(); };
 
 // ------------------------------------------------------------------ crear (674) + emblemas (799)
 function Emblemas({ x, y, elegir, cerrar }) {
@@ -232,7 +244,11 @@ function Skills(g, w, b) {
     b[51511 + c * 20 + k] = { mostrar: true, html: html`<img src=${iconoSkill(x.icono)} draggable="false"
         style=${`position:absolute;left:0;top:0;width:36px;height:36px;${nv ? '' : 'filter:grayscale(1) brightness(.6)'}`}
         onMouseMove=${(ev) => tip(ev, html`<div><b>${x.nombre}</b> (${nv}/2)<div style="white-space:pre-wrap">${x.texto}</div>
-          ${sig && nv < 2 ? html`<div class="tenue">Next: ${sig.nombre}</div>` : ''}</div>`)} onMouseLeave=${() => tip(null)}
+          ${sig && nv < 2 ? html`<div class="tenue">Next: ${sig.nombre}</div>` : ''}
+          ${c === 2 && nv && yo().rango === 0 ? html`<div style="color:#5dff5d">Double-click to use it on the guild members on this map.</div>` : ''}</div>`)} onMouseLeave=${() => tip(null)}
+        onDblClick=${c === 2 && nv && yo().rango === 0 ? () => mandar({ t: 'gremio_presi', id: base }) : undefined}
+        onClick=${E.gremioBajar != null && nv ? () => bajarSkill(base) : undefined}
+        onContextMenu=${E.gremioBajar != null ? (ev) => { ev.preventDefault(); E.gremioBajar = null; avisar(); } : undefined}
         onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />` };
     b[51601 + c * 20 + k] = { mostrar: true, texto: `${nv}` };
     b[51701 + c * 20 + k] = yo().rango === 0 && nv < 2 && (g.sp || 0) > 0 ? { mostrar: true, clic: () => mandar({ t: 'gremio_skill', id: base }) } : { oculto: true };

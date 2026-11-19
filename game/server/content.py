@@ -16,6 +16,8 @@ RUTA = pathlib.Path(os.environ.get('MAO_CONTENIDO') or pathlib.Path(__file__).re
 # Numeros que no estan en los xml de MAO. (h) = hipotesis nuestra, a ajustar
 # cuando haya capturas del servidor real.
 REGLAS = {
+    'escudo_mp_div': 10,                         # (h) Mana Shield: MP por punto absorbido = 護盾參數 / esto (10 -> 1 MP)
+    'revivir_auto_s': 2,                         # (h) cuanto tarda el revivir de un 死亡觸發 (Consciousness, Automatic Resurrection)
     'pisar_radio': 1,               # (h) radio en casillas de las marcas que se pisan (1 = 3 x 3; el cliente: 1 casilla)
     # Celestial Athens. Punto 1 del .mpc: las 5 casillas en cruz alrededor de (101, 76),
     # al lado del Beginner Guide (el 255 era la casilla del NPC Portal, en el cantero)

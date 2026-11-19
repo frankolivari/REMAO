@@ -138,7 +138,7 @@ def derivados(c, p):
         **{f'res_{e}': eq.get(f'res_{e}', 0) + hb.get(f'res_{e}', 0) for e in ('fuego', 'rayo', 'hielo', 'corrosion')},
         **{f'el_{e}': hb.get(f'el_{e}', 0) + eq.get(f'el_{e}', 0) for e in ('fuego', 'rayo', 'hielo', 'corrosion')},
         **{k: hb.get(k, 0) for k in ('dano_fis_pct', 'dano_mag_pct', 'red_fis_pct', 'red_mag_pct')},
-        'directo': eq.get('directo', 0),             # 直接傷害 de las gemas y los verdes: fijo, sin defensa
+        'directo': eq.get('directo', 0) + hb.get('directo', 0),     # 直接傷害 de las gemas, los verdes y los buffs: fijo
         'verde_pct': eq.get('verde_pct', 0) + hb.get('verde_pct', 0),   # 綠字率: sube la chance de verdes en lo que suelta
         'lamparas': R('lamparas_base') + int(p.get('lamparas_extra') or 0),
         # 經驗加倍 / 技能經驗加倍 / 掉寶加倍 de las gemas: +N % ("Gain experience points +1%")

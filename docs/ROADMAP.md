@@ -13,7 +13,7 @@ Working plan, updated as items land. ✅ done · 🔨 in progress · ⏳ next
 | 5 | Modern windows: every game window has a modern version (character, shop, Mall, bank, social, guild, crafting, trade, pets, workshop, gold exchange, stalls, Boss Book, Star Cores, Academy, Angel Baby, team, dialogs); combat and loot feedback | ✅ |
 | 6 | Website: landing page with parallax hanging-cloud signs, accounts, news, rankings, game database | ✅ |
 | 7 | CMS: edit every table and rule, players, announcements, logs | ✅ |
-| 8 | Missing systems: enhancement inheritance ✅, menders ✅, pet items ✅, love items ✅, Temple of Memory generators (SET_GENERATOR, WEEKDAY) ✅; guild warehouse ✅, passive guild skills ✅, Guardian of the Green Vine Ruins ✅; territories, battlefields, heroes ⏳ | 🔨 |
+| 8 | Missing systems: enhancement inheritance ✅, menders ✅, pet items ✅, love items ✅, Temple of Memory generators (SET_GENERATOR, WEEKDAY) ✅; guild warehouse ✅, passive guild skills ✅, president guild skills ✅, diamond engraving and Love Call ✅, absorb / mana shields and revive-on-death ✅, secondary-pet evolution feed ✅, Angel Baby town supply run ✅, Guardian of the Green Vine Ruins ✅; territories, battlefields, heroes ⏳ | 🔨 |
 | 9 | Research: Angels Love Online 2 systems compared with REMAO | ✅ |
 | 10 | Performance: client rendering, UI re-renders, server tick (measured; see [DEVELOPMENT.md](DEVELOPMENT.md#performance)) | ✅ |
 | 11 | Scheduled events: Holy Battlefield (red / white) with PvP between the legions ✅; city war (Wed/Sat 20–22, [survey](research/BATTLEFIELDS.md)) ✅ with `(h)` victory by points; walls / headquarters ⏳; Gods Challenge daily ticket and waves (maps 206–210, from their scripts) ✅ | 🔨 |
