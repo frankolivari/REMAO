@@ -2683,6 +2683,9 @@ class Sesion:
             if 0 <= k < len(self.p['bolsa']) and self.p['bolsa'][k]:
                 self.p['bolsa'][k]['ref'] = max(0, min(30, int(args[1])))
                 self.mandar(_items.vista(self.c, self.p))
+        elif cmd == 'tienda' and args:               # /tienda id: abre esa tienda de NPC (para probar)
+            if not self.abrir_tienda(None, int(args[0])):
+                self.aviso('No such shop.', 'malo')
         elif cmd == 'item' and args:
             _items.agregar(self.c, self.p, int(args[0]), int(args[1]) if len(args) > 1 else 1)
             self.mandar(_items.vista(self.c, self.p))

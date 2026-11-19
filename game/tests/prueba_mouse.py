@@ -41,7 +41,7 @@ async def main(url):
         pag = await nav.new_page(viewport={'width': 1280, 'height': 800})
         errores = []
         pag.on('pageerror', lambda e: errores.append(str(e)))
-        await pag.goto(url)
+        await pag.goto(url.rstrip('/') + '/play')
         await pag.wait_for_timeout(1000)
         await pag.fill('input[autocomplete=username]', f'ms{random.randint(10000, 99999)}')
         await pag.fill('input[type=password]', 'clave123')
@@ -96,7 +96,7 @@ async def main(url):
         if m:
             await pag.mouse.click(m[0], m[1])
             await pag.wait_for_timeout(300)
-        await pag.click('.barra-rapida .atajo >> nth=0')
+        await pag.click('.m-atajo >> nth=0')
         for _ in range(16):                   # camina hasta quedar a tiro y la lanza
             await pag.wait_for_timeout(500)
             if await pag.evaluate('() => !!E.cds[1001]'):
@@ -112,19 +112,19 @@ async def main(url):
         ok(t, f'Tab elige el monstruo mas cercano (distancias: {n})')
 
         y0 = await pos(pag)
-        box = await pag.locator('.hud-minimapa canvas').bounding_box()
+        box = await pag.locator('.m-mapa canvas').bounding_box()
         await pag.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.5)
         await pag.wait_for_timeout(2500)
         y1 = await pos(pag)
         ok(y1 != y0, f'clic en el radar: {y0} -> {y1}')
 
-        abierta = "() => [...document.querySelectorAll('.ventana')].some(v => v.innerText.startsWith('Backpack'))"
+        abierta = "() => !!(E.ventanas.bolsa && E.ventanas.bolsa.abierta)"
         antes = await pag.evaluate(abierta)
-        bb = await pag.locator('.hud-botones >> text=Bag').bounding_box()
-        encima = await pag.evaluate(f"() => {{ const el = document.elementFromPoint({bb['x'] + bb['width'] / 2}, {bb['y'] + bb['height'] / 2}); return el.tagName + '.' + el.className + ' ' + (el.innerText || '').slice(0, 30); }}")
-        await pag.click('.hud-botones >> text=Bag')
+        await pag.hover('.m-dock .m-grupo >> nth=1')          # Equipment: Bag, Skills...
+        await pag.wait_for_timeout(300)
+        await pag.click('.m-salida .icono >> nth=1')            # 117 Bag
         await pag.wait_for_timeout(800)
-        ok(await pag.evaluate(abierta) != antes, f'el boton Bag abre / cierra la bolsa (antes abierta: {antes}; bajo el mouse: {encima})')
+        ok(await pag.evaluate(abierta) != antes, f'el boton Bag del dock abre / cierra la bolsa (antes abierta: {antes})')
         ok(not errores, f'sin errores de JavaScript ({errores[:2]})')
         await nav.close()
     print(f'FALLOS: {fallos}')

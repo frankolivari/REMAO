@@ -18,7 +18,7 @@ import { plataBanco, guardarEnBanco } from './banco.js';
 import { abrirPuesto } from './puesto.js';
 import { clicRefuerzo, empezarRefuerzo, empezarCursor, cancelarRefuerzo } from './refuerzo.js';
 import { abrirMall } from './mall.js';
-import { ACCIONES, PRESETS, preset, tecla, ponerTecla, ponerPreset, comboDe, nombreTecla, choques } from './teclas.js';
+import { ACCIONES, PRESETS, preset, tecla, tecla as tecla_, ponerTecla, ponerPreset, comboDe, nombreTecla, choques } from './teclas.js';
 
 const html = htm.bind(h);
 
@@ -305,12 +305,16 @@ const GRUPOS = [
 // nombres cortos para el rotulo del grupo (el tooltip del cliente es largo: "Item decomposition and fusion")
 const CORTO = { 126: 'Options', 55902: 'Quests', 125: 'Map', 45001: 'Decompose', 45002: 'Pets', 45003: 'Monsters', 60189: 'Achievements',
   61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Stars', 45004: 'Angel Baby', 12600: 'Item Mall', 119: 'Journal', 124: 'Equipment' };
+const DOCK_ACC = { 122: 'equipo', 117: 'bolsa', 118: 'habilidades', 124: 'ficha', 55902: 'quests', 119: 'quests', 125: 'mapa', 120: 'amigos', 123: 'gremio',
+  45002: 'mascotas', 121: 'emotes', 12600: 'mall', 59105: 'oro', 45003: 'jefes', 60189: 'logros', 45000: 'fabricar', 45001: 'descomp',
+  70001: 'estrellas', 61396: 'academia', 45004: 'robot' };
 function IconoMenu({ id, accion, activo, parpadea, rotulo, sinTip }) {
   const v = def(id) || {};
   const ic = v.icon;
   const t = textoTip(id) || '';
   const nombre = CORTO[id] || t.replace(/\s*\[.+?\]/, '') || 'Menu';
-  const tecla = id === 126 ? 'Esc' : ((t.match(/\[(.+?)\]/) || [])[1] || '').replace(/^Alt\+/, '');
+  const acc = DOCK_ACC[id];                         // la tecla que tiene ahora (Options > Controls)
+  const tecla = id === 126 ? 'Esc' : acc ? (tecla_(acc) ? nombreTecla(tecla_(acc)) : '') : ((t.match(/\[(.+?)\]/) || [])[1] || '').replace(/^Alt\+/, '');
   return html`<div class=${'icono' + (activo ? ' activo' : '') + (parpadea ? ' parpadea' : '') + (accion ? '' : ' apagado')}
       onClick=${(ev) => { ev.stopPropagation(); tip(null); if (accion) accion(); else aviso('That is not available yet.', 'malo'); }}
       onMouseMove=${rotulo || sinTip ? null : (ev) => tip(ev, html`<div><b>${nombre}</b>${tecla ? html` <span class="tenue">${tecla}</span>` : ''}</div>`)}

@@ -12,6 +12,7 @@ import { UI, Piezas, DLG1, DLG1_ARRIBA, Letras, Cerrar, Wnd, PALETA } from './wn
 import { FichaWnd, RadarWnd, BarraWnd, ChatWnd, ComandosWnd, EquipoWnd, SeguimientoWnd, PocionesWnd, hudListo } from './hud.js';
 import { MallWnd, abrirMall } from './mall.js';
 import { MallM } from './mallm.js';
+import { PersonajeM, TiendaM } from './fichaM.js';
 import { HerenciaWnd } from './herencia.js';
 import { ComercioWnd, invitarComercio, ponerEnComercio } from './comercio.js';
 import { BancoWnd, plataBanco, guardarEnBanco } from './banco.js';
@@ -88,7 +89,7 @@ export function usarItem(k, extra = {}) {
 }
 
 // ------------------------------------------------------------------ ventanas
-export function Ventana({ id, titulo, children, ancho = 320, x0, y0, cerrar }) {
+export function Ventana({ id, titulo, children, ancho = 320, x0, y0, cerrar, clase }) {
   const v = E.ventanas[id] || (E.ventanas[id] = { abierta: true });
   if (v.x == null) { v.x = x0 ?? Math.max(10, innerWidth / 2 - ancho / 2); v.y = y0 ?? 90; }
   const arrastrar = (ev) => {
@@ -101,7 +102,7 @@ export function Ventana({ id, titulo, children, ancho = 320, x0, y0, cerrar }) {
   };
   const x = () => (cerrar ? cerrar() : abrir(id, false));
   if (UI.listo && !esModerno()) return html`<${VentanaMAO} id=${id} v=${v} titulo=${titulo} ancho=${ancho} arrastrar=${arrastrar} cerrar=${x}>${children}</${VentanaMAO}>`;
-  return html`<div class=${'ventana m-' + id} style=${`left:${v.x}px;top:${v.y}px;width:${ancho}px;z-index:${v.z || 10}`} onMouseDown=${() => alFrente(id)}>
+  return html`<div class=${'ventana m-' + (clase || id)} style=${`left:${v.x}px;top:${v.y}px;width:${ancho}px;z-index:${v.z || 10}`} onMouseDown=${() => alFrente(id)}>
     <div class="ventana-titulo" onMouseDown=${arrastrar}><span>${titulo}</span>
       <button class="cerrar" onClick=${x}>×</button></div>
     <div class="ventana-cuerpo">${children}</div>
@@ -585,6 +586,7 @@ function PersonajeWnd() {
   return html`<${Wnd} id=${33800} clave="ficha" x=${20} y=${130} arrastrable=${true} cerrar=${() => abrir('ficha', false)} b=${b} />`;
 }
 function Personaje() {
+  if (esModerno()) return html`<${PersonajeM} />`;
   if (UI.listo) return html`<${PersonajeWnd} />`;
   const f = E.ficha; const eq = (E.bolsa && E.bolsa.equipo) || {};
   if (!f) return null;
@@ -789,6 +791,7 @@ function TiendaWnd() {
 function Tienda() {
   const t = E.tienda;
   if (!t) return null;
+  if (esModerno()) return html`<${TiendaM} />`;
   if (UI.listo) return html`<${TiendaWnd} />`;
   return html`<${Ventana} id="tienda" titulo=${`Shop · ${t.nombre || ''}`} ancho=${330} x0=${innerWidth / 2 - 360} y0=${110}
       cerrar=${() => { E.tienda = null; avisar(); }}>
