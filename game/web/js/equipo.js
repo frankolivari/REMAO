@@ -292,7 +292,7 @@ export function VentanaEquipo({ Ventana }) {
           ${fl('Loot and EXP', MODOS[modo], () => cambiarModo(-1), () => cambiarModo(1))}
           ${fl('Difficulty', DIFS[a.dificultad] || DIFS[0], () => ajustar('dificultad', (a.dificultad + 2) % 3), () => ajustar('dificultad', (a.dificultad + 1) % 3))}
           ${fl('Min. level', a.nivel, () => nivel(-1), () => nivel(1))}
-          ${fl('Party size', a.personas, () => personas(-1), () => personas(1))}
+          ${fl('Team size', a.personas, () => personas(-1), () => personas(1))}
           <label class="tq-aj"><span>Password</span><input maxLength="8" value=${a.clave || ''} disabled=${!editable} onKeyDown=${(ev) => ev.stopPropagation()} onChange=${(ev) => ajustar('clave', ev.target.value)} /></label>
           <label class="tq-aj"><span>Sign message</span><input maxLength="16" value=${a.mensaje || ''} disabled=${!editable} onKeyDown=${(ev) => ev.stopPropagation()} onChange=${(ev) => ajustar('mensaje', ev.target.value)} /></label>
         </div>

@@ -1818,3 +1818,14 @@ b.rn-cal0 { color: #fff; } b.rn-cal1 { color: #6fb8ff; } b.rn-cal2 { color: #ffd
 .dt-premio { padding: 8px 10px; border-radius: 8px; background: rgba(60, 140, 80, .25); font-size: 12.5px; }
 @keyframes parpadeo { 50% { opacity: .45; } }
 .dt-attr .a { color: #7be37b; } .dt-attr .c { color: #ff8a6b; } .dt-attr .m { color: #79b8ff; }
+
+/* ---------------------------------------------------------------- Emotes (emotes.js, interfaz moderna) */
+.em-panel { position: fixed; z-index: 6; padding: 6px 8px 8px; border-radius: 12px; display: flex; flex-direction: column; gap: 6px; }
+.em-panel header { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.em-panel header button { padding: 0 7px; }
+.em-barra { display: flex; gap: 4px; }
+.em-casilla { position: relative; width: 30px; height: 30px; border-radius: 7px; background: rgba(var(--rgb-hondo2), .75); border: 1px solid var(--ranura-borde); }
+.em-casilla .tecla { position: absolute; right: 2px; bottom: 0; z-index: 2; font: 700 9px var(--fuente); text-shadow: 0 0 3px #000; pointer-events: none; }
+.em-lista { display: grid; grid-template-columns: repeat(10, 30px); gap: 4px; max-height: 104px; overflow-y: auto; }
+.em-celda { position: relative; width: 30px; height: 30px; border-radius: 7px; background: rgba(0,0,0,.2); }
+.em-celda img, .em-casilla img { left: 3px !important; top: 3px !important; }

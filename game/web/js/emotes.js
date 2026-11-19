@@ -35,11 +35,42 @@ function Icono({ x, drag, clic, fin, dx = 2 }) {
     onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />`;
 }
 
+// interfaz moderna: un panel propio (la barra de 10 casillas con Alt+1..0 y la lista entera), arriba de la barra de atajos
+function EmotesM({ d, v }) {
+  const por = new Map(d.lista.map((x) => [x.e, x]));
+  const dd = disposicion();
+  const soltar = (k) => (ev) => {
+    ev.preventDefault();
+    const de = ev.dataTransfer.getData('text/x-emote'), dk = ev.dataTransfer.getData('text/x-emote-k');
+    if (de === '' || (dk !== '' && +dk === k)) return;
+    poner(k, +de);
+    if (dk !== '') { poner(+dk, -1); E.emoteMovido = true; }
+  };
+  return html`<div class="m-panel em-panel" style=${`left:${Math.max(8, dd.emoX)}px;top:${Math.max(8, dd.emoY - (v.grande ? 150 : 40))}px`}>
+    <header><b>Emotes</b><span class="tenue">Alt + 1…0</span><span class="espacio"></span>
+      <button class="secundario chico" title=${v.grande ? 'Hide the list' : 'Show all emotes'} onClick=${() => { v.grande = !v.grande; avisar(); }}>${v.grande ? '▾' : '▴'}</button>
+      <button class="secundario chico" title="Close (N)" onClick=${() => { v.abiertaM = false; tip(null); avisar(); }}>×</button></header>
+    ${v.grande ? html`<div class="em-lista">${d.lista.map((x) => html`<div class="em-celda" key=${x.e}><${Icono} x=${x} dx=${0} clic=${() => usarEmote(x.e)}
+      drag=${(ev) => ev.dataTransfer.setData('text/x-emote', String(x.e))} /></div>`)}</div>
+      <div class="tenue chico-txt">Click to use · drag one onto the bar below</div>` : ''}
+    <div class="em-barra">${CASILLAS.map((w, k) => {
+      const e = d.barra[k], x = e >= 0 ? por.get(e) : null;
+      return html`<div class="em-casilla" onDragOver=${(ev) => ev.preventDefault()} onDrop=${soltar(k)}>
+        <span class="tecla">${(k + 1) % 10}</span>
+        <${Icono} x=${x} clic=${() => usarEmote(e)}
+          drag=${(ev) => { E.emoteMovido = false; ev.dataTransfer.setData('text/x-emote', String(e)); ev.dataTransfer.setData('text/x-emote-k', String(k)); }}
+          fin=${(ev) => { if (ev.dataTransfer.dropEffect === 'none' && !E.emoteMovido) poner(k, -1); }} /></div>`;
+    })}</div>
+  </div>`;
+}
+
 export function EmotesWnd() {
   const d = E.emotes;
-  if (!UI.listo || !d || E.pantalla !== 'juego') return null;
+  if (!d || E.pantalla !== 'juego') return null;
   const v = st();
   if (moderno() ? !v.abiertaM : !v.abierta) return null;
+  if (moderno()) return html`<${EmotesM} d=${d} v=${v} />`;
+  if (!UI.listo) return null;
   const id = v.grande ? 3011 : 3001;
   const por = new Map(d.lista.map((x) => [x.e, x]));
   // el fondo (w057_08 / w057_07, 342 x 110) trae su ancla en y 70: la fila "Alt+ 1..0" queda en el rango (0..40) y
