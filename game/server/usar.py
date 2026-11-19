@@ -224,8 +224,13 @@ def usar(s, m):
         if _n(d.get('動態資料1')) == 1:
             return _gremio_item(s, k, x, it, 'reset')    # Reset Crystal
         return s.mandar({'t': 'gremio_bajar', 'k': k})   # Wash Some Crystals: se elige la habilidad en la ventana
+    if f == '24' and _n(d.get('動態資料1')) == 3:          # Guild secrets: Level N Slot (gremio_skills.mist_abrir)
+        import gremio_skills as _gsk
+        return _gsk.mist_abrir(s, k, x, _n(d.get('動態資料2')))
     if f == '24':
         return s.aviso('The Mysteries slots are already open.', 'sistema')
+    if f == '25' and _n(d.get('動態資料1')) == 2:          # Remove Crystal del gremio: se elige la casilla en la ventana
+        return s.mandar({'t': 'gremio_mist_quitar', 'k': k})
     if f in ('25', '53'):
         return s.aviso('You can already change the skills in those slots freely.', 'sistema')
     if f == '30':

@@ -61,6 +61,16 @@ export function abrirGremio() {
 al('mapa', () => { E.gremioInv = null; });
 // Wash Some Crystals (使用公式 20, 使用目標 技能): se abre la pestaña Skills para elegir la habilidad que baja
 E.gremioBajar = null;
+// Remove Crystal del gremio (6830): se elige la casilla de Mysteries en la pestaña Skills
+E.gremioMistQuitar = null;
+al('gremio_mist_quitar', (m) => {
+  if (!E.gremio) { aviso('Not currently a member of a guild.', 'malo'); return; }
+  E.gremioMistQuitar = m.k;
+  if (!E.gremioWnd) abrirGremio();
+  E.gremioWnd.pag = 3;
+  aviso('Pick the guild Mystery to remove.', 'sistema');
+  avisar();
+});
 al('gremio_bajar', (m) => {
   if (!E.gremio) { aviso('Not currently a member of a guild.', 'malo'); return; }
   E.gremioBajar = m.k;
@@ -270,7 +280,16 @@ function Skills(g, w, b) {
     b[51601 + c * 20 + k] = { mostrar: true, texto: `${nv}` };
     b[51701 + c * 20 + k] = yo().rango === 0 && nv < 2 && (g.sp || 0) > 0 ? { mostrar: true, clic: () => mandar({ t: 'gremio_skill', id: base }) } : { oculto: true };
   }));
-  b[51508] = { apagado: true, tip: 'Guild mysteries are not available yet.' };
+  // la columna Mysteries (51571..51578): lo puesto, candado si la casilla esta cerrada (en la interfaz moderna se ponen)
+  (g.misterios || []).forEach((m, i) => {
+    const abierta = (g.mist_abiertas || [])[i];
+    b[51571 + i] = { mostrar: true, html: m ? html`<img src=${iconoSkill(m.icono)} draggable="false" style="position:absolute;left:0;top:0;width:36px;height:36px"
+        onMouseMove=${(ev) => tip(ev, html`<div><b>${m.nombre}</b><div style="white-space:pre-wrap">${m.texto}</div></div>`)} onMouseLeave=${() => tip(null)} />`
+      : html`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.7"
+        onMouseMove=${(ev) => tip(ev, abierta ? 'Empty guild Mystery slot (set it from the modern interface).' : `Locked: open it with "Guild secrets: Level ${i + 1} Slot".`)}
+        onMouseLeave=${() => tip(null)}>${abierta ? '' : '🔒'}</div>` };
+  });
+  b[51508] = { apagado: true, tip: 'Guild Mysteries are set from the modern interface.' };
 }
 
 // 57800: renunciar a un territorio (57803 el desplegable, 57801 Give up -> evento 33 [mapa], 57802 Cancel)

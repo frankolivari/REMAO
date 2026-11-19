@@ -26,6 +26,7 @@ import time
 import gremio as _gremio
 
 INTERVALOS = ((600, 5, 10), (1800, 10, 20), (3600, 15, 30))   # (cada s, I, II)
+REGLAS = {'gremio_misterios': []}       # las magias que pueden ser misterios del gremio (las elige un GM en el CMS)
 
 
 def _r(c, k, d):
@@ -56,6 +57,7 @@ def tick(s, ahora):
         return
     g = _gremio.de(s)
     st = _estado(s)
+    _mist_aplicar(s, g)                         # los misterios del gremio (o nada si no tiene)
     if not g:
         s.p.pop('_g_carga', None)
         return
@@ -281,3 +283,133 @@ def bajar(s, k, base):
     _gremio.refrescar(s, g, False)
     s.mandar(_items.vista(c, p))
     s.aviso(f"{(c.hechizo(base + nv - 1) or {}).get('nombre', '')} lowered: 1 point refunded.", 'sistema')
+
+
+# ---------------------------------------------------------------- los misterios del gremio (57900; docs/re/notas_gremio_misterios.md)
+# El cliente solo muestra los ids que manda el servidor (skills[30..37] puestos, [40..79] la lista de 57900) y manda
+# C->S 47 sub 0x3c [ranura][magia]. Que magias son no esta en ningun archivo: la lista la arma un GM en el CMS (regla
+# gremio_misterios, vacia al empezar). Las casillas se abren con "Guild secrets: Level N Slot" (6831..6838, 使用公式 24,
+# d1 3, d2 = casilla: 2400) y se vacian con el Remove Crystal 6830 (使用公式 25, d1 2). (h): solo el presidente; lo que
+# hacen es la parte pasiva del hechizo (como una pasiva propia) para todos los miembros.
+MIST_N = 8
+
+
+def _mist(g):
+    m = g.setdefault('mist', [0] * MIST_N)
+    a = g.setdefault('mist_abierta', [False] * MIST_N)
+    return m, a
+
+
+def mist_lista(c):
+    out = []
+    for hz in c.regla('gremio_misterios') or []:
+        h = c.hechizo(_n_int(hz)) or {}
+        if h:
+            out.append({'hz': int(hz), 'nombre': h.get('nombre', ''), 'icono': h.get('icono') or 0, 'texto': h.get('descripcion') or ''})
+    return out
+
+
+def _n_int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return 0
+
+
+def mist_vista(c, g):
+    m, a = _mist(g)
+    return {'misterios': [({'hz': hz, 'nombre': (c.hechizo(hz) or {}).get('nombre', ''), 'icono': (c.hechizo(hz) or {}).get('icono') or 0,
+                            'texto': (c.hechizo(hz) or {}).get('descripcion') or ''} if hz else None) for hz in m],
+            'mist_abiertas': list(a), 'mist_lista': mist_lista(c)}
+
+
+def _mist_cambio(s, g):
+    _gremio._mundo_gremios(s).guardar(g)
+    _gremio.refrescar(s, g, False)
+    for o in _gremio.en_linea(s, g):
+        _mist_aplicar(o, g)
+
+
+def _mist_aplicar(o, g):
+    """Lo que suman los misterios del gremio al miembro (habilidades.mods lee p['_g_mist'])."""
+    nuevos = [hz for hz in _mist(g)[0] if hz] if g else []
+    if o.p.get('_g_mist', []) != nuevos:
+        if nuevos:
+            o.p['_g_mist'] = nuevos
+        else:
+            o.p.pop('_g_mist', None)
+        if o.j is not None:
+            o.j.recalcular()
+            o.j.yo()
+
+
+def mist_abrir(s, k, x, slot):
+    """Guild secrets: Level N Slot (d2 = casilla)."""
+    import items as _items
+    g = _presi(s)
+    if not g:
+        return False
+    m, a = _mist(g)
+    if not 0 <= slot < MIST_N:
+        return False
+    if a[slot]:
+        s.aviso('That guild Mystery slot is already open.', 'malo')
+        return False
+    a[slot] = True
+    x['cant'] -= 1
+    if x['cant'] <= 0:
+        s.p['bolsa'][k] = None
+    s.mandar(_items.vista(s.c, s.p))
+    texto = s.c.s(2400, defecto='The guild mystery slot has been opened.')
+    for o in _gremio.en_linea(s, g):
+        o.mandar({'t': 'chat', 'canal': 'gremio_sistema', 'texto': texto})
+    _mist_cambio(s, g)
+    return True
+
+
+def mist_poner(s, slot, hz):
+    """C->S 47 sub 0x3c [ranura][magia]: solo una de la lista del CMS, en una casilla abierta y vacia."""
+    g = _presi(s)
+    if not g:
+        return
+    m, a = _mist(g)
+    slot, hz = _n_int(slot), _n_int(hz)
+    if not 0 <= slot < MIST_N or not a[slot]:
+        return s.aviso('Open that guild Mystery slot first.', 'malo')
+    if hz not in [x['hz'] for x in mist_lista(s.c)]:
+        return s.aviso('That skill cannot be a guild Mystery.', 'malo')
+    if m[slot]:
+        return s.aviso('That slot is taken: empty it with a Remove Crystal first.', 'malo')
+    if hz in m:
+        return s.aviso('The guild already has that Mystery.', 'malo')
+    m[slot] = hz
+    _mist_cambio(s, g)
+
+
+def mist_quitar(s, k, slot):
+    """Remove Crystal 6830 (使用公式 25, d1 2) sobre una casilla."""
+    import items as _items
+    c, p = s.c, s.p
+    k, slot = _n_int(k), _n_int(slot)
+    x = p['bolsa'][k] if 0 <= k < len(p['bolsa']) else None
+    it = c.item(x['item']) if x else None
+    d = _items.datos(it) if it else {}
+    if not it or d.get('使用公式') != '25' or str(d.get('動態資料1')) != '2':
+        return
+    g = _presi(s)
+    if not g:
+        return
+    m, a = _mist(g)
+    if not 0 <= slot < MIST_N or not m[slot]:
+        return s.aviso('That guild Mystery slot is empty.', 'malo')
+    m[slot] = 0
+    x['cant'] -= 1
+    if x['cant'] <= 0:
+        p['bolsa'][k] = None
+    s.mandar(_items.vista(c, p))
+    _mist_cambio(s, g)
+
+
+import content as _contenido
+for _k, _v in REGLAS.items():
+    _contenido.REGLAS.setdefault(_k, _v)

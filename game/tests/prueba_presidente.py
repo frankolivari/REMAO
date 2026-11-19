@@ -137,6 +137,29 @@ def main():
         r = paso(a, {'t': 'usar', 'k': casilla(r, 6559)})
         g = (r.get('gremio') or [{}])[-1]
         ok(not any(int(v) for v in g.get('skills', {}).values()) and g.get('sp') == sp0 + 6, f"Reset Crystal: todo a 0 {g.get('skills')} {g.get('sp')}")
+        # los misterios del gremio: la lista del CMS (regla), la casilla con 6831, poner, que sume, sacar con 6830
+        def casilla2(r, item):
+            bol = (r.get('bolsa') or [{}])[-1].get('bolsa') or []
+            return next((k for k, x in enumerate(bol) if x and x['id'] == item), None)
+        gm(a, '/regla gremio_misterios [438]')
+        r = paso(a, {'t': 'gremio_mist', 'slot': 0, 'hz': 438})
+        ok(any('Open that guild Mystery slot' in t for t in avisos(r)), f'cerrada no {avisos(r)}')
+        r = gm(a, '/item 6831 1')
+        r = paso(a, {'t': 'usar', 'k': casilla2(r, 6831)})
+        g = (r.get('gremio') or [{}])[-1]
+        ok(g.get('mist_abiertas', [False])[0] and g.get('mist_lista') and g['mist_lista'][0]['hz'] == 438, f"6831 abre la casilla 1 {g.get('mist_abiertas')}")
+        r = paso(a, {'t': 'gremio_mist', 'slot': 0, 'hz': 999})
+        ok(any('cannot be a guild Mystery' in t for t in avisos(r)), 'solo las de la lista')
+        r = paso(a, {'t': 'gremio_mist', 'slot': 0, 'hz': 438}, 0.8, otro=b)
+        g = (r.get('gremio') or [{}])[-1]
+        ok(g.get('misterios', [None])[0] and g['misterios'][0]['hz'] == 438, 'puesto (lo ven los miembros)')
+        r = gm(a, '/item 6830 1')
+        k30 = casilla2(r, 6830)
+        r = paso(a, {'t': 'usar', 'k': k30})
+        ok(r.get('gremio_mist_quitar'), 'el Remove Crystal pide la casilla')
+        r = paso(a, {'t': 'gremio_mist', 'slot': 0, 'k': k30})
+        g = (r.get('gremio') or [{}])[-1]
+        ok(not g.get('misterios', [1])[0], 'Remove Crystal la vacia')
         # el logo propio (logo 0): PNG de hasta 64 x 64
         import base64, struct, zlib, urllib.request
 

@@ -160,7 +160,33 @@ function Habilidades({ g }) {
         ${c === 2 && nv && yo().rango === 0 && E.gremioBajar == null ? html`<${UsarPresi} g=${g} base=${base} />` : ''}
         ${E.gremioBajar != null && nv ? html`<button class="chico peligro" title="Lower one level and refund 1 point" onClick=${() => bajarSkill(base)}>−1</button>` : ''}
       </div>`;
-    })}</div>`)}</div>
+    })}</div>`)}<${Misterios} g=${g} /></div>
+  </div>`;
+}
+
+// la columna Mysteries (51571..51578): 8 casillas que se abren con "Guild secrets: Level N Slot"; el presidente pone
+// una de las magias que habilito un GM (lista 57900) y la saca con el Remove Crystal; suman a todos los miembros
+function Misterios({ g }) {
+  const presi = yo().rango === 0, w = E.gremioWnd;
+  const lista = g.mist_lista || [];
+  const quitar = E.gremioMistQuitar;
+  return html`<div class="gm-col"><h5>Mysteries</h5>${(g.misterios || []).map((m, i) => {
+    const abierta = (g.mist_abiertas || [])[i];
+    const t = m ? html`<div style="max-width:300px"><b>${limpiar(m.nombre)}</b><div style="white-space:pre-wrap">${limpiar(m.texto)}</div>
+        <div class="tenue">Every guild member gets its passive effect.</div></div>`
+      : abierta ? 'Empty slot.' : `Locked: open it with the item "Guild secrets: Level ${i + 1} Slot".`;
+    return html`<div class=${'gm-skill' + (m ? '' : ' no')} key=${i} onMouseMove=${(ev) => tip(ev, t)} onMouseLeave=${() => tip(null)}>
+      ${m ? html`<img src=${iconoSkill(m.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />` : html`<span class="gm-candado">${abierta ? '+' : '🔒'}</span>`}
+      <div class="sm-quien"><b>${m ? limpiar(m.nombre).replace(/^\[[^\]]+\]\s*/, '') : abierta ? 'Empty' : 'Locked'}</b><small>Slot ${i + 1}</small></div>
+      ${presi && abierta && !m && lista.length ? html`<button class="chico" onClick=${() => { w.mistSel = w.mistSel === i ? null : i; avisar(); }}>Set</button>` : ''}
+      ${m && quitar != null ? html`<button class="chico peligro" onClick=${() => { mandar({ t: 'gremio_mist', slot: i, k: quitar }); E.gremioMistQuitar = null; avisar(); }}>Remove</button>` : ''}
+    </div>`;
+  })}
+  ${w && w.mistSel != null ? html`<div class="gm-mist-lista">${lista.filter((x) => !(g.misterios || []).some((m) => m && m.hz === x.hz)).map((x) => html`
+    <button class="secundario" onMouseMove=${(ev) => tip(ev, html`<div style="max-width:300px"><b>${limpiar(x.nombre)}</b><div style="white-space:pre-wrap">${limpiar(x.texto)}</div></div>`)}
+      onMouseLeave=${() => tip(null)} onClick=${() => { mandar({ t: 'gremio_mist', slot: w.mistSel, hz: x.hz }); w.mistSel = null; tip(null); avisar(); }}>
+      <img src=${iconoSkill(x.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${limpiar(x.nombre)}</button>`)}</div>` : ''}
+  ${!lista.length ? html`<small class="tenue">No guild Mysteries have been enabled on this server yet.</small>` : ''}
   </div>`;
 }
 
@@ -204,7 +230,7 @@ export function GremioM() {
   if (!g || !w) return null;
   const cerrar = () => { E.gremioWnd = null; avisar(); tip(null); };
   const ir = (i) => () => { w.pag = i; if (i === 1) mandar({ t: 'gremio', ev: 13 }); if (i === 4) mandar({ t: 'territorios' }); avisar(); };
-  return html`<${Ventana} id="gremio" clase="guild" titulo=${`Guild · ${g.nombre}`} ancho=${660} x0=${Math.max(10, innerWidth / 2 - 330)} y0=${80} cerrar=${cerrar}>
+  return html`<${Ventana} id="gremio" clase="guild" titulo=${`Guild · ${g.nombre}`} ancho=${780} x0=${Math.max(10, innerWidth / 2 - 390)} y0=${80} cerrar=${cerrar}>
     <div class="sm">
       <div class="m-pestanas">${['Overview', `Members · ${g.n}`, 'Donate', `Skills${g.sp ? ` · ${g.sp}` : ''}`, `Territories · ${g.territorios || 0}/3`].map((n, i) => html`<button class=${w.pag === i ? 'activa' : ''} onClick=${ir(i)}>${n}</button>`)}</div>
       ${w.pag === 0 ? html`<${General} g=${g} w=${w} />` : w.pag === 1 ? html`<${Miembros} g=${g} w=${w} />` : w.pag === 2 ? html`<${Donar} w=${w} />` : w.pag === 3 ? html`<${Habilidades} g=${g} />` : html`<${Territorios} g=${g} w=${w} />`}

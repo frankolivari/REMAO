@@ -668,6 +668,10 @@ def mods(c, p):
             d = c.hechizo_datos(hz) if hz else None
             if d:
                 _mods_de(d, out)
+    for hz in p.get('_g_mist') or []:                # los misterios del gremio (gremio_skills.mist_*)
+        d = c.hechizo_datos(hz)
+        if d and d.get('攻擊型') != SI:
+            _mods_de(d, out)
     ahora = time.time()
     for b in p.get('buffs') or []:
         if b.get('hasta', 0) > ahora:
