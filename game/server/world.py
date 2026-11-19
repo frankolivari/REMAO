@@ -874,6 +874,7 @@ class Jugador(Ent):
                     snd=getattr(self, 'snd', None), genero=self.p.get('genero'),
                     liga=_gremio_nombre(self),          # la linea 13009 Guild de la placa (scene.js e.liga)
                     glogo=_gremio_logo(self),
+                    efectos=_hab.buffs_vista(self.c, self.p),   # los buffs (y su 顯示效果) para quien recien lo ve
                     bando=_bandos.lado_jugador(self))   # el lado en un campo de batalla (PvP, campo.js)
 
     def stat(self, k):
@@ -1861,6 +1862,17 @@ def aplicar(src, b, hz, mapa, prof=0, principal=False):
             cura = (b.d['hp_max'] * hp // 100 if defin == '最大值百分比'
                     else src.stat('matk') * hp // 100 if defin == '百分比' else hp)      # (h) 百分比 = % del ataque magico
             b.curar(hp=cura, efecto=efecto, src=src)
+            hecho = True
+    # 公式 20 (558 hechizos: Treatment -> 14339 "Therapeutic response", Heart to Heart -> 6361, los cojines de pareja
+    # 6091 -> 6092): ademas del efecto sobre el blanco, el lanzador recibe 動態參數2 con 動態參數1 % (h: de los datos)
+    if principal and prof == 0 and _hab._n(d.get('公式')) == 20 and isinstance(src, Jugador) and not src.muerto:
+        p2 = _hab._n(d.get('動態參數2'))
+        d2 = c.hechizo_datos(p2) if p2 else None
+        if d2 and random.random() * 100 < (_hab._n(d.get('動態參數1')) or 100):
+            _hab.poner_buff(c, src.p, p2, d2)
+            src.recalcular()
+            src.yo()
+            src._mandar_buffs()
             hecho = True
     # derivados
     for suf in ('', '2', '3', '4'):

@@ -291,7 +291,20 @@ const NAT = {
     return hd;
   },
   0x113: (h, o) => { const v = OBJ.get(o); if (v && v.clon) { v.accionClon = 'att'; v.t0Clon = tick; } },
-  0x11b: (h, o, si) => { const v = OBJ.get(o); if (v) v.sombra = !!si; },
+  // N11b: en AO (2 argumentos) marca la sombra; en MAO (5: x, y, radio, modo, excluir; bao.dat 0x4dec30) busca un
+  // jugador vivo cuya casilla este a <= radio (Chebyshev) de la de (x, y): modo 0 el primero a <= 1 o el mas cercano,
+  // si no uno al azar (los cojines de pareja: status102..113 miran la casilla de al lado)
+  0x11b: (h, ...a) => {
+    if (a.length < 5) { const v = OBJ.get(a[0]); if (v) v.sombra = !!a[1]; return 0; }
+    const [x, y, radio, modo, excluir] = a;
+    const tx = Math.floor(x / CASILLA), ty = Math.floor(-y / CASILLA);
+    const l = [...E.ents.values()].filter((e) => e.tipo === 'jugador' && !e.muerto && e.id !== excluir
+      && Math.max(Math.abs(Math.floor(e.x) - tx), Math.abs(Math.floor(e.y) - ty)) <= radio);
+    if (!l.length) return 0;
+    if (modo) return l[Math.floor(Math.random() * Math.min(64, l.length))].id;
+    const d = (e) => Math.max(Math.abs(Math.floor(e.x) - tx), Math.abs(Math.floor(e.y) - ty));
+    return (l.find((e) => d(e) <= 1) || l.sort((p, q) => d(p) - d(q))[0]).id;
+  },
   0x11: (h, n, ...args) => llamar(h.s, String(n), args, h.raiz) && 0,
   0x12: (h, n, ...args) => llamar(h.s, String(n), args, h.raiz) && 0,
   0x13: (h, n, ...args) => llamar(h.s, String(n), args, h.raiz) && 0,
@@ -429,12 +442,17 @@ const NAT = {
   0x210: () => 0, 0x211: () => 0, 0x212: () => 0,
   // estado del juego que la vista no tiene: estados del personaje (N1c1), listas de la IA, el emisor de particulas
   // de las armas de MAO (N306 = no hay: Magic904..906 se saltean esa parte), N11c (luz), N102
-  0x1c1: () => 0, 0x19a: () => 0, 0x1ab: () => 0, 0x1bc: () => 0, 0x1c6: () => 0, 0x1c7: () => 0, 0x1c8: () => 0,
+  // N1c1(personaje, magia): si tiene ese buff (los efectos que manda el servidor)
+  0x1c1: (h, o, m) => { const e = ent(o); const l = e ? (o === E.yo && E.efectos ? E.efectos : e.efectos || []) : []; return l.some((b) => b.hz === m) ? 1 : 0; },
+  0x19a: () => 0, 0x1ab: () => 0, 0x1bc: () => 0, 0x1c6: () => 0, 0x1c7: () => 0, 0x1c8: () => 0,
   0x18b: () => 0, 0x306: () => 0, 0x11c: () => 0, 0x102: () => 0,
   // el resto de ese emisor (Magic904_Partical) solo corre si N306 dice que hay: no se llega
   0x300: () => 0, 0x302: () => 0, 0x303: () => 0, 0x304: () => 0, 0x305: () => 0, 0x307: () => 0, 0x308: () => 0,
   0x309: () => 0, 0x310: () => 0, 0x311: () => 0, 0x312: () => 0, 0x313: () => 0,
-  0x164: () => 0, 0x1a3: () => 0, 0x1ac: () => 0, 0x1ad: () => 0, 0x1bf: () => 0, 0x260: () => 0,
+  0x164: () => 0, 0x1a3: () => 0,
+  // N1ac / N1ad: la diferencia de casillas en x / en y (bao.dat 0x4e5a10 / 0x4e5aa0)
+  0x1ac: (h, a, b) => Math.floor(pos(a).x / CASILLA) - Math.floor(pos(b).x / CASILLA),
+  0x1ad: (h, a, b) => Math.floor(pos(a).y / CASILLA) - Math.floor(pos(b).y / CASILLA), 0x1bf: () => 0, 0x260: () => 0,
   0x167: (h, v) => Math.abs(v),
 };
 const CONST_SO = { ROOF_PLANE: 3850 };   // r41dv: (hipotesis) el nombre de la capa de arriba
@@ -631,6 +649,7 @@ function paso() {
 
 // ------------------------------------------------------------------ API para la escena
 let reloj = 0, pendientes = [];
+const ESTADOS = new Map();      // personaje -> 's'+status / 'c'+seq -> raiz de sus hilos y objetos
 // r40f: `${lanzador}:${efecto}` (y `:${blanco}`) -> hasta que tick lo que llega ya esta dibujado
 const RECIENTE = new Map();
 const VUELO = 240;              // (hipotesis) 4 s despues de soltar: 命中時間 + combos
@@ -684,6 +703,36 @@ export const FX = {
     llamar(SCRIPTS.effect, nombre, [de, a, 0, 0], { de });
     return true;
   },
+  // 顯示效果 de los buffs (bao.dat UpdateCharMagic 0x43c750): tipo 1 script特效 -> status%03d de magic.so con
+  // (personaje, 0, 0, 0) mientras el buff siga (hasta 10, sin repetir el numero); se mata al irse el buff.
+  // Tipo 2 頭上顯示OBD: el sprite `show` sobre la cabeza.
+  estados(de, nums, cabeza = []) {
+    const vivos = ESTADOS.get(de) || new Map();
+    const quiero = new Set([...new Set(nums)].filter((n) => n > 0).slice(0, 10).map((n) => 's' + n)
+      .concat([...new Set(cabeza)].filter((n) => n > 0).map((n) => 'c' + n)));
+    for (const [k, r] of vivos) {
+      if (quiero.has(k)) continue;
+      r.muerto = true;
+      for (const h of hilos) if (h.raiz === r) h.vivo = false;
+      for (const o of OBJ.values()) if (o.raiz === r) desvanecer(o, o.alfa, 8);
+      vivos.delete(k);
+    }
+    for (const k of quiero) {
+      if (vivos.has(k)) continue;
+      const r = { de, estado: k };
+      const n = +k.slice(1);
+      if (k[0] === 's') {
+        if (!FX.listo || !FX.tiene('status' + String(n).padStart(3, '0'))) continue;
+        llamar(SCRIPTS.magic, 'status' + String(n).padStart(3, '0'), [de, 0, 0, 0], r, de);
+      } else {
+        const p = pos(de);
+        const o = OBJ.get(crear({ raiz: r }, n, p.x, p.y, p.z + altura(de) + 8));
+        if (o) { atar(o, de, 3); o.alfa = 0; o.tw.push({ k: 'alfa', de: 0, a: 32, dur: 8, t: 0 }); }
+      }
+      vivos.set(k, r);
+    }
+    if (vivos.size) ESTADOS.set(de, vivos); else ESTADOS.delete(de);
+  },
   // casteo cortado: se apagan los hilos del casteo y lo que crearon
   cancelar(de) {
     pendientes = pendientes.filter((p) => !(p.de === de));
@@ -714,7 +763,7 @@ export const FX = {
     o.alLlegar = true; o.vida = 120;
   },
   // pruebas: vacia todo
-  reiniciar() { hilos = []; OBJ.clear(); pendientes = []; TGT.clear(); RECIENTE.clear(); ultimaLista = []; ATTR.clear(); TPF.clear(); },
+  reiniciar() { hilos = []; OBJ.clear(); ESTADOS.clear(); pendientes = []; TGT.clear(); RECIENTE.clear(); ultimaLista = []; ATTR.clear(); TPF.clear(); },
   cuantos: () => ({ hilos: hilos.length, objetos: OBJ.size }),
   // objetos para ordenar con las entidades (capa 'normal'); 'suelo' y 'arriba' aparte
   objetos(capa) { return [...OBJ.values()].filter((o) => o.capa === capa); },

@@ -726,6 +726,11 @@ def poner_buff(c, p, hz, d):
     return b
 
 
+# 顯示效果類型 (magic.xml DEFINE): 1 script特效 (status%03d de magic.so), 2 頭上顯示OBD (sprite sobre la cabeza),
+# 3 自體閃爍 (parpadeo de color), 4 自體變色 (tinte fijo); el color es RRGGBB en % decimal (bao.dat 0x43c750)
+VIS = {'script特效': 1, '頭上顯示OBD': 2, '自體閃爍': 3, '自體變色': 4}
+
+
 def buffs_vista(c, p):
     ahora = time.time()
     out = []
@@ -736,6 +741,10 @@ def buffs_vista(c, p):
                  'resta': round(b['hasta'] - ahora, 1)}
             if b.get('escudo') is not None:
                 v['escudo'] = int(b['escudo'])
+            d = c.hechizo_datos(b['hz']) or {}
+            tv = VIS.get(d.get('顯示效果類型') or '')
+            if tv and _n(d.get('顯示效果')):
+                v['vis'] = [tv, _n(d.get('顯示效果'))]   # el efecto visual del buff (scene.js -> FX.estados / tinte)
             est = estado_de(bits(c.hechizo_datos(b['hz'])))
             if est:
                 v['estado'] = est

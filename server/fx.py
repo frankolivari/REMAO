@@ -23,7 +23,7 @@ import re
 
 import assets as A
 
-_ARCHIVOS = ('m01', 'm02', 'm03', 'effect', 'common', 'mapobj', 'npc', 'house', 'smallgame')
+_ARCHIVOS = ('m01', 'm02', 'm03', 'effect', 'common', 'mapobj', 'npc', 'house', 'smallgame', 'mbao01', 'mbao02')
 _DEF = None
 MEZCLA = (('SP_ATTRIB_WHITELIGHT', 'lighter'), ('SP_ATTRIB_DARKLIGHT', 'multiply'),
           ('SP_ATTRIB_MIXER', 'screen'))

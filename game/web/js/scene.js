@@ -218,6 +218,7 @@ function nueva(v) {
   else if (v.muerto) { e.muerto = true; accion(e, 'dead', Infinity); }
   else if (v.sentado) { e.sentado = true; accion(e, 'sit', Infinity); }
   E.ents.set(e.id, e);
+  if (v.efectos) visBuffs(e);
   return e;
 }
 function accion(e, a, hasta) {
@@ -281,7 +282,7 @@ al('mapa', async (m) => {
 al('entidades', (m) => { for (const v of m.lista) nueva(v); });
 al('hechizos', (m) => { for (const h of m.lista || []) if (h.efecto > 0) animEfecto(h.efecto); });  // precarga
 al('aparece', (m) => nueva(m.e));
-al('desaparece', (m) => { E.ents.delete(m.id); if (E.objetivo === m.id) E.objetivo = null; });
+al('desaparece', (m) => { E.ents.delete(m.id); FX.estados(m.id, []); if (E.objetivo === m.id) E.objetivo = null; });
 al('apariencia', (m) => { const e = E.ents.get(m.id); if (e) { e.capas = m.capas; if (m.arma != null) e.arma = m.arma; if (m.snd !== undefined) e.snd = m.snd; } });
 al('mueve', (m) => {
   const e = E.ents.get(m.id); if (!e) return;
@@ -425,7 +426,19 @@ al('trabaja_fin', (m) => {
   if (m.id === E.yo) { E.casteo = null; avisar(); }
 });
 al('sentado', (m) => { const e = E.ents.get(m.id); if (!e) return; e.sentado = m.si; accion(e, m.si ? 'sit' : 'wait', m.si ? Infinity : 0); if (!m.si) e.accionHasta = 0; });
-al('efectos', (m) => { const e = E.ents.get(m.id); if (e) e.efectos = m.lista; if (m.id === E.yo) { E.efectos = m.lista.map((x) => ({ ...x, fin: performance.now() + x.resta * 1000 })); } });
+al('efectos', (m) => { const e = E.ents.get(m.id); if (e) { e.efectos = m.lista; visBuffs(e); } if (m.id === E.yo) { E.efectos = m.lista.map((x) => ({ ...x, fin: performance.now() + x.resta * 1000 })); } });
+// 顯示效果 de los buffs (bao.dat UpdateCharMagic 0x43c750): 1 status%03d (script) mientras dure, 2 un sprite sobre la
+// cabeza, 3 / 4 el personaje parpadea / queda teñido del color RRGGBB (% decimal: 990000 = rojo); gana el primero.
+// Options -> Display "Skill" (SkillEffect): 0 todos, 1 uno mismo y el equipo, 2 nadie (solo para los de script).
+function visBuffs(e) {
+  const l = (e.efectos || []).filter((b) => b.vis).sort((a, b) => a.hz - b.hz);
+  const k = +((E.ajustes && E.ajustes.fxHechizos) || 0);
+  const delEquipo = E.equipo && E.equipo.miembros && E.equipo.miembros.some((x) => x.id === e.id);
+  const scripts = k === 0 || (k === 1 && (e.id === E.yo || delEquipo)) ? l.filter((b) => b.vis[0] === 1).map((b) => b.vis[1]) : [];
+  FX.estados(e.id, scripts, l.filter((b) => b.vis[0] === 2).map((b) => b.vis[1]));
+  const c = l.find((b) => b.vis[0] === 3 || b.vis[0] === 4);
+  e.tinteVis = c ? { modo: c.vis[0], color: `rgb(${[10000, 100, 1].map((d) => Math.round((Math.floor(c.vis[1] / d) % 100) * 2.55)).join(',')})` } : null;
+}
 al('efecto', (m) => {
   const e = E.ents.get(m.id); if (!e) return;
   if (m.efecto === 'nivel' && FX.efecto('effect001', e.id)) return;     // effect.so: angeles y bandera
@@ -1016,9 +1029,9 @@ function teñir(capas, e, ms, px, py, unaVez, tinte, ahora) {
   dibujarCapas(g, capas, accionVista(e), e.dir ?? 7, ms, px, py, unaVez, e.durRun);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'source-atop';
-  g.fillStyle = TINTE[tinte] || '#ffffff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = typeof tinte === 'object' ? tinte.color : TINTE[tinte] || '#ffffff'; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'source-over';
-  const a = FIJO[tinte] ?? (0.12 + 0.38 * (0.5 + 0.5 * Math.sin(ahora / 110)));
+  const a = typeof tinte === 'object' ? tinte.alfa : FIJO[tinte] ?? (0.12 + 0.38 * (0.5 + 0.5 * Math.sin(ahora / 110)));
   ctx.save(); ctx.globalAlpha = a; ctx.drawImage(lienzoTinte, 0, 0, w, h, c.x0, c.y0, w, h); ctx.restore();
 }
 // r41a (Franco: "the stall signs should remain quiet, even if the character moves. Same
@@ -1259,6 +1272,11 @@ function pintar(ahora, dt, W, H) {
     if (sigilo) ctx.restore();
     const tinte = e.caja && e.efectos && (e.efectos.find((x) => x.tinte) || {}).tinte;
     if (tinte) teñir(capas, e, ms, px, py, unaVez, tinte, ahora);
+    else if (e.caja && e.tinteVis) {
+      // 自體變色: tinte fijo; 自體閃爍: dos destellos de 25 cuadros cada 100 (60 por segundo; bao.dat 0x432e83)
+      const f = Math.floor(ahora / (1000 / 60)) % 100;
+      if (e.tinteVis.modo === 4 || (f >= 25 && f < 50) || f >= 75) teñir(capas, e, ms, px, py, unaVez, { color: e.tinteVis.color, alfa: 0.45 }, ahora);
+    }
     anclar(e, capas, py, forma);                      // r41a: nombre, barra, cartel y globo quietos
     if (e.caja) dibujados.push({ e, n, ms, px, py, unaVez, capas });
     if (!e.caja && e.capas.length === 1 && spriteFallo(e.capas[0])) {
