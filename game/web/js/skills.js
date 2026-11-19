@@ -288,11 +288,9 @@ export function BarraRapida() {
 // la barra se redibuja sola mientras haya algo enfriandose
 setInterval(() => { const a = performance.now(); if (Object.values(E.cds).some((c) => c.fin > a - 200)) avisar(); }, 150);
 
-export function teclaBarra(ev) {
-  let k = TECLA_F.indexOf(ev.key);
-  if (k < 0) k = TECLA.indexOf(ev.key);
-  if (k < 0 || !E.hab) return false;
-  const g = E.hab.barra[(E.paginaBarra || 0) * 12 + k];
+export function usarCasilla(j) {
+  if (!E.hab) return false;
+  const g = E.hab.barra[(E.paginaBarra || 0) * 12 + j];
   if (g != null) lanzar(g);
   return true;
 }

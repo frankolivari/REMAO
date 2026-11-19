@@ -37,8 +37,19 @@ Presets and full rebinding: **Options → Controls** (see [Keybindings](#keybind
 
 ## Keybindings
 
-**Options → Controls** offers presets (*Letters*, *Original (Alt + letter)*) and per-action rebinding. Conflicts are
-highlighted; *Reset* restores the preset.
+**Options → Controls** lists every action with its key.
+
+- **Presets.** *Letters* (default): one key per window (`B`, `S`, `C`…), skill bar on `1`…`0`, `-`, `=`.
+  *Original*: `Alt` + letter, as written in the original client's tooltips (`Achievements [Alt+H]`), skill bar on
+  `F1`…`F12`.
+- **Rebinding.** Click a key, then press the new one (`Alt` and `Shift` combinations are allowed). `Esc` cancels,
+  `Backspace` leaves the action unbound.
+- **Conflicts.** Actions that share a key are shown in red; only the first one in the list fires.
+- **Always on.** `F1`…`F12` always use the skill bar, and `Alt` + `1`…`0` plays emotes, whatever the preset.
+- **Reset to preset** discards custom keys. Bindings use physical key positions (`KeyboardEvent.code`), so they work
+  the same on any keyboard layout and on macOS, where `Option` changes the typed character.
+
+Bindings are saved per browser with the rest of the settings.
 
 ## Interface
 

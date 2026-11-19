@@ -6,7 +6,8 @@ import { E, avisar, aviso, abrir, reiniciarPersonaje } from './state.js';
 import { conectar, al, mandar } from './network.js';
 import { escena } from './scene.js';
 import { html, App } from './ui.js';
-import { teclaBarra } from './skills.js';
+import { usarCasilla } from './skills.js';
+import { accionDe } from './teclas.js';
 import { abrirEquipo } from './equipo.js';
 import { FX } from './script_fx.js';
 import { invitarComercio } from './comercio.js';
@@ -51,29 +52,26 @@ al('expulsado', (m) => { E.error = m.texto; });
 // teclas. Los atajos del original son Alt+letra (los tooltips de 116: "Achievements [Alt+H]"...); en la Mac Option+letra
 // escribe otro caracter (˙, ∂...) y no andaban: aca va la letra sola (por ev.code: tambien con otro teclado), con o
 // sin Alt. Lo que no dice el original (h): C ficha, K habilidades (ademas de S), Z / Insert sentarse, Tab / Espacio.
-export const ATAJOS = {
-  KeyB: ['Backpack', () => abrir('bolsa', 'alternar')], KeyS: ['Skills', () => abrir('habilidades', 'alternar')],
-  KeyK: ['Skills', () => abrir('habilidades', 'alternar')], KeyC: ['Character', () => abrir('ficha', 'alternar')],
-  KeyE: ['Equipment', () => abrir('ficha', 'alternar')], KeyQ: ['Angel Journal', () => abrir('quests', 'alternar')],
-  KeyM: ['Map', () => abrir('mapa', 'alternar')], KeyG: ['Team', () => abrirEquipo()], KeyF: ['Friends', () => abrirAmigos(2302)],
-  KeyW: ['Guild', () => abrirGremio()], KeyP: ['Pet formation', () => abrirFormacion()], KeyN: ['Expression', () => alternarEmotes()],
-  KeyI: ['Item Mall', () => abrirMall()], KeyU: ['Gold Exchange', () => abrirOro()], KeyL: ['Monster Manual', () => abrirJefes()],
-  KeyH: ['Achievements', () => abrirLogros()], KeyO: ['Crafting', () => abrirFabricar()], KeyX: ['Decomposition', () => abrirDescomp()],
-  KeyY: ['Star System', () => abrirEstrellas()], KeyJ: ['Activity', () => abrirAcademia()], KeyR: ['Angel Baby', () => abrirRobot()],
-  KeyT: ['Trade', () => invitarComercio()], KeyZ: ['Sit', () => mandar({ t: 'sentarse' })],
+// lo que hace cada accion de teclas.js (Options > Controls)
+const HACER = {
+  bolsa: () => abrir('bolsa', 'alternar'), habilidades: () => abrir('habilidades', 'alternar'), ficha: () => abrir('ficha', 'alternar'),
+  quests: () => abrir('quests', 'alternar'), mapa: () => abrir('mapa', 'alternar'), equipo: () => abrirEquipo(), amigos: () => abrirAmigos(2302),
+  gremio: () => abrirGremio(), mascotas: () => abrirFormacion(), emotes: () => alternarEmotes(), mall: () => abrirMall(), oro: () => abrirOro(),
+  jefes: () => abrirJefes(), logros: () => abrirLogros(), fabricar: () => abrirFabricar(), descomp: () => abrirDescomp(),
+  estrellas: () => abrirEstrellas(), academia: () => abrirAcademia(), robot: () => abrirRobot(), comercio: () => invitarComercio(),
+  sentarse: () => mandar({ t: 'sentarse' }), objetivo: () => elegirMonstruo(), atacar: () => atacarObjetivo(),
 };
 addEventListener('keydown', (ev) => {
   if (E.pantalla !== 'juego') return;
   const a = document.activeElement;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
   if (ev.ctrlKey || ev.metaKey) return;                        // Cmd+R, Ctrl+C... son del navegador
+  if (E.capturandoTecla) return;                               // Options > Controls esperando una tecla
+  const acc = accionDe(ev);
+  if (acc && acc.startsWith('barra')) { ev.preventDefault(); if (!ev.repeat || true) usarCasilla(+acc.slice(5) - 1); return; }
+  if (acc && HACER[acc]) { ev.preventDefault(); if (!ev.repeat || acc === 'atacar') { HACER[acc](); avisar(); } return; }
   if (teclaEmote(ev)) { ev.preventDefault(); return; }         // Alt+1..Alt+0: la barra de emotes
-  const at = ATAJOS[ev.code];
-  if (at && !ev.repeat) { at[1](); avisar(); ev.preventDefault(); return; }
-  if (!ev.altKey && teclaBarra(ev)) { ev.preventDefault(); return; }
   if (ev.key === 'Insert') mandar({ t: 'sentarse' });
-  else if (ev.key === 'Tab') { ev.preventDefault(); elegirMonstruo(); }
-  else if (ev.key === ' ') { ev.preventDefault(); atacarObjetivo(); }
   else if (ev.key === 'Escape') {
     if (E.dialogo) { mandar({ t: 'dialogo', npc: E.dialogo.npc, opcion: 'cerrar' }); E.dialogo = null; }
     else if (E.tienda) E.tienda = null;

@@ -18,6 +18,7 @@ import { plataBanco, guardarEnBanco } from './banco.js';
 import { abrirPuesto } from './puesto.js';
 import { clicRefuerzo, empezarRefuerzo, empezarCursor, cancelarRefuerzo } from './refuerzo.js';
 import { abrirMall } from './mall.js';
+import { ACCIONES, PRESETS, preset, tecla, ponerTecla, ponerPreset, comboDe, nombreTecla, choques } from './teclas.js';
 
 const html = htm.bind(h);
 
@@ -220,7 +221,7 @@ function SeguirM() {
 // ------------------------------------------------------------------ la barra de acciones
 // Una sola pieza abajo al centro: la experiencia arriba (con el nivel), las 4 pociones automaticas (58500) a la
 // izquierda, las 12 casillas de la barra de atajos (33500, teclas 1..0 - =, o F1..F12) y la pagina / sentarse.
-const TECLA_F = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];   // (tambien F1..F12)
+const teclaBarra = (j) => nombreTecla(tecla(`barra${j + 1}`));   // (F1..F12 siempre funcionan tambien)
 const sigla = (n) => String(n || '').split(/\s+/).map((w) => w[0]).join('').slice(0, 3);
 const listos = new Set();
 const ANCHO_ACCION = 4 * 40 + 12 + 12 * 44 + 2 * 6 + 46 + 24;
@@ -247,9 +248,9 @@ function AccionesM() {
       onContextMenu=${(ev) => { ev.preventDefault(); if (g != null) poner(i, null); }}
       onDragOver=${(ev) => ev.preventDefault()}
       onDrop=${(ev) => { ev.preventDefault(); const gg = +ev.dataTransfer.getData('text/x-grupo'); if (gg) poner(i, gg); }}
-      onMouseMove=${(ev) => tip(ev, x ? html`<div>${tipHab(x)}<div class="tenue" style="margin-top:4px">Key ${TECLA_F[j]} · right click: remove</div></div>`
+      onMouseMove=${(ev) => tip(ev, x ? html`<div>${tipHab(x)}<div class="tenue" style="margin-top:4px">Key ${teclaBarra(j)} · right click: remove</div></div>`
         : html`<div class="tenue">Drag a skill here (Skills: S / K)</div>`)} onMouseLeave=${() => tip(null)}>
-      <span class="tecla">${TECLA_F[j]}</span>
+      <span class="tecla">${teclaBarra(j)}</span>
       ${x ? html`<span class="abbr">${sigla(x.nombre)}</span><img src=${iconoHab(x.icono)} draggable="false" onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />` : ''}
       ${resta > 0 ? html`<div class="cd" style=${`--p:${(100 * resta) / cd.ms}%`}><span>${resta >= 1000 ? Math.ceil(resta / 1000) : (resta / 1000).toFixed(1)}</span></div>` : ''}
     </div>`);
@@ -769,8 +770,10 @@ export function BolsaM() {
 export function OpcionesM() {
   const a = E.ajustes;
   const poner = (k, v) => { a[k] = v; guardarAjustes(); aplicarTema(); avisar(); };
-  return html`<${Ventana} id="opciones" titulo="Options" ancho=${360}>
-    <div class="m-opciones">
+  const [pag, setPag] = useState(0);
+  return html`<${Ventana} id="opciones" titulo="Options" ancho=${pag ? 440 : 360}>
+    <div class="m-pestanas">${['General', 'Controls'].map((n, i) => html`<button class=${pag === i ? 'activa' : ''} onClick=${() => setPag(i)}>${n}</button>`)}</div>
+    ${pag ? html`<${Controles} />` : html`<div class="m-opciones">
       <h4>Interface</h4>
       <div class="seg"><button class=${esModerno() ? 'activo' : 'secundario'} onClick=${() => poner('estilo', 'moderno')}>Modern</button>
         <button class=${!esModerno() ? 'activo' : 'secundario'} onClick=${() => poner('estilo', 'clasico')}>Classic (original windows)</button></div>
@@ -796,6 +799,46 @@ export function OpcionesM() {
       <label class="fila" title="Draws the game at the full resolution of Retina / HiDPI screens: sharper names, but 4x the pixels per frame">
         <input type="checkbox" checked=${!!a.hidpi} onChange=${(e) => poner('hidpi', e.target.checked)} /> HiDPI rendering (sharper, slower)</label>
       <div class="fila"><button class="secundario chico" onClick=${() => abrir('ayuda', true)}>How to play</button></div>
-    </div>
+    </div>`}
   </${Ventana}>`;
+}
+
+// Options > Controls: presets y reasignar cada accion (clic en la tecla, despues apretar la nueva; Esc cancela,
+// Backspace la deja sin tecla). Las que comparten tecla se marcan en rojo: gana la primera de la lista.
+function Controles() {
+  const [esperando, setEsperando] = useState(null);
+  useEffect(() => {
+    if (!esperando) return;
+    E.capturandoTecla = true;
+    const k = (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.code === 'Escape') { setEsperando(null); return; }
+      if (ev.code === 'Backspace') { ponerTecla(esperando, ''); setEsperando(null); return; }
+      const c = comboDe(ev);
+      if (!c) return;                                     // solo Alt / Shift: esperar la tecla
+      ponerTecla(esperando, c); setEsperando(null);
+    };
+    addEventListener('keydown', k, true);
+    return () => { removeEventListener('keydown', k, true); E.capturandoTecla = false; };
+  }, [esperando]);
+  const ch = choques();
+  const fila = ([id, nombre]) => html`<div class=${'m-tecla-fila' + (ch.has(id) ? ' choque' : '')}>
+    <span>${nombre}</span>
+    <button class=${'m-tecla' + (esperando === id ? ' esperando' : '')} title="Click, then press the new key (Esc cancels, Backspace clears)"
+      onClick=${() => setEsperando(esperando === id ? null : id)}>${esperando === id ? 'Press a key…' : nombreTecla(tecla(id))}</button></div>`;
+  return html`<div class="m-opciones m-controles">
+    <h4>Preset</h4>
+    <div class="seg">${Object.entries(PRESETS).map(([p, n]) => html`<button class=${preset() === p && !Object.keys(E.ajustes.teclas || {}).length ? 'activo' : 'secundario'}
+      onClick=${() => ponerPreset(p)}>${n}</button>`)}</div>
+    <p class="tenue">Letters: one key opens each window (B, S, C…). Original: Alt + letter, as in the original client's tooltips.
+      F1–F12 always use the skill bar. Alt + 1…0 plays emotes.</p>
+    ${ch.size ? html`<p class="m-aviso-choque">Some actions share a key (in red): only the first one will work.</p>` : ''}
+    <h4>Windows</h4>
+    <div class="m-teclas">${ACCIONES.slice(0, 20).map(fila)}</div>
+    <h4>Actions</h4>
+    <div class="m-teclas">${ACCIONES.slice(20, 23).map(fila)}</div>
+    <h4>Skill bar</h4>
+    <div class="m-teclas">${ACCIONES.slice(23).map(fila)}</div>
+    <div class="fila"><button class="secundario chico" onClick=${() => ponerPreset(preset())}>Reset to preset</button></div>
+  </div>`;
 }
