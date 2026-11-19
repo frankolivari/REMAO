@@ -1,6 +1,7 @@
 // Punto de entrada: arma la interfaz, conecta con el servidor y reparte los
 // mensajes al estado.
 import './cursor.js';
+import './fuegos.js';
 import { render } from 'preact';
 import { E, avisar, aviso, abrir, reiniciarPersonaje, cerrarDeArriba } from './state.js';
 import { conectar, al, mandar, recibir } from './network.js';
@@ -24,6 +25,7 @@ import { abrirDescomp } from './descomp.js';
 import { abrirLogros } from './logros.js';
 import { abrirMall } from './mall.js';
 import { abrirRobot } from './robot.js';
+import { abrirRanking } from './ranking.js';
 
 al('login', (m) => {
   if (m.token === false) { try { localStorage.removeItem('remao_token'); } catch (e) { /* sin almacenamiento */ } }
@@ -61,7 +63,7 @@ const HACER = {
   quests: () => abrir('quests', 'alternar'), mapa: () => abrir('mapa', 'alternar'), equipo: () => abrirEquipo(), amigos: () => abrirAmigos(2302),
   gremio: () => abrirGremio(), mascotas: () => abrirFormacion(), emotes: () => alternarEmotes(), mall: () => abrirMall(), oro: () => abrirOro(),
   jefes: () => abrirJefes(), logros: () => abrirLogros(), fabricar: () => abrirFabricar(), descomp: () => abrirDescomp(),
-  estrellas: () => abrirEstrellas(), academia: () => abrirAcademia(), robot: () => abrirRobot(), comercio: () => invitarComercio(),
+  estrellas: () => abrirEstrellas(), academia: () => abrirAcademia(), robot: () => abrirRobot(), comercio: () => invitarComercio(), ranking: () => abrirRanking(),
   sentarse: () => mandar({ t: 'sentarse' }), objetivo: () => elegirMonstruo(), atacar: () => atacarObjetivo(),
 };
 addEventListener('keydown', (ev) => {

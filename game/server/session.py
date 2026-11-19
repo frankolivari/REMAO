@@ -1553,8 +1553,40 @@ class Sesion:
         self.j.yo()
 
     # ---------------------------------------------------------------- chat
+    def _enlaces(self, t):
+        """Los enlaces de objetos del chat: el cliente manda {i:id:ref} por cada objeto que enlaza (Shift+clic en la
+        mochila); aca quedan {i:id:ref:Nombre} si el que habla tiene ese objeto (en la mochila o puesto) y se borran si
+        no. Los que ya traen nombre se borran (no se puede inventar uno)."""
+        import re
+        t = re.sub(r'\{i:\d+:\d+:[^}]*\}', '', t)
+        tiene = [x for x in list(self.p.get('bolsa') or []) + list((self.p.get('equipo') or {}).values()) if x]
+
+        def uno(mm):
+            iid, ref = int(mm.group(1)), int(mm.group(2))
+            if not any(int(x.get('item') or 0) == iid and int(x.get('ref') or 0) == ref for x in tiene):
+                return ''
+            nom = ((self.c.item(iid) or {}).get('nombre') or f'Item {iid}').replace('}', ')')
+            return '{i:%d:%d:%s%s}' % (iid, ref, nom, f' +{ref}' if ref else '')
+        return re.sub(r'\{i:(\d+):(\d+)\}', uno, t)[:400]
+
+    def c_item_info(self, m):
+        """El tooltip de un objeto enlazado en el chat (lo que diria la mochila de un objeto asi)."""
+        try:
+            iid, ref = int(m.get('id')), max(0, min(30, int(m.get('ref') or 0)))
+        except (TypeError, ValueError):
+            return
+        if not self.c.item(iid):
+            return
+        x = {'item': iid, 'cant': 1}
+        if ref:
+            x['ref'] = ref
+        info = _items.vista(self.c, {'bolsa': [x], 'oro': 0, 'equipo': {}})['bolsa'][0]
+        self.mandar({'t': 'item_info', 'id': iid, 'ref': ref, 'info': info})
+
     def c_chat(self, m):
         t = str(m.get('texto', ''))[:200].strip()
+        if '{i:' in t:
+            t = self._enlaces(t).strip()
         if not t:
             return
         canal = m.get('canal')
@@ -2950,7 +2982,7 @@ ROPA_INICIAL = [17, 18]
 JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo', 'mapselect', 'equipar',
          'desequipar', 'usar', 'tirar', 'mover_item', 'comprar', 'vender', 'chat', 'habilidades', 'subir_hab',
          'barra', 'lanzar', 'misterio', 'gasolinera', 'etapa_salir', 'etapa_siguiente', 'mall',
-         'mall_comprar', 'mall_regalar', 'mall_sacar', 'mall_fav', 'mall_probar', 'mall_contenido', 'renombrar', 'instancia', 'equipo', 'equipo_invitar', 'equipo_responder', 'equipo_salir',
+         'mall_comprar', 'mall_regalar', 'mall_sacar', 'mall_fav', 'mall_probar', 'mall_contenido', 'renombrar', 'item_info', 'instancia', 'equipo', 'equipo_invitar', 'equipo_responder', 'equipo_salir',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',

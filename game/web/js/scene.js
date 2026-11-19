@@ -14,7 +14,8 @@ const pintarAmbiente = () => {}, pintarClima = () => {};
 // globos: lo que dicen los monstruos (simpleai.xml 說話, msg.xml) y el chat general de los jugadores
 const GLOBO_MS = 4000;
 al('habla', (m) => { const e = E.ents.get(m.id); if (e) e.dice = { texto: m.texto, t0: performance.now() }; });
-al('chat', (m) => { const e = m.id && E.ents.get(m.id); if (e && m.canal === 'general') e.dice = { texto: m.texto, t0: performance.now() }; });
+const sinEnlaces = (t) => String(t || '').replace(/\{i:\d+:\d+:([^}]*)\}/g, '[$1]');   // los enlaces de objetos del chat (enlaces.js)
+al('chat', (m) => { const e = m.id && E.ents.get(m.id); if (e && m.canal === 'general') e.dice = { texto: sinEnlaces(m.texto), t0: performance.now() }; });
 function partirLineas(ctx, txt, ancho) {
   const out = [];
   for (const parrafo of String(txt).split('\n')) {

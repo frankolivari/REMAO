@@ -26,6 +26,7 @@ export const ACCIONES = [
   ['academia', 'Activity (Academy)', 'KeyJ', 'Alt+KeyJ'],
   ['robot', 'Angel Baby', 'KeyR', 'Alt+KeyR'],
   ['comercio', 'Trade', 'KeyT', 'Alt+KeyT'],
+  ['ranking', 'Hall of Fame (rankings)', 'KeyK', 'Alt+KeyK'],
   ['sentarse', 'Sit / stand', 'KeyZ', 'Insert'],
   ['objetivo', 'Target nearest monster', 'Tab', 'Tab'],
   ['atacar', 'Attack target', 'Space', 'Space'],

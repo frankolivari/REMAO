@@ -24,7 +24,7 @@ Presets and full rebinding: **Options → Controls** (see [Keybindings](#keybind
 |---|---|---|---|
 | `1`…`0`, `-`, `=` / `F1`…`F12` | Skill bar slots | `Tab` / `Space` | Target nearest monster / attack |
 | `B` | Backpack | `C` / `E` | Character |
-| `S` / `K` | Skills | `Q` | Angel Diary (quests) |
+| `S` | Skills | `Q` | Angel Diary (quests) |
 | `M` | World map | `G` | Team |
 | `F` | Friends | `W` | Guild |
 | `P` | Pets | `I` | Item Mall |
@@ -33,6 +33,7 @@ Presets and full rebinding: **Options → Controls** (see [Keybindings](#keybind
 | `T` | Trade | `L` | Monster manual |
 | `Y` | Star cores | `R` | Angel Baby |
 | `U` | Gold exchange | `Z` / `Insert` | Sit |
+| `K` | Hall of Fame (rankings) | `J` | Cherubian Academy |
 | `Enter` | Chat | `Esc` | Close the top window / Options |
 
 ## Keybindings
@@ -55,7 +56,7 @@ Bindings are saved per browser with the rest of the settings.
 
 - **Modern** (default): themed translucent panels in the RE:AO style, eight colour themes, every HUD panel movable
   (double-click its header to reset), quest tracker with auto-tracking, world map (`M`), chat with tabs that
-  select the channel, a whisper box and per-tab filters.
+  select the channel, a whisper box and per-tab filters. Shift+click an item in the backpack to link it in chat.
 - Modern windows rebuilt in HTML: the Item Mall (searchable, box contents with odds), the Angel Diary (steps with *Go*,
   rewards, available quests by zone), Achievements (search, completion per category, medals, titles, toasts when one
   unlocks), the Character sheet (animated paper doll with equipment / fashion slots, grouped stats), NPC shops (search,

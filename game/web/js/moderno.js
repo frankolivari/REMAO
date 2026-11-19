@@ -15,6 +15,7 @@ import { Texto, tip, tipItem, usarItem, Ventana, tinteDur } from './ui.js';
 import { Cara, accionesMenu, pocionSlot, enBolsa } from './hud.js';
 import { invitarComercio, ponerEnComercio } from './comercio.js';
 import { ponerEnDescomp } from './descomp.js';
+import { registrarChat, conEnlaces, enlazarItem, ConEnlaces } from './enlaces.js';
 import { ponerEnPuesto } from './puesto.js';
 import { ponerEnMascotasAv } from './mascotas2.js';
 import { plataBanco, guardarEnBanco } from './banco.js';
@@ -472,6 +473,7 @@ function ChatM() {
   const [popup, setPopup] = useState(null);      // 'filtro' | 'susurros' | {nombre, x, y}
   const [quieto, setQuieto] = useState(false);
   ponerSusurroM = setAQuien;
+  registrarChat(setT);
   const ref = useRef(), lista = useRef();
   const visibles = PEST_CHAT.map((p, k) => (!p.ver || p.ver() ? k : -1)).filter((k) => k >= 0);
   if (!visibles.includes(C.pest)) C.pest = 0;
@@ -499,8 +501,8 @@ function ChatM() {
     const txt = t.trim();
     if (!txt) { ref.current && ref.current.blur(); return; }
     if (/^\/(sit|rest)$/i.test(txt)) mandar({ t: 'sentarse' });
-    else if (aQuien && !txt.startsWith('/')) mandar({ t: 'chat', texto: txt, canal: 'susurro', a: aQuien });
-    else mandar({ t: 'chat', texto: txt, canal: pest.canal || 'general' });
+    else if (aQuien && !txt.startsWith('/')) mandar({ t: 'chat', texto: conEnlaces(txt), canal: 'susurro', a: aQuien });
+    else mandar({ t: 'chat', texto: conEnlaces(txt), canal: pest.canal || 'general' });
     setT('');
   };
   const yo = (E.ficha || {}).nombre;
@@ -523,7 +525,7 @@ function ChatM() {
     </header>
     ${C.plegado ? '' : html`<div class="lineas" ref=${lista} style=${`height:${alto}px`} onClick=${() => setPopup(null)}>${msgs.map((x) => html`
       <div class=${'linea chat-' + (x.tipo || x.canal || 'sistema')} onContextMenu=${(ev) => menuNombre(ev, x)}>${prefijo(x)}${nombreDe(x)
-        ? html`<span class="de" title="Click: whisper · right click: more" onClick=${(ev) => clicNombre(ev, x)}>${nombreDe(x)}</span>: ` : ''}<${Texto} t=${x.texto} /></div>`)}
+        ? html`<span class="de" title="Click: whisper · right click: more" onClick=${(ev) => clicNombre(ev, x)}>${nombreDe(x)}</span>: ` : ''}<${ConEnlaces} t=${x.texto} Texto=${Texto} /></div>`)}
       ${!msgs.length ? html`<div class="vacio">${pest.canal ? `Nothing in ${pest.n} yet.` : 'Experience, loot and combat messages show up here.'}</div>` : ''}</div>`}
     ${pest.canal || aQuien ? html`<form onSubmit=${enviar}>
       <span class=${'susurro' + (aQuien ? ' lleno' : '')}>
@@ -534,7 +536,7 @@ function ChatM() {
       <input id="m-chat-txt" ref=${ref} value=${t} maxLength="150" onInput=${(e) => setT(e.target.value)}
         onKeyDown=${(e) => { if (e.key === 'Escape') ref.current.blur(); else if (e.key === 'Enter') enviar(e); }}
         placeholder=${aQuien ? `Whisper to ${aQuien}` : pest.canal === 'publico' ? 'Talk to the whole world (uses 1 Broadcasting)…' : `Say something in ${pest.n === 'Normal' ? 'General' : pest.n}…`}
-        title="Enter: send · /w name text: whisper · /t team · /g guild · /world (Broadcasting) · /shout (Super Broadcasting) · /love (Love Broadcaster)" autocomplete="off" />
+        title="Enter: send · Shift+click an item: link it · /w name text: whisper · /t team · /g guild · /world (Broadcasting) · /shout (Super Broadcasting) · /love (Love Broadcaster)" autocomplete="off" />
       <button type="button" class=${'lista-sus' + (popup === 'susurros' ? ' activo' : '')} title="Whisper list" onClick=${() => setPopup(popup === 'susurros' ? null : 'susurros')}>✉</button>
     </form>` : ''}
     ${popup === 'filtro' ? html`<div class="m-panel m-chat-pop"><div class="sub">${pest.n}: show</div>${FILTROS_CHAT.map(([k, nom]) => html`<label>
@@ -798,7 +800,7 @@ export function BolsaM() {
           onDragOver=${(ev) => { ev.preventDefault(); if (sobre !== k) setSobre(k); }} onDragLeave=${() => setSobre(-1)} onDrop=${soltar(k)}>
         ${it ? html`<div class="m-item" draggable="true"
           onContextMenu=${(ev) => { if (E.objCursor) { ev.preventDefault(); return cancelarRefuerzo(); } menuItem(ev, k, cont); }}
-          onClick=${() => (cont === 'bolsa' ? usarDeBolsa(k) : mandar({ t: 'usar', k, cont }))}
+          onClick=${(ev) => (ev.shiftKey && enlazarItem(it) ? null : cont === 'bolsa' ? usarDeBolsa(k) : mandar({ t: 'usar', k, cont }))}
           onDragStart=${(ev) => { ev.dataTransfer.setData('text/x-item', String(it.id));
             ev.dataTransfer.setData(cont === 'bolsa' ? 'text/x-slot' : 'text/x-pd', cont === 'bolsa' ? String(k) : `${cont}:${k}`);
             const img = ev.currentTarget.querySelector('img'); if (img) ev.dataTransfer.setDragImage(img, 18, 18); tip(null); }}

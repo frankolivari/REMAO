@@ -3,6 +3,7 @@
 // (116, command.lua), los marcos del equipo (35200, group.lua), las misiones seguidas y la barra de
 // pociones (58500: usa sola la pocion o el cristal cuando la vida / el MP baja de su %).
 // Si /api/ui.json no esta (copia sin el cliente), ui.js sigue con el HUD de HTML.
+import { ConEnlaces } from './enlaces.js';
 import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import htm from 'htm';
@@ -171,7 +172,7 @@ export function ChatWnd() {
   const contenido = html`<div class="hud-chat-lista" ref=${lista}>${lineas.map((m) => html`<div class=${'chat-' + (m.tipo || m.canal)}>
       ${m.canal === 'equipo' ? html`<span class="chat-equipo">[Team]${m.de}></span>` : m.canal === 'gremio' ? html`<span class="chat-gremio">[Guild]${m.de}></span>`
         : m.canal === 'pareja' ? html`<span style="color:#ffccdd">[mate]${m.de}></span>`
-        : m.de ? html`<span class="chat-de">${m.de}></span>` : ''}<${Texto} t=${m.texto} /></div>`)}</div>`;
+        : m.de ? html`<span class="chat-de">${m.de}></span>` : ''}<${ConEnlaces} t=${m.texto} Texto=${Texto} /></div>`)}</div>`;
   const b = {
     108: { check: pest === 0, clic: () => setPest(0) },
     109: { check: pest === 1, clic: () => setPest(1) },

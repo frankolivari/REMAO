@@ -51,7 +51,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 
 | System | Status | Notes |
 |---|---|---|
-| Chat | Done | Tabs per channel (General, World, Team, Guild, Lover), whispers, filters, log tab; broadcasters (World, Super Broadcasting banner, Love and Anonymous broadcasters) |
+| Chat | Done | Tabs per channel (General, World, Team, Guild, Lover), whispers, filters, log tab, item links (Shift+click an item: the link shows its tooltip, and only items you own can be linked); broadcasters (World, Super Broadcasting banner, Love and Anonymous broadcasters) |
 | Rename | Done | *Angel Name Change Book*: new name for the character (unique), guild roster updated |
 | Party | Done | Loot modes, shared instances, recruit signs; sharing radius and bonuses (h) |
 | Friends, blacklist, mail | Done | |

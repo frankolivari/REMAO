@@ -24,7 +24,9 @@ de MAO, <DEFINE EVENT_ACT_*> / <DEFINE EVENT_COND_*>), las que usan las etapas:
  102 REMOVE_NPC_AT_MAP_BY_TAG [mapa, TAG]: saca el NPC parado en ese TAG.
   32 SET_GENERATOR [grupo, objeto, tiempo, cantidad, ...]: cambia que y cuantos saca el proximo GENERATE de ese grupo;
      la condicion 70 WEEKDAY [dia] (0 domingo .. 6 sabado).
- 108/119 SETACHIEVEMENT, 105 VALENTINE_FIRE, 59 HITPARADE: no hay logros ni ranking: nada.
+ 105 VALENTINE_FIRE [TAG, puntos]: fuegos artificiales del cliente en esos TAG (fuegos.js).
+ 123 / 112: las pasadas del Oracle Gate (el %1 de 55059).
+ 59 HITPARADE: abre la ventana del ranking (los datos del sitio, /api/site/ranking).
 
 Lo que no esta en la data va marcado (h).
 """
@@ -294,7 +296,20 @@ def accion(s, cod, a, o):
         if a[1] == 1:
             s.__dict__.setdefault('msg_args', {})[a[0]] = str(int((s.p.get('pasadas') or {}).get(str(a[2])) or 0))
         return False
-    if cod in (59, 105, 108, 119, 2, 0):         # ranking, fuegos, logros, nombre del dialogo: no hay
+    if cod == 105 and a:                          # VALENTINE_FIRE [TAG centro, puntos 1..5]: fuegos en esos TAG
+        pts = []
+        for tag in a[1:6] or a[:1]:
+            q = _punto(mapa, tag)
+            if q:
+                pts.append([int(q[0]), int(q[1])])
+        if pts:
+            mapa.difundir({'t': 'fuegos', 'puntos': pts})
+        return False
+    if cod == 59:                                 # HITPARADE: abre el ranking (el mismo del sitio web)
+        s.mandar({'t': 'dialogo_fin'})
+        s.mandar({'t': 'ranking_abrir'})
+        return True
+    if cod in (108, 119, 2, 0):                   # logros (logros.py), nombre del dialogo: nada aca
         return False
     if cod not in _avisados:
         _avisados.add(cod)
