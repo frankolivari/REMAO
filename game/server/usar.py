@@ -71,8 +71,6 @@ def _sin_sistema(it, d):
         return 'Equipment enhancement is not available yet.'
     if cat == 'DOTA道具' or f in ('48', '35'):
         return 'That item belongs to a game mode that is not available yet.'
-    if cat == '改名道具':
-        return 'Renaming is not available yet.'
     if f in ('11', '40', '42', '41', '45', '47', '20', '36'):
         return 'That item is not available yet.'
     return None
@@ -114,6 +112,8 @@ def usar(s, m):
     msg = _sin_sistema(it, d)
     if msg:
         return s.aviso(msg, 'malo')
+    if cat == '改名道具':                            # Angel Name Change Book: el cliente pide el nombre nuevo
+        return s.mandar({'t': 'renombrar', 'k': k})
     if cat == '配方':                                # aprender la receta (動態資料1 = id de make.xml)
         ok, msg = _fabricar.aprender(s, _n(d.get('動態資料1')))
         if ok:

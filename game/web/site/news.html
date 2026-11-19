@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News · REMAO</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<script type="module" src="/site/site.js"></script>
+<script type="module">
+  import { $, api, esc, fecha, markdown, NUBE } from '/site/site.js';
+  $('#nubes').innerHTML = `<div style="position:absolute;left:4%;top:30%">${NUBE(220, 'flota lenta')}</div><div style="position:absolute;right:6%;top:18%">${NUBE(180, 'flota')}</div>`;
+  const caja = $('#lista');
+  try {
+    const l = await api('/api/site/noticias?n=50');
+    caja.innerHTML = l.length ? l.map((n) => `<article class="noticia-entera rev vis" id="n${n.id}">
+      <div class="meta tenue chico"><span class="etiqueta">${esc(n.etiqueta || 'News')}</span> · ${fecha(n.fecha)}${n.autor ? ' · ' + esc(n.autor) : ''}</div>
+      <h2>${esc(n.titulo)}</h2><div class="md">${markdown(n.cuerpo)}</div></article>`).join('')
+      : '<div class="vacio-caja">No news yet.</div>';
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  } catch (e) { caja.innerHTML = '<div class="vacio-caja">The news could not be loaded.</div>'; }
+</script>
+</head>
+<body class="con-cielo">
+<a class="saltar" href="#contenido">Skip to content</a>
+<header class="cabecera" id="cabecera"></header>
+<main id="contenido">
+  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
+    <p class="sup">REMAO</p><h1>News</h1><p>Updates, events and patch notes.</p></section>
+  <section class="seccion" style="padding-top:50px"><div class="contenedor" id="lista"></div></section>
+</main>
+<footer class="pie" id="pie"></footer>
+</body>
+</html>

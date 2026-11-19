@@ -43,14 +43,15 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 | Decomposition and fusion | Done | |
 | Bank | Done | 150 slots, keys, silver |
 | Trade and personal stalls | Done | |
-| Item Mall | Done | All mall pages, bonus points, gifts, favourites, fitting room, expiry |
+| Item Mall | Done | All 1,584 entries of `mall.xml` on their pages, plus the first-tier bag and bank expansions (`mall_extra`, which the original only gave through quests); box contents with odds, search, bonus points, gifts, favourites, fitting room, expiry, *Take all* |
 | Gold exchange | Done | Silver ↔ Angel Gold between players |
 
 ## Social
 
 | System | Status | Notes |
 |---|---|---|
-| Chat | Done | Tabs per channel (General, Team, Guild, Lover), whispers, filters, log tab |
+| Chat | Done | Tabs per channel (General, World, Team, Guild, Lover), whispers, filters, log tab; broadcasters (World, Super Broadcasting banner, Love and Anonymous broadcasters) |
+| Rename | Done | *Angel Name Change Book*: new name for the character (unique), guild roster updated |
 | Party | Done | Loot modes, shared instances, recruit signs; sharing radius and bonuses (h) |
 | Friends, blacklist, mail | Done | |
 | Guilds | Done | Ranks, permissions, donations, levels, skills (no guild bank / territories yet) |

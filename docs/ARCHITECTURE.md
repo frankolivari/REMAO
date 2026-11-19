@@ -10,7 +10,12 @@ browser ──HTTP──▶ game/server/main.py ──▶ server/web.py      /ap
                           ├─ content.py      read-only game data (content.db) + rules (REGLAS)
                           ├─ saves.py        accounts and characters (game/data/saves.db)
                           └─ one module per system: items, habilidades, etapas, mascotas, gremio, mall …
+        ──HTTP JSON─▶ game/server/rutas_web.py ──▶ cms.py      website (/api/site), accounts (/api/auth, /api/cuenta),
+                                                               CMS (/api/cms): content edits, rules, players, news
 ```
+
+Pages: `/` website (`game/web/site/`), `/play` the game (`game/web/index.html`), `/cms` the CMS (`game/web/cms/`).
+See [WEBSITE.md](WEBSITE.md) and [CMS.md](CMS.md).
 
 ## Server (`game/server/`)
 

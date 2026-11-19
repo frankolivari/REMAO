@@ -64,7 +64,22 @@ REGLAS = {
     # nivel 35 (string 3141); favoritos hasta 100 (la lista del cliente en +0x27b00, 100 enteros)
     'mall_bonus_cada_ag': 100, 'mall_regalo_nivel': 35, 'mall_fav_max': 100,
     'mall_compra_max': 99,                       # (h) las flechitas de 59901 (changemallbuynum)
+    # los altavoces (strings 844 / 845: el canal publico pide un Broadcasting, la difusion un Super Broadcasting).
+    # Cuales son de cual (h, por el nombre): publico -> [Public] a todos; difusion -> el cartel arriba a todos;
+    # amor -> el cartel con corazones (Love Broadcaster); anonimo -> [Public] sin nombre.
+    'altavoces': {'publico': [875, 1222, 5323, 20952], 'difusion': [876, 5324, 10699, 10700],
+                  'amor': [1925, 5325, 5326, 5327, 5328, 5329, 5330, 6517, 6518, 6519, 6520, 6521, 22546],
+                  'anonimo': [2959]},
     'mall_vencidos': 1,                          # (h) 1 = lo de 限時 con el 下架時間 pasado se sigue vendiendo como normal
+    # REMAO: lo que el mall original no vendia y aca si (Options del CMS). Las ampliaciones del primer tramo (hasta
+    # 50 casillas de mochila / el primer tramo del deposito) salian de quests y drops; precio (h) siguiendo la escala
+    # del mall (Bag 843: 100 AG, 844: 250; Bank 846: 150 .. 849: 600). id = id de mall propio (90000+).
+    'mall_extra': [
+        {'id': 90001, 'item': 842, 'categoria': '特殊擴充', 'cant': 1, 'precio': 50},
+        {'id': 90002, 'item': 842, 'categoria': '特殊擴充', 'cant': 5, 'precio': 250},
+        {'id': 90003, 'item': 845, 'categoria': '特殊擴充', 'cant': 1, 'precio': 75},
+        {'id': 90004, 'item': 845, 'categoria': '特殊擴充', 'cant': 5, 'precio': 375},
+    ],
     'bp_base': 10,                             # (h) el medidor del Berserker y del Fighter (BP最大值 de las pasivas lo sube)                  # ventana 66002: "Every 5 silver can increase 1 skill experience point" ((h) silver = la moneda)
 }
 # Multiplicador de vida por clase base (h): guerreros mas, magos menos.

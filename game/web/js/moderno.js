@@ -419,11 +419,12 @@ function DockM() {
 // Party -> Team, Guild, Lover si esta casado; Log no tiene cuadro), el cuadro "Whisper to…" al lado del texto (con un
 // nombre ahi lo que se escribe va por susurro; clic en un nombre del chat lo pone), la lista de susurros, filtros por
 // pestaña (⚙), plegar (▾), cuatro altos (⇕), un puntito en las pestañas con mensajes sin leer y la cabecera para moverlo.
-const FILTROS_CHAT = [['general', 'General'], ['equipo', 'Team'], ['gremio', 'Guild'], ['pareja', 'Lover'], ['susurro', 'Whisper'],
+const FILTROS_CHAT = [['general', 'General'], ['publico', 'World'], ['equipo', 'Team'], ['gremio', 'Guild'], ['pareja', 'Lover'], ['susurro', 'Whisper'],
   ['sistema', 'System'], ['item', 'Items'], ['exp', 'Experience'], ['combate', 'Combat']];
 const LOG_CHAT = ['item', 'exp', 'combate'];
 const PEST_CHAT = [
-  { n: 'Normal', canal: 'general', f: ['general', 'equipo', 'gremio', 'pareja', 'susurro', 'sistema'] },
+  { n: 'Normal', canal: 'general', f: ['general', 'publico', 'difusion', 'amor', 'equipo', 'gremio', 'pareja', 'susurro', 'sistema'] },
+  { n: 'World', canal: 'publico', f: ['publico', 'difusion', 'amor', 'susurro'] },
   { n: 'Party', canal: 'equipo', f: ['equipo', 'susurro', 'sistema'] },
   { n: 'Guild', canal: 'gremio', f: ['gremio', 'susurro', 'sistema'] },
   { n: 'Lover', canal: 'pareja', f: ['pareja', 'susurro'], ver: () => !!(E.amor && E.amor.pareja) },
@@ -440,7 +441,7 @@ function tipoChat(m) {
 }
 const confChat = () => {
   const a = E.ajustes;
-  if (!a.chatM || !Array.isArray(a.chatM.f)) a.chatM = { pest: 0, alto: 1, f: PEST_CHAT.map((p) => [...p.f]) };
+  if (!a.chatM || !Array.isArray(a.chatM.f) || a.chatM.f.length !== PEST_CHAT.length) a.chatM = { ...(a.chatM || {}), pest: 0, alto: a.chatM?.alto ?? 1, f: PEST_CHAT.map((p) => [...p.f]) };
   return a.chatM;
 };
 const vistoChat = {};
@@ -500,6 +501,8 @@ function ChatM() {
   const clicNombre = (ev, x) => { const nn = nombreDe(x); if (!nn || nn === yo) return; ev.stopPropagation(); setAQuien(nn); setTimeout(() => ref.current && ref.current.focus(), 0); };
   const menuNombre = (ev, x) => { const nn = nombreDe(x); if (!nn || nn === yo) return; ev.preventDefault(); ev.stopPropagation(); setPopup({ nombre: nn, x: ev.clientX, y: ev.clientY }); };
   const prefijo = (x) => (x.canal === 'equipo' ? html`<span class="c-equipo">[Team] </span>` : x.canal === 'gremio' ? html`<span class="c-gremio">[Guild] </span>`
+    : x.canal === 'publico' ? html`<span class="c-publico">[World] </span>` : x.canal === 'difusion' ? html`<span class="c-difusion">📢 </span>`
+    : x.canal === 'amor' ? html`<span class="c-amor">💗 </span>`
     : x.canal === 'pareja' ? html`<span class="c-pareja">[Lover] </span>` : x.canal === 'susurro' ? html`<span class="c-susurro">${x.mio ? 'To ' : 'From '}</span>` : '');
   return html`<div class=${'m-panel m-chat m-movil' + (C.plegado ? ' plegado' : '') + (quieto && !popup ? ' quieto' : '')} style=${m.estilo}>
     <header onMouseDown=${m.arrastrar} onDblClick=${(ev) => { if (!ev.target.closest('button')) m.reponer(); }} title="Drag to move · double-click: back to its place">
@@ -522,9 +525,9 @@ function ChatM() {
         ${aQuien ? html`<button type="button" class="x" title="Stop whispering" onClick=${() => setAQuien('')}>×</button>` : ''}
       </span>
       <input id="m-chat-txt" ref=${ref} value=${t} maxLength="150" onInput=${(e) => setT(e.target.value)}
-        onKeyDown=${(e) => { if (e.key === 'Escape') ref.current.blur(); }}
-        placeholder=${aQuien ? `Whisper to ${aQuien}` : `Say something in ${pest.n === 'Normal' ? 'General' : pest.n}…`}
-        title="Enter: send · /w name text: whisper · /t text: team · /g text: guild" autocomplete="off" />
+        onKeyDown=${(e) => { if (e.key === 'Escape') ref.current.blur(); else if (e.key === 'Enter') enviar(e); }}
+        placeholder=${aQuien ? `Whisper to ${aQuien}` : pest.canal === 'publico' ? 'Talk to the whole world (uses 1 Broadcasting)…' : `Say something in ${pest.n === 'Normal' ? 'General' : pest.n}…`}
+        title="Enter: send · /w name text: whisper · /t team · /g guild · /world (Broadcasting) · /shout (Super Broadcasting) · /love (Love Broadcaster)" autocomplete="off" />
       <button type="button" class=${'lista-sus' + (popup === 'susurros' ? ' activo' : '')} title="Whisper list" onClick=${() => setPopup(popup === 'susurros' ? null : 'susurros')}>✉</button>
     </form>` : ''}
     ${popup === 'filtro' ? html`<div class="m-panel m-chat-pop"><div class="sub">${pest.n}: show</div>${FILTROS_CHAT.map(([k, nom]) => html`<label>
@@ -588,11 +591,22 @@ function Rastreo() {
 }
 
 // ------------------------------------------------------------------ el HUD
+// las difusiones (Super Broadcasting / Love Broadcaster): un cartel arriba al centro, 9 s cada una, en fila
+function Difusion() {
+  const [ahora, setAhora] = useState(Date.now());
+  const l = E.chat.filter((m) => (m.canal === 'difusion' || m.canal === 'amor') && ahora - (m.t || 0) < 9000);
+  useEffect(() => { if (!l.length) return; const id = setTimeout(() => setAhora(Date.now()), 1000); return () => clearTimeout(id); });
+  useEffect(() => { setAhora(Date.now()); }, [E.chat.length]);
+  const x = l[0];
+  if (!x) return '';
+  return html`<div class=${'m-difusion ' + x.canal} key=${x.t}><span class="ic">${x.canal === 'amor' ? '💗' : '📢'}</span>
+    <b>${x.de}</b><span class="txt"><${Texto} t=${x.texto} /></span></div>`;
+}
 export function HudModerno() {
   aplicarTema();
   return html`<div class="m-hud">
     <${FichaM} /><${MapaM} /><${SeguirM} /><${ObjetivoM} />
-    <${ChatM} /><${AccionesM} /><${DockM} /><${Rastreo} />
+    <${ChatM} /><${AccionesM} /><${DockM} /><${Rastreo} /><${Difusion} />
   </div>`;
 }
 // van afuera del HUD (que es position:fixed y arma su propio z-index): arriba de todas las ventanas
@@ -673,7 +687,8 @@ function partir(k, it) {
 function Confirmar() {
   const c = E.confirmar;
   const [n, setN] = useState(1);
-  useEffect(() => { if (c && c.numero != null) setN(c.numero); }, [c]);
+  const [txt, setTxt] = useState('');
+  useEffect(() => { if (c && c.numero != null) setN(c.numero); if (c && c.texto0 != null) setTxt(c.texto0); }, [c]);
   useEffect(() => {
     if (!c) return undefined;
     const k = (ev) => { if (ev.key === 'Escape') { E.confirmar = null; avisar(); } else if (ev.key === 'Enter') si(); };
@@ -681,7 +696,7 @@ function Confirmar() {
   });
   if (!c) return null;
   const no = () => { E.confirmar = null; avisar(); };
-  function si() { E.confirmar = null; c.hacer(c.numero != null ? Math.max(1, Math.min(c.max, +n || 1)) : undefined); avisar(); }
+  function si() { E.confirmar = null; c.hacer(c.numero != null ? Math.max(1, Math.min(c.max, +n || 1)) : c.texto0 != null ? txt.trim() : undefined); avisar(); }
   return html`<div class="m-velo" onMouseDown=${no}></div>
     <div class="m-confirmar" style=${`left:${innerWidth / 2 - 150}px;top:${innerHeight / 2 - 90}px`}>
       <div class="t">${c.titulo}</div>
@@ -689,6 +704,8 @@ function Confirmar() {
         <div>${c.texto}</div></div>` : html`<div style="margin:6px 0 10px">${c.texto}</div>`}
       ${c.numero != null ? html`<div class="fila"><input type="range" min="1" max=${c.max} value=${n} onInput=${(e) => setN(+e.target.value)} style="flex:1" />
         <input type="number" min="1" max=${c.max} value=${n} onInput=${(e) => setN(+e.target.value)} /></div>` : ''}
+      ${c.texto0 != null ? html`<div class="fila"><input style="flex:1" autofocus maxLength=${c.maxLargo || 16} placeholder=${c.ayuda || ''} value=${txt}
+        onInput=${(e) => setTxt(e.target.value)} onKeyDown=${(e) => { e.stopPropagation(); if (e.key === 'Enter') si(); else if (e.key === 'Escape') no(); }} /></div>` : ''}
       <div class="botones"><button class="secundario" onClick=${no}>Cancel</button>
         <button class=${c.peligro ? 'peligro' : 'principal'} onClick=${si}>${c.si || 'OK'}</button></div>
     </div>`;
@@ -842,3 +859,11 @@ function Controles() {
     <div class="fila"><button class="secundario chico" onClick=${() => ponerPreset(preset())}>Reset to preset</button></div>
   </div>`;
 }
+
+// Angel Name Change Book (usar.py -> 'renombrar'): pide el nombre nuevo
+al('renombrar', (m) => {
+  const it = (E.bolsa.bolsa || [])[m.k];
+  E.confirmar = { titulo: 'Change your name', it, texto: 'Your character will be known by this new name. The book is used up.',
+    texto0: '', ayuda: '3-16 letters, numbers or _', si: 'Rename', hacer: (nombre) => { if (nombre) mandar({ t: 'renombrar', k: m.k, nombre }); } };
+});
+al('renombrado', (m) => { const e = E.ents.get(m.id); if (e) e.nombre = m.nombre; if (m.id === E.yo && E.ficha) E.ficha.nombre = m.nombre; });

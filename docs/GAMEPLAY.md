@@ -59,6 +59,24 @@ Bindings are saved per browser with the rest of the settings.
 - **Classic**: the original windows of the client (`wnd01..08.xml`) drawn as in the game.
 - **Graphics**: HD-2D filter (depth of field, bloom, grading, vignette), HiDPI rendering, glass effect.
 
+## Chat
+
+Tabs pick the channel you talk in: **Normal** (the map), **World**, **Party**, **Guild** and **Lover** (when married).
+Write a name in the *Whisper* box to whisper. Shortcuts: `/w name text`, `/t` party, `/g` guild.
+
+- **World** (`/world text`) reaches every player online and uses one *Broadcasting* item from your bag.
+- `/shout text` uses a *Super Broadcasting*: everyone sees your message as a banner at the top of the screen.
+- `/love text` uses a *Love Broadcaster* (a pink banner); `/anon text` an *Anonymous Broadcaster* (World, without your name).
+
+Which items count as each broadcaster is a rule editable in the [CMS](CMS.md) (`altavoces`).
+
+## Item Mall
+
+`I` opens the Mall. In the Modern interface it is searchable across every page, can be sorted by price or name, and
+shows for each lucky bag or box exactly what it can contain and the chance of each item. Clothes can be tried on in
+the fitting room. *Gift…* sends the purchase to another character's Mall Inventory. Purchases arrive in the Mall
+Inventory at the bottom: double-click, drag to the backpack or *Take all*.
+
 ## GM and debug commands
 
 Available to GM accounts, or to everyone when the server runs with `--debug`:

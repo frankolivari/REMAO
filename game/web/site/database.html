@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database · REMAO</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<script type="module" src="/site/site.js"></script>
+<script type="module">
+  import { $, $$, api, esc, fmt, NUBE } from '/site/site.js';
+  $('#nubes').innerHTML = `<div style="position:absolute;left:3%;top:36%">${NUBE(230, 'flota lenta')}</div><div style="position:absolute;right:10%;top:14%">${NUBE(170, 'flota')}</div>`;
+  const ICONO = (n) => (n ? `<img src="/api/icono/${n}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '');
+  const MONSTRUO = '<svg class="i" viewBox="0 0 24 24"><path d="M5 20c0-6 3-11 7-11s7 5 7 11z"/><circle cx="9.5" cy="14" r="1"/><circle cx="14.5" cy="14" r="1"/><path d="M8 9L6 4M16 9l2-5"/></svg>';
+  const MAPA = '<svg class="i" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+  const TIPOS = { items: 'Items', monstruos: 'Monsters', mapas: 'Maps' };
+  const RANURA = { cabeza: 'Head', cuerpo: 'Body', mano_der: 'Weapon', mano_izq: 'Off-hand', pies: 'Feet', manos: 'Hands', collar: 'Necklace',
+    anillo: 'Ring', fashion: 'Fashion', espalda: 'Back', montura: 'Mount' };
+  const STAT = { durabilidad: 'Durability', def: 'Defense', mdef: 'Magic defense', atk: 'Attack', hp: 'HP', mp: 'MP', vel_atk: 'Attack speed',
+    precision: 'Accuracy', matk: 'Magic attack', rango: 'Range', atk_var: 'Attack range', critico: 'Critical', agilidad: 'Dodge',
+    res_cuerpo: 'Body resistance', res_mente: 'Mind resistance', vel_mov: 'Move speed', bloqueo: 'Block', res_hielo: 'Ice resistance',
+    res_corrosion: 'Corrosion resistance', res_fuego: 'Fire resistance', res_rayo: 'Lightning resistance', carga: 'Load', agilidad2: 'Dodge' };
+  let tipo = 'items', q = '', pag = 0, temp = null;
+
+  async function buscar(mas = false) {
+    if (!mas) pag = 0;
+    const caja = $('#res');
+    if (!mas) caja.innerHTML = '<p class="tenue">Searching…</p>';
+    const l = await api(`/api/site/buscar?tipo=${tipo}&q=${encodeURIComponent(q)}&pag=${pag}`);
+    const html = l.map((x) => tipo === 'items'
+      ? `<button class="res" data-id="${x.id}"><span class="ico">${ICONO(x.icono)}</span><span><b>${esc(x.nombre)}</b><small>${x.ranura ? RANURA[x.ranura] || 'Equipment' : 'Item'} · Lv ${x.nivel_req || 1}</small></span></button>`
+      : tipo === 'monstruos'
+        ? `<button class="res" data-id="${x.id}"><span class="ico">${MONSTRUO}</span><span><b>${esc(x.nombre)}</b><small>Level ${x.nivel}</small></span></button>`
+        : `<div class="res"><span class="ico">${MAPA}</span><span><b>${esc(x.nombre)}</b><small>Map ${x.id}</small></span></div>`).join('');
+    if (mas) caja.insertAdjacentHTML('beforeend', html); else caja.innerHTML = html || '<p class="tenue">Nothing found.</p>';
+    $('#mas').hidden = l.length < 40;
+    $$('#res .res[data-id]').forEach((b) => (b.onclick = () => ficha(+b.dataset.id)));
+  }
+
+  function abrirFicha(html) {
+    const f = $('#ficha'); f.hidden = false; f.querySelector('.caja').innerHTML = html + '<p style="margin:24px 0 0"><button class="boton secundario chico" id="cerrar">Close</button></p>';
+    $('#cerrar').onclick = () => (f.hidden = true);
+    $$('#ficha [data-item]').forEach((b) => (b.onclick = () => fichaItem(+b.dataset.item)));
+    $$('#ficha [data-monstruo]').forEach((b) => (b.onclick = () => fichaMonstruo(+b.dataset.monstruo)));
+  }
+  const ficha = (id) => (tipo === 'items' ? fichaItem(id) : fichaMonstruo(id));
+  async function fichaItem(id) {
+    const { item: it, fuentes: f } = await api('/api/site/item/' + id);
+    const stats = Object.entries(it.stats || {}).filter(([, v]) => v).map(([k, v]) => `<div><b>${esc(v)}</b>${esc(STAT[k] || k)}</div>`).join('');
+    abrirFicha(`<div class="cab"><span class="ico">${ICONO(it.icono)}</span><div><h3>${esc(it.nombre)}</h3>
+      <span class="tenue chico">${it.ranura ? RANURA[it.ranura] || 'Equipment' : 'Item'} · Level ${it.nivel_req || 1}${it.apilable > 1 ? ` · stacks to ${it.apilable}` : ''}</span></div></div>
+      ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}
+      ${stats ? `<h4>Attributes</h4><div class="stats">${stats}</div>` : ''}
+      <h4>Where to get it</h4>
+      ${f.mall.length ? `<p class="chico">Item Mall: ${f.mall.map((m) => `${m.cant > 1 ? m.cant + ' for ' : ''}<b>${fmt(m.precio)} ${m.moneda}</b>`).join(' · ')}</p>` : ''}
+      ${f.tiendas.length ? `<p class="chico">Sold by NPC shops (${f.tiendas.length}) for <b>${fmt(f.tiendas[0].precio)} silver</b>.</p>` : ''}
+      ${f.monstruos.length ? `<p class="chico" style="margin-bottom:6px">Dropped by:</p><div class="lista-chips">${f.monstruos.map((m) => `<button data-monstruo="${m.id}">${esc(m.nombre)} · Lv ${m.nivel}</button>`).join('')}</div>` : ''}
+      ${!f.mall.length && !f.tiendas.length && !f.monstruos.length ? '<p class="tenue chico">Quests, boxes, crafting or events.</p>' : ''}`);
+  }
+  async function fichaMonstruo(id) {
+    const { monstruo: m, botin, mapas } = await api('/api/site/monstruo/' + id);
+    abrirFicha(`<div class="cab"><span class="ico">${MONSTRUO}</span><div><h3>${esc(m.nombre)}</h3><span class="tenue chico">Level ${m.nivel}</span></div></div>
+      <div class="stats"><div><b>${fmt(m.hp)}</b>HP</div><div><b>${fmt(m.atk)}</b>Attack</div><div><b>${fmt(m.def)}</b>Defense</div>
+        <div><b>${fmt(m.matk)}</b>Magic attack</div><div><b>${fmt(m.mdef)}</b>Magic defense</div><div><b>${fmt(m.exp)}</b>Experience</div></div>
+      ${mapas.length ? `<h4>Found in</h4><div class="lista-chips">${mapas.map((x) => `<span>${esc(x.nombre)}</span>`).join('')}</div>` : ''}
+      ${botin.length ? `<h4>Drops</h4><div class="lista-chips">${botin.map((x) => `<button data-item="${x.id}">${esc(x.nombre)}</button>`).join('')}</div>` : ''}`);
+  }
+
+  $('#pestanas').innerHTML = Object.entries(TIPOS).map(([k, n]) => `<button data-tipo="${k}" aria-selected="${k === tipo}">${n}</button>`).join('');
+  $$('#pestanas button').forEach((b) => (b.onclick = () => { tipo = b.dataset.tipo; $$('#pestanas button').forEach((x) => x.setAttribute('aria-selected', x === b)); buscar(); }));
+  $('#q').oninput = (ev) => { q = ev.target.value; clearTimeout(temp); temp = setTimeout(() => buscar(), 250); };
+  $('#mas').onclick = () => { pag++; buscar(true); };
+  $('#ficha').onclick = (ev) => { if (ev.target.id === 'ficha') ev.target.hidden = true; };
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape') $('#ficha').hidden = true; });
+  buscar();
+</script>
+</head>
+<body class="con-cielo">
+<a class="saltar" href="#contenido">Skip to content</a>
+<header class="cabecera" id="cabecera"></header>
+<main id="contenido">
+  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
+    <p class="sup">Encyclopedia</p><h1>Game database</h1><p>Every item, monster and map of the game, and where to find them.</p></section>
+  <section class="seccion" style="padding-top:50px"><div class="contenedor">
+    <div style="text-align:center"><div class="pestanas" id="pestanas"></div></div>
+    <div class="buscador"><label class="campo"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" placeholder="Search by name or id…" autocomplete="off"></label></div>
+    <div class="resultados" id="res"></div>
+    <p style="text-align:center;margin-top:24px"><button class="boton secundario" id="mas" hidden>Load more</button></p>
+  </div></section>
+</main>
+<div class="ficha-db" id="ficha" hidden><div class="caja"></div></div>
+<footer class="pie" id="pie"></footer>
+</body>
+</html>

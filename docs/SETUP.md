@@ -42,7 +42,7 @@ derived from IGG data and is not committed.
 ## 3. Run
 
 ```bash
-./run_game.sh                                  # http://127.0.0.1:8095/
+./run_game.sh                                  # website http://127.0.0.1:8095/ · game /play · CMS /cms
 python3 game/server/main.py --puerto 9000      # another port
 python3 game/server/main.py --debug            # enables GM / debug chat commands for every account
 ```
@@ -70,3 +70,11 @@ Player data (accounts, characters) lives in `game/data/saves.db`.
 ## Tests
 
 See [DEVELOPMENT.md](DEVELOPMENT.md#tests).
+
+## Game Master and CMS
+
+Make an account a Game Master to use the [CMS](CMS.md) at `/cms`:
+
+```bash
+python3 game/server/cms.py gm <account>
+```

@@ -25,7 +25,10 @@ import { abrirLogros } from './logros.js';
 import { abrirMall } from './mall.js';
 import { abrirRobot } from './robot.js';
 
-al('login', (m) => { if (!m.ok) { E.error = m.texto; } else { E.usuario = m.usuario; E.error = ''; } });
+al('login', (m) => {
+  if (m.token === false) { try { localStorage.removeItem('remao_token'); } catch (e) { /* sin almacenamiento */ } }
+  if (!m.ok) { E.error = m.texto; } else { E.usuario = m.usuario; E.error = ''; }
+});
 al('personajes', (m) => {
   E.personajes = m.lista; E.maxPj = m.max; E.clases = m.clases || E.clases; E.iniciales = m.iniciales || E.iniciales;
   if (E.pantalla !== 'personajes') { E.pantalla = 'personajes'; reiniciarPersonaje(); }

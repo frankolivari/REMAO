@@ -36,11 +36,17 @@ from content import Contenido  # noqa: E402
 from saves import Partidas, DATOS  # noqa: E402
 from session import Sesion  # noqa: E402
 from world import Mundo  # noqa: E402
+from cms import CMS  # noqa: E402
+import rutas_web  # noqa: E402
 
 log = logging.getLogger('web')
 WEB = AQUI.parent / 'web'
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 CABECERAS_MAX = 64
+CUERPO_MAX = 2 << 20
+PAGINAS = {'/': '/site/index.html', '/news': '/site/news.html', '/rankings': '/site/rankings.html',
+           '/database': '/site/database.html', '/account': '/site/account.html', '/play': '/index.html',
+           '/cms': '/cms/index.html'}
 
 
 class Servidor:
@@ -73,8 +79,21 @@ class Servidor:
             q = urllib.parse.parse_qs(consulta)
             if ruta == '/ws' and cab.get('upgrade', '').lower() == 'websocket':
                 return await self._websocket(r, w, cab)
-            if metodo != 'GET':
+            if metodo not in ('GET', 'POST', 'HEAD'):
                 return await self._resp(w, 405, b'metodo no permitido')
+            cuerpo = b''
+            n = int(cab.get('content-length') or 0)
+            if n > CUERPO_MAX:
+                return await self._resp(w, 413, b'demasiado grande')
+            if n:
+                cuerpo = await asyncio.wait_for(r.readexactly(n), 30)
+            # el sitio, las cuentas y el CMS (rutas_web.py / cms.py)
+            res = rutas_web.manejar(self.cms, metodo, ruta, q, cuerpo, cab)
+            if res is not None:
+                codigo, obj = res
+                return await self._resp(w, codigo, json.dumps(obj, ensure_ascii=False).encode(), 'application/json')
+            if metodo == 'POST':
+                return await self._resp(w, 404, b'no encontrado')
             await self._get(w, ruta, q)
         except (ConnectionResetError, asyncio.IncompleteReadError, BrokenPipeError, asyncio.TimeoutError, ValueError):
             pass
@@ -86,7 +105,8 @@ class Servidor:
                 pass
 
     async def _resp(self, w, codigo, cuerpo: bytes, tipo='text/plain; charset=utf-8', cache=False):
-        estado = {200: 'OK', 404: 'Not Found', 405: 'Method Not Allowed', 500: 'Internal Server Error'}.get(codigo, 'OK')
+        estado = {200: 'OK', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found',
+                  405: 'Method Not Allowed', 413: 'Payload Too Large', 500: 'Internal Server Error'}.get(codigo, 'OK')
         cab = (f'HTTP/1.1 {codigo} {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {len(cuerpo)}\r\n'
                f'Cache-Control: {"max-age=86400" if cache else "no-cache"}\r\nConnection: close\r\n\r\n')
         w.write(cab.encode() + cuerpo)
@@ -226,8 +246,8 @@ class Servidor:
         if ruta == '/api/clases.json':
             return await self._json(w, self.mundo.c.clases())
         # estaticos
-        if ruta in ('', '/'):
-            ruta = '/index.html'
+        # el sitio en /, el juego en /play, el CMS en /cms
+        ruta = PAGINAS.get(ruta.rstrip('/') or '/', ruta)
         f = (WEB / ruta.lstrip('/')).resolve()
         if WEB.resolve() in f.parents and f.is_file():
             tipo = mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
@@ -283,6 +303,7 @@ class Servidor:
         tarea = asyncio.create_task(emisor())
         peer = (w.get_extra_info('peername') or ('?',))[0]
         s = Sesion(self.mundo, mandar, peer)
+        s.expulsar = w.close                  # el CMS puede desconectar a alguien (cms.expulsar)
         try:
             while True:
                 op, datos = await _leer_ws(r)
@@ -348,6 +369,7 @@ async def main_async(a):
     mundo.A = assets
     mundo.debug = a.debug
     srv = Servidor(mundo, a.host, a.puerto)
+    srv.cms = mundo.cms = CMS(mundo, DATOS)
     await asyncio.gather(srv.correr(), mundo.correr())
 
 

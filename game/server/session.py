@@ -131,6 +131,14 @@ class Sesion:
         self.mandar({'t': 'pong', 'n': m.get('n')})
 
     def c_entrar(self, m):
+        cms = getattr(self.mundo, 'cms', None)
+        if m.get('token') and cms:                   # la sesion del sitio web (Play desde /account o la portada)
+            u = cms.usuario(str(m['token']))
+            if not u:
+                return self.mandar({'t': 'login', 'ok': False, 'texto': '', 'token': False})
+            self.usuario = u
+            self.mandar({'t': 'login', 'ok': True, 'texto': '', 'usuario': u})
+            return self.c_personajes({})
         ok, msg = self.mundo.partidas.entrar(m.get('usuario'), m.get('clave'), crear=bool(m.get('crear')))
         if not ok:
             return self.mandar({'t': 'login', 'ok': False, 'texto': msg})
@@ -1521,6 +1529,12 @@ class Sesion:
             if low.startswith(pref) and len(t.split(None, 2)) == 3:
                 _, a_quien, t = t.split(None, 2)
                 return _amigos.susurrar(self, a_quien, t)
+        for pref, k in (('/shout ', 'difusion'), ('/love ', 'amor'), ('/anon ', 'anonimo'), ('/world ', 'publico')):
+            if low.startswith(pref):
+                canal, t = k, t[len(pref):].strip()
+                break
+        if canal in ('publico', 'difusion', 'amor', 'anonimo') and t:
+            return self._altavoz(canal, t)
         if canal == 'susurro' and m.get('a'):
             return _amigos.susurrar(self, m.get('a'), t)
         if canal == 'pareja' and t:                              # Lover (habla 5, C->S 0x126 tipo 13)
@@ -1540,6 +1554,59 @@ class Sesion:
         if t.startswith('/'):
             return self.comando(t)
         self.j.mapa.difundir({'t': 'chat', 'canal': 'general', 'de': self.p['nombre'], 'id': self.j.id, 'texto': t})
+
+    def c_renombrar(self, m):
+        """Angel Name Change Book (改名道具): el personaje pasa a llamarse `nombre` y se gasta el libro."""
+        try:
+            k = int(m.get('k', -1))
+        except (TypeError, ValueError):
+            return
+        b = self.p['bolsa']
+        x = b[k] if 0 <= k < len(b) else None
+        it = self.c.item(x['item']) if x else None
+        if not it or it.get('categoria') != '改名道具':
+            return
+        nuevo = str(m.get('nombre', '')).strip()
+        if not NOMBRE_OK.match(nuevo):
+            return self.aviso('Name: 3-16 letters, numbers or _', 'malo')
+        viejo = self.p['nombre']
+        if nuevo == viejo:
+            return
+        otro = nuevo.lower() != viejo.lower()        # solo cambiar mayusculas no choca consigo mismo
+        if (otro and self.mundo.partidas.existe_nombre(nuevo)) or not self.mundo.partidas.renombrar(self.p['id'], nuevo):
+            return self.aviso('That name is already taken.', 'malo')
+        self.p['nombre'] = nuevo
+        if self.j:
+            self.j.nombre = nuevo
+        g = _gremio.de(self)
+        if g and str(self.p['id']) in g['miembros']:
+            g['miembros'][str(self.p['id'])]['nombre'] = nuevo
+            _gremio._mundo_gremios(self).guardar(g)
+        x['cant'] -= 1
+        if x['cant'] <= 0:
+            b[k] = None
+        self.guardar()
+        self.mandar(_items.vista(self.c, self.p))
+        if self.j:
+            self.j.mapa.difundir({'t': 'renombrado', 'id': self.j.id, 'nombre': nuevo})
+            self.j.yo()
+        self.aviso(f'{viejo} is now called {nuevo}.', 'sistema')
+
+    def _altavoz(self, tipo, t):
+        """El canal publico y las difusiones: gastan un altavoz de la mochila (REGLAS['altavoces']) y llegan a todos."""
+        ids = (self.c.regla('altavoces') or {}).get(tipo) or []
+        item = next((i for i in ids if _items.cuantos(self.p, i)), None)
+        if item is None:
+            if tipo == 'publico':
+                return self.aviso(self.c.s(844, defecto='You must have a broadcaster to use the public frequency.'), 'malo')
+            return self.aviso(self.c.s(845, defecto='You must have a super broadcaster to broadcast.'), 'malo')
+        _items.quitar(self.c, self.p, item, 1)
+        self.guardar()
+        self.mandar(_items.vista(self.c, self.p))
+        de = '' if tipo == 'anonimo' else self.p['nombre']
+        msg = {'t': 'chat', 'canal': 'publico' if tipo == 'anonimo' else tipo, 'de': de, 'texto': t[:120]}
+        for j in self.mundo.jugadores():
+            j.sesion.mandar(msg)
 
     # ---------------------------------------------------------------- equipo (equipo.py)
     def _en_linea(self, nombre):
@@ -1914,6 +1981,23 @@ class Sesion:
         """Del Mall Inventory a la bolsa: arrastrado a una casilla (dropmallitem: tiene que estar vacia, 1989)
         o con doble clic a la primera libre (getmallbagitem, 1988)."""
         b = _mall.bolsa_mall(self.p)
+        if m.get('todo'):                            # (REMAO) "Take all": de a uno mientras haya lugar
+            n = 0
+            while b:
+                x = {kk: v for kk, v in b[0].items() if kk != 'de'}
+                if x.get('minutos') and not x.get('vence'):
+                    x['vence'] = int(time.time() + x['minutos'] * 60)
+                x.pop('minutos', None)
+                if not _items.colocar(self.c, self.p, x, None):
+                    self.aviso(self.c.s(1988, defecto='Failed to receive mall items, you must have more than one space.'), 'malo')
+                    break
+                b.pop(0)
+                n += 1
+                self._avisar_item(x['item'], x['cant'])
+            if n:
+                self.guardar()
+                self.mandar(_items.vista(self.c, self.p))
+            return self._mall_bolsa()
         try:
             k = int(m.get('k', -1))
             a = m.get('a')
@@ -1935,6 +2019,15 @@ class Sesion:
         self.guardar()
         self.mandar(_items.vista(self.c, self.p))
         self._mall_bolsa()
+
+    def c_mall_contenido(self, m):
+        """(REMAO) Lo que trae una caja / un lucky bag del mall, con la probabilidad de cada cosa."""
+        try:
+            e = _mall.entrada(self.c, int(m.get('id', 0)))
+        except (TypeError, ValueError):
+            return
+        if e:
+            self.mandar({'t': 'mall_contenido', 'id': e['id'], 'caja': _mall.contenido(self.c, e['item'])})
 
     def c_mall_fav(self, m):
         """malladdmyfavorites / malldelmyfavorites (12443 / 12437)."""
@@ -2750,7 +2843,7 @@ ROPA_INICIAL = [17, 18]
 JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo', 'mapselect', 'equipar',
          'desequipar', 'usar', 'tirar', 'mover_item', 'comprar', 'vender', 'chat', 'habilidades', 'subir_hab',
          'barra', 'lanzar', 'misterio', 'gasolinera', 'etapa_salir', 'etapa_siguiente', 'mall',
-         'mall_comprar', 'mall_regalar', 'mall_sacar', 'mall_fav', 'mall_probar', 'instancia', 'equipo', 'equipo_invitar', 'equipo_responder', 'equipo_salir',
+         'mall_comprar', 'mall_regalar', 'mall_sacar', 'mall_fav', 'mall_probar', 'mall_contenido', 'renombrar', 'instancia', 'equipo', 'equipo_invitar', 'equipo_responder', 'equipo_salir',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',

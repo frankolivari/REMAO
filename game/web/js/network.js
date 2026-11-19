@@ -19,7 +19,13 @@ export function mandar(obj) { if (ws && ws.readyState === 1) ws.send(JSON.string
 
 export function conectar() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-  ws.onopen = () => { E.conectado = true; avisar(); };
+  ws.onopen = () => {
+    E.conectado = true; avisar();
+    // con la sesion del sitio (cms.py) se entra directo a elegir personaje
+    let tok = null;
+    try { tok = localStorage.getItem('remao_token'); } catch (e) { /* sin almacenamiento */ }
+    if (tok && !E.usuario) mandar({ t: 'entrar', token: tok });
+  };
   ws.onclose = () => {
     E.conectado = false;
     if (E.pantalla === 'juego') E.error = 'Lost connection to the server.';

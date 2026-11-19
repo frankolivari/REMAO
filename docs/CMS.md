@@ -1,6 +1,47 @@
 # CMS
 
-[← README](../README.md) · [Systems](SYSTEMS.md) · [Website](WEBSITE.md)
+[← README](../README.md) · [Systems](SYSTEMS.md) · [Website](WEBSITE.md) · [Architecture](ARCHITECTURE.md)
 
-The content management system lets an administrator change every aspect of the game without touching code.
-Status: see [ROADMAP.md](ROADMAP.md) item 7. This page is completed as the CMS lands.
+The content management system lives at **`/cms`** on the game server (for example `http://127.0.0.1:8095/cms`). It lets a
+Game Master change every aspect of the game without touching code, and the game picks up each change immediately.
+
+## Access
+
+The CMS needs an account with Game Master rights. Create the account (in the game or on the website's *Account* page), then:
+
+```bash
+python3 game/server/cms.py gm <account>
+```
+
+In `--debug` mode every account is treated as a GM, which is convenient on a local machine and **must not be used on a
+public server**. The CMS and the website share the same sign-in; the token is kept in the browser (`localStorage`).
+
+## Sections
+
+| Section | What you can do |
+|---|---|
+| **Overview** | Players online, accounts, characters, content edits, uptime |
+| **Online & announce** | See who is playing and where; send a broadcast banner to everyone; disconnect a player |
+| **Accounts & characters** | Search accounts and characters; add or remove Angel Gold and bonus points; grant or remove GM; edit a character's level, experience, silver, attribute points and position; give any item (searchable by name, with icons) |
+| **Game content** | Browse, search, edit, create and delete rows in **every table** of the content database: items, monsters, NPCs, maps, quests, the Item Mall, NPC shops, drop tables, skills and spells, texts, pets, recipes, achievements… JSON columns get a formatted editor with validation |
+| **Rules** | Every value the server uses where the original client has no data (`(h)` hypotheses in the code: rates, prices, limits, the extra Item Mall entries, the broadcaster items…), with the note from the source and the default |
+| **News** | Write, preview (Markdown), publish or keep as draft the posts shown on the website |
+| **Server log** | The last lines of the server log |
+| **Audit trail** | Who changed what and when |
+
+## Where changes are stored
+
+| Change | Stored in | Notes |
+|---|---|---|
+| Content rows | `game/data/cms.db` (table `cambios`) **and** applied to `game/content/content.db` | Every edit is journaled. On start the server re-applies the journal, so edits survive re-importing the client data |
+| Rules | `game/data/reglas.json` | Only the rules you changed; the rest keep their defaults from `content.py` |
+| News, audit | `game/data/cms.db` | |
+| Accounts, characters, AG | `game/data/saves.db` | Online characters are edited live, offline ones in the database |
+
+Nothing in `game/data/` is committed (see [ASSETS.md](ASSETS.md)).
+
+## API
+
+The CMS is a static page (`game/web/cms/`) over a JSON API served by `game/server/rutas_web.py` and implemented in
+`game/server/cms.py`. Every `/api/cms/*` route needs `Authorization: Bearer <token>` from a GM account
+(`POST /api/auth/entrar`). The full route list is at the top of `rutas_web.py`.

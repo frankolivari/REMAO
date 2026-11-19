@@ -24,7 +24,7 @@ python3 --version
 #    (repeat the command until it prints LISTO / done; it resumes where it stopped)
 python3 tools/export_resources.py exportar --cliente-mao /path/to/MAO
 
-# 3. Run the game and open http://127.0.0.1:8095/
+# 3. Run the server: website at http://127.0.0.1:8095/, the game at /play, the CMS at /cms
 ./run_game.sh
 ```
 
@@ -41,8 +41,10 @@ After step 2 the client folder is no longer needed. Full instructions, options a
   decomposition and fusion, crafting, gathering, banking, trading, personal stalls.
 - Pets (formations, evolution, fusion, rebirth, breeding), guilds, parties, friends, mail, marriage, achievements,
   the boss manual, star cores, the Cherubian Academy, the Angel Baby helper and the Item Mall.
-- A modern interface (themes, movable HUD, auto-tracking to NPCs, world map, rebindable keys, HD-2D filter) with
-  the original windows still available as a *Classic* mode.
+- A modern interface (themes, movable HUD, auto-tracking to NPCs, world map, rebindable keys, HD-2D filter, a searchable
+  Item Mall showing what every lucky bag contains) with the original windows still available as a *Classic* mode.
+- A public [website](docs/WEBSITE.md) (news, rankings, game database, accounts) and a [CMS](docs/CMS.md) to edit every
+  table and rule of the game, manage players and post news.
 
 The detailed, system-by-system status lives in **[docs/SYSTEMS.md](docs/SYSTEMS.md)**.
 

@@ -11,6 +11,7 @@ import { HudEtapa, Cartel, ResultadoEtapa, Cifras } from './etapa.js';
 import { UI, Piezas, DLG1, DLG1_ARRIBA, Letras, Cerrar, Wnd, PALETA } from './wnd.js';
 import { FichaWnd, RadarWnd, BarraWnd, ChatWnd, ComandosWnd, EquipoWnd, SeguimientoWnd, PocionesWnd, hudListo } from './hud.js';
 import { MallWnd, abrirMall } from './mall.js';
+import { MallM } from './mallm.js';
 import { ComercioWnd, invitarComercio, ponerEnComercio } from './comercio.js';
 import { BancoWnd, plataBanco, guardarEnBanco } from './banco.js';
 import { CanjeWnd } from './canje.js';
@@ -420,6 +421,7 @@ function Chat() {
 // Con las ventanas del cliente: MallWnd (mall.js, la 12400 tal cual). Sin ellas (copia sin el cliente): una lista
 // simple con las mismas paginas, Buy y el Mall Inventory.
 function Mall() {
+  if (esModerno()) return html`<${MallM} />`;
   if (UI.listo) return html`<${MallWnd} />`;
   const m = E.mall;
   if (!m) return html`<${Ventana} id="mall" titulo="Item Mall" ancho=${560}><div class="tenue">Loading…</div></${Ventana}>`;

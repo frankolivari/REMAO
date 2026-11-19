@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account · REMAO</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<script type="module" src="/site/site.js"></script>
+<script type="module">
+  import { $, api, esc, fmt, ponerToken, token, NUBE } from '/site/site.js';
+  $('#nubes').innerHTML = `<div style="position:absolute;left:6%;top:22%">${NUBE(210, 'flota')}</div><div style="position:absolute;right:5%;top:44%">${NUBE(200, 'flota lenta')}</div>`;
+  let crear = location.hash === '#register';
+
+  function formulario(msg = '') {
+    $('#titulo').textContent = crear ? 'Create an account' : 'Sign in';
+    $('#caja').innerHTML = `<form class="caja-form" id="f">
+      <h2>${crear ? 'Join the skies' : 'Welcome back'}</h2>
+      <p class="tenue chico">${crear ? 'One account holds all your characters. It is also your game login.' : 'Use the same account you play with.'}</p>
+      <label for="u">Account name</label><input id="u" autocomplete="username" required minlength="3" maxlength="16">
+      <label for="c">Password</label><input id="c" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" required minlength="${crear ? 6 : 1}">
+      ${msg ? `<div class="error">${esc(msg)}</div>` : ''}
+      <button class="boton primario" type="submit">${crear ? 'Create account' : 'Sign in'}</button>
+      <p class="cambiar">${crear ? 'Already have one? <a href="#" id="otro">Sign in</a>' : 'New here? <a href="#" id="otro">Create an account</a>'}</p>
+    </form>`;
+    $('#otro').onclick = (ev) => { ev.preventDefault(); crear = !crear; history.replaceState(null, '', crear ? '#register' : '#'); formulario(); };
+    $('#f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try {
+        const r = await api('/api/auth/entrar', { usuario: $('#u').value.trim(), clave: $('#c').value, crear });
+        ponerToken(r.token); location.reload();
+      } catch (e) { formulario(e.message); }
+    };
+    $('#u').focus();
+  }
+
+  async function cuenta() {
+    const d = await api('/api/cuenta');
+    $('#titulo').textContent = d.usuario;
+    $('#caja').innerHTML = `
+      <div class="fila-cabeza cabeza" style="margin-bottom:24px"><div><p class="sup">Account</p><h2 style="margin:6px 0 0">Your characters</h2></div>
+        <div class="saldo"><span>Angel Gold <b>${fmt(d.ag)}</b></span><span>Bonus <b>${fmt(d.bonus)}</b></span></div></div>
+      <div class="pjs">${d.personajes.length ? d.personajes.map((p) => `<div class="pj"><b>${esc(p.nombre)}</b><small>Level ${p.nivel} ${esc(p.clase)}${p.mapa ? ' · ' + esc(p.mapa) : ''}</small></div>`).join('')
+        : '<div class="vacio-caja" style="grid-column:1/-1">No characters yet: create one when you enter the game.</div>'}</div>
+      <p style="margin:26px 0 60px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="boton primario grande" href="/play">Play</a>
+        ${d.gm ? '<a class="boton secundario grande" href="/cms">Open the CMS</a>' : ''}
+        <button class="boton secundario grande" id="salir">Sign out</button></p>
+      <form class="caja-form" id="fc" style="margin:0;max-width:440px">
+        <h2>Change password</h2>
+        <label for="a">Current password</label><input id="a" type="password" autocomplete="current-password" required>
+        <label for="n">New password</label><input id="n" type="password" autocomplete="new-password" required minlength="6">
+        <div id="msg"></div>
+        <button class="boton secundario" type="submit">Update password</button>
+      </form>`;
+    $('#salir').onclick = async () => { try { await api('/api/auth/salir', {}); } catch (e) { /* igual */ } ponerToken(null); location.reload(); };
+    $('#fc').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try { await api('/api/cuenta/clave', { actual: $('#a').value, nueva: $('#n').value }); $('#msg').innerHTML = '<div class="bien">Password updated.</div>'; ev.target.reset(); }
+      catch (e) { $('#msg').innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+    };
+  }
+
+  if (token()) cuenta().catch(() => { ponerToken(null); formulario(); }); else formulario();
+</script>
+</head>
+<body class="con-cielo">
+<a class="saltar" href="#contenido">Skip to content</a>
+<header class="cabecera" id="cabecera"></header>
+<main id="contenido">
+  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
+    <p class="sup">REMAO</p><h1 id="titulo">Account</h1></section>
+  <section class="seccion" style="padding-top:50px"><div class="contenedor" id="caja"></div></section>
+</main>
+<footer class="pie" id="pie"></footer>
+</body>
+</html>

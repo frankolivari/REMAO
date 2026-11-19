@@ -99,6 +99,10 @@ class Partidas:
     def sumar_bonus(self, usuario, n):
         return self.sumar_ag(usuario, n, 'bonus')
 
+    def cambiar_clave(self, usuario, nueva):
+        sal = secrets.token_hex(16)
+        self._q('update cuentas set hash=?, sal=? where usuario=?', (_hash(nueva, sal), sal, usuario))
+
     def es_gm(self, usuario):
         r = self._q('select gm from cuentas where usuario=?', (usuario,))
         return bool(r and r[0][0])
@@ -127,6 +131,14 @@ class Partidas:
 
     def borrar(self, usuario, pid):
         self._q('delete from personajes where usuario=? and id=?', (usuario, int(pid)))
+
+    def renombrar(self, pid, nuevo):
+        """Cambia el nombre del personaje pid (Angel Name Change Book). False si el nombre ya esta."""
+        try:
+            self._q('update personajes set nombre=? where id=?', (nuevo, int(pid)))
+        except sqlite3.IntegrityError:
+            return False
+        return True
 
     def buscar(self, nombre):
         """(usuario, id) del personaje que se llama asi (sin mayusculas), o None."""

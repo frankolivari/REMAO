@@ -59,7 +59,22 @@ def _filas(c):
             return [dict(r) for r in c.q('select id, item, orden, categoria, cant, precio, nuevo, hot, datos from mall')]
         except Exception:
             return []
-    return c._c(('mall_filas',), f)
+    def g():
+        filas = f()
+        ya = {r['id'] for r in filas}
+        for x in c.regla('mall_extra') or []:        # REMAO: lo agregado (REGLAS['mall_extra'], editable en el CMS)
+            try:
+                mid = int(x['id'])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if mid in ya:
+                continue
+            filas.append({'id': mid, 'item': int(x.get('item', 0)), 'orden': int(x.get('orden', mid)),
+                          'categoria': x.get('categoria', '特殊其他'), 'cant': int(x.get('cant', 1)),
+                          'precio': int(x.get('precio', 0)), 'nuevo': int(bool(x.get('nuevo'))),
+                          'hot': int(bool(x.get('hot'))), 'datos': x.get('datos') or {}})
+        return filas
+    return c._c(('mall_filas',), g)
 
 
 def entradas(c, ahora=None):
@@ -169,3 +184,32 @@ def vista_bolsa(c, p):
                 i[k] = x[k]
         out.append(i)
     return out
+
+
+# ---------------------------------------------------------------- lo que trae una caja (el panel del mall moderno)
+def drop_de(c, it):
+    """La tabla de drop que abre el objeto al usarlo (usar.py: 紅包 / 禮物 / 扭蛋 / 使用公式 26 -> 動態資料1;
+    計時道具 con 動態資料1 < 0 -> la caja -動態資料1), o 0."""
+    d = _items.datos(it)
+    cat, f, d1 = it.get('categoria') or '', d.get('使用公式') or '', _items._n(d.get('動態資料1'))
+    if cat in ('紅包', '禮物', '扭蛋') or f == '26':
+        return d1
+    if cat == '計時道具' and d1 < 0:
+        return -d1
+    return 0
+
+
+def contenido(c, item):
+    """{'todo', 'tiradas', 'items': [{info, cant, pct}]} de lo que trae el objeto, o None si no es una caja."""
+    it = c.item(int(item))
+    caja = _items.contenido_caja(c, drop_de(c, it)) if it else None
+    if not caja:
+        return None
+    out = []
+    for i, n, p in caja['items']:
+        info = _items.info(c, i)
+        if not info:
+            continue
+        pct = 100.0 if caja['todo'] else round(100.0 * p / caja['factor'], 2)
+        out.append({'info': dict(info, cant=n), 'cant': n, 'pct': pct})
+    return {'todo': caja['todo'], 'tiradas': list(caja['tiradas']), 'items': out}

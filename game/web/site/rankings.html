@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rankings · REMAO</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/site/site.css">
+<script type="module" src="/site/site.js"></script>
+<script type="module">
+  import { $, $$, api, esc, fmt, NUBE } from '/site/site.js';
+  $('#nubes').innerHTML = `<div style="position:absolute;left:8%;top:24%">${NUBE(200, 'flota')}</div><div style="position:absolute;right:4%;top:40%">${NUBE(240, 'flota lenta')}</div>`;
+  const TIPOS = { nivel: ['Level', 'Character', 'Class', 'Level'], riqueza: ['Wealth', 'Character', 'Class', 'Gold'],
+    logros: ['Achievements', 'Character', 'Class', 'Achievements'], gremios: ['Guilds', 'Guild', 'Leader', 'Members'] };
+  const medalla = (i) => (i < 3 ? `<span class="medalla m${i + 1}">${i + 1}</span>` : i + 1);
+  async function ver(tipo) {
+    $$('.pestanas button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tipo === tipo));
+    const [, a, b, c] = TIPOS[tipo];
+    const t = $('#tabla');
+    t.innerHTML = '<tr><td class="tenue">Loading…</td></tr>';
+    try {
+      const l = await api('/api/site/ranking?tipo=' + tipo);
+      const fila = (x, i) => tipo === 'gremios'
+        ? `<td class="pos">${medalla(i)}</td><td>${esc(x.nombre)} <span class="tenue chico">Lv ${x.nivel}</span></td><td>${esc(x.lider || '—')}</td><td class="der num">${fmt(x.miembros)}</td>`
+        : `<td class="pos">${medalla(i)}</td><td><b>${esc(x.nombre)}</b></td><td>${esc(x.clase_nombre || '')}</td>
+           <td class="der num">${tipo === 'riqueza' ? fmt(x.oro) : tipo === 'logros' ? fmt(x.logros) : `${x.nivel} <span class="tenue chico">· ${fmt(x.exp)} exp</span>`}</td>`;
+      t.innerHTML = `<thead><tr><th>#</th><th>${a}</th><th>${b}</th><th class="der">${c}</th></tr></thead>
+        <tbody>${l.length ? l.map((x, i) => `<tr>${fila(x, i)}</tr>`).join('') : '<tr><td colspan="4" class="tenue">Nobody here yet.</td></tr>'}</tbody>`;
+    } catch (e) { t.innerHTML = '<tr><td class="tenue">The rankings could not be loaded.</td></tr>'; }
+    history.replaceState(null, '', '#' + tipo);
+  }
+  $('#pestanas').innerHTML = Object.entries(TIPOS).map(([k, [n]]) => `<button data-tipo="${k}" role="tab">${n}</button>`).join('');
+  $$('.pestanas button').forEach((b) => (b.onclick = () => ver(b.dataset.tipo)));
+  ver(TIPOS[location.hash.slice(1)] ? location.hash.slice(1) : 'nivel');
+</script>
+</head>
+<body class="con-cielo">
+<a class="saltar" href="#contenido">Skip to content</a>
+<header class="cabecera" id="cabecera"></header>
+<main id="contenido">
+  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
+    <p class="sup">Hall of fame</p><h1>Rankings</h1><p>The strongest, richest and most accomplished angels of this server.</p></section>
+  <section class="seccion" style="padding-top:50px"><div class="contenedor" style="text-align:center">
+    <div class="pestanas" id="pestanas" role="tablist"></div>
+    <table class="tabla" id="tabla" style="text-align:left"></table>
+  </div></section>
+</main>
+<footer class="pie" id="pie"></footer>
+</body>
+</html>
