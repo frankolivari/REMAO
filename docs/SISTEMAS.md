@@ -46,7 +46,7 @@ No estan: `__DREAM_VIP` (moneda "Privilege" / Dream Mall), `__CARD`, `__JAPAN`, 
 | Tienda personal / carrito | sale.l / 3081, 13551, 57501 | tarjetas 6530-6553 | LEAVE_MARKET 83 (2) | **hecho** (con el comparador 57501); re/notas_tienda.md |
 | Amigos, lista negra, susurro | friend.l / 2301 (Alt+F) | — | — | **hecho** (sin salas de chat ni grupos: la UI de MAO no los usa) |
 | Correo | mail.l / 3201 (3205 / 3206 / 3207), 3281, 3291, 3351 | — | — | **hecho** (copias guardadas en el navegador; sin 3301 / 3331) |
-| Casamiento / diario de amor | friend.l / 59839, 59821, 59850, 59857, 59870 (marry.l es codigo muerto) | level.xml 愛情, objetos 4982-4989, 4993-4997, 4948 | MARRY 58 (10), conds 35 / 68 / 69 | **hecho** (el favor por jugar juntos es (h)); sin el grabado del diamante ni la llamada de pareja |
+| Casamiento / diario de amor | friend.l / 59839, 59821, 59850, 59857, 59870 (marry.l es codigo muerto) | level.xml 愛情, objetos 4982-4989, 4993-4997, 4948 | MARRY 58 (10), conds 35 / 68 / 69 | **hecho** (el favor por jugar juntos es (h)); grabado del diamante (4990 -> 4993, 58851, el anillo del conyuge (h)) y Love Call (6421 公式 18, 24250 / 948) |
 | Emotes | emotion.l / 3001, 3011 (Alt+N; Alt+1..0) | 表情卡 (64 objetos), othericon.xml | — | **hecho** |
 | Minijuegos | game01..04.l / 1011, 1101, 9011, 8001 | — | — | **no se abre en MAO**: el panel 12232 de amigos no tiene pestaña y ningun objeto [GAME] los habilita (re/notas_minijuegos_robot.md) |
 | Asistente automatico (robot) | robot.l / 14200 (Alt+R, Alt+D), game.so, autosupply.so | — | — | **hecho** en el cliente (combate, ayuda, volver a la ciudad, historial); sin el paseo por los NPC de la ciudad (comprar / vender / reparar) |
