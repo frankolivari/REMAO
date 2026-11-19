@@ -68,8 +68,10 @@ Bindings are saved per browser with the rest of the settings.
   backpack fills the next slot), the Gold Exchange (market sorted by rate, selling silver, Safe, how it works), the
   enhancement / gem / hammer dialogs (both items, the next +N, the chance as a bar, the cost), personal stalls (your
   own: click items to price them, sign, open / close; another player's: quantity steppers, total against your
-  silver, *Compare*), the Boss Book (search, kills per difficulty, 9 / 99 / 999 medals, loot per difficulty), Options
-  with Controls,
+  silver, *Compare*), the Boss Book (search, kills per difficulty, 9 / 99 / 999 medals, loot per difficulty), Star
+  Cores (astrolabe ring, storage, upgrade; divination with the five numerals, results and bingo; exchange recipes),
+  token exchanges (what each prize needs, quantity steppers, search), Repair (durability bars and costs), Angel Baby
+  (switches and skill slots per profile, Start / Stop, log), Options with Controls,
   enhancement inheritance; a loot feed and a level-up banner. The other windows use the original layouts inside the
   modern frame.
 - `Esc` closes the window on top (then the next one); with nothing open it opens Options.

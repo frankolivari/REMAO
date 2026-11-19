@@ -1271,3 +1271,103 @@ html.moderno .st-cant button { min-width: 24px; padding: 2px 6px; }
 .jb-med-c.si { opacity: 1; }
 .m-pestanas.chicas button { font-size: 12px; padding: 4px 8px; }
 .jb-botin { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 140px; overflow-y: auto; }
+
+/* ---- nucleos estelares */
+.sc { display: flex; flex-direction: column; gap: 10px; }
+.sc-cab { display: flex; align-items: center; gap: 10px; }
+.sc-cab .m-pestanas { flex: 1; }
+.sc-saldos { display: flex; gap: 6px; font: 700 12px var(--fuente); }
+.sc-saldos > span { display: inline-flex; align-items: center; gap: 4px; }
+.sc-i { width: 12px; height: 12px; display: inline-block; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.sc-i.poder { background: linear-gradient(#fff6b8, #f0b429); }
+.sc-i.frag { background: linear-gradient(#e0e7ff, #818cf8); }
+.sc h5 { margin: 0 0 6px; font: 700 10.5px var(--fuente); text-transform: uppercase; letter-spacing: .06em; color: var(--tenue); }
+.sc-casilla { position: relative; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--rgb-hondo2), .75); border: 1px solid var(--borde-suave); transition: transform .15s, border-color .15s; }
+.sc-casilla.chico { width: 36px; height: 36px; border-radius: 8px; }
+.sc-casilla img { max-width: 100%; max-height: 100%; cursor: grab; }
+.sc-casilla.chico img { max-width: 32px; max-height: 32px; }
+.sc-casilla.sobre { border-color: var(--acento); transform: scale(1.08); }
+.sc-casilla.buena { border-color: #60a5fa; box-shadow: 0 0 8px rgba(96, 165, 250, .35); }
+.sc-casilla.rara { border-color: #c084fc; box-shadow: 0 0 10px rgba(192, 132, 252, .45); }
+.sc-casilla.bloqueada { opacity: .45; font-size: 15px; border-style: dashed; }
+.sc-nv { position: absolute; right: 2px; bottom: 0; font: 800 10px var(--fuente); color: #ffe066; text-shadow: 0 1px 2px #000; }
+.sc-grilla { display: grid; gap: 4px; }
+.sc-grilla.g5 { grid-template-columns: repeat(5, 46px); }
+.sc-grilla.g10 { grid-template-columns: repeat(10, 36px); margin-bottom: 10px; }
+.sc-astro { display: grid; grid-template-columns: 330px 1fr; gap: 16px; }
+.sc-anillo { position: relative; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 180, 41, .14) 0, rgba(var(--rgb-hondo2), .5) 55%, transparent 72%),
+              repeating-conic-gradient(from 0deg, rgba(255,255,255,.04) 0 6deg, transparent 6deg 45deg); border: 1px solid var(--borde-suave); }
+.sc-anillo::before { content: ''; position: absolute; inset: 18%; border-radius: 50%; border: 1px dashed rgba(255, 224, 102, .3); }
+.sc-pos { position: absolute; transform: translate(-50%, -50%); }
+.sc-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; font-size: 11px; }
+.sc-centro b { font: 800 26px var(--fuente); color: #ffe066; text-shadow: 0 0 14px rgba(240, 180, 41, .55); }
+.sc-lado { display: flex; flex-direction: column; gap: 12px; }
+.sc-mejora { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.sc-mejora-txt { display: flex; flex-direction: column; font-size: 12px; gap: 1px; }
+.sc-adiv { display: flex; flex-direction: column; gap: 10px; }
+.sc-romanos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+html.moderno .sc-romano { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 4px; height: auto; background: rgba(var(--rgb-hondo2), .7); border: 1px solid var(--borde-suave); }
+.sc-romano b { font: 800 18px var(--fuente); font-family: Georgia, serif; }
+.sc-romano span { font-size: 10.5px; color: var(--tenue); }
+.sc-romano em { position: absolute; top: 2px; right: 4px; font: 800 10px var(--fuente); color: #4ade80; font-style: normal; }
+html.moderno .sc-romano.actual { border-color: #ffe066; box-shadow: 0 0 12px rgba(255, 224, 102, .35); background: rgba(240, 180, 41, .16); }
+html.moderno .sc-romano.dorada { background: linear-gradient(rgba(240, 180, 41, .35), rgba(183, 121, 31, .3)); }
+.sc-acciones { display: flex; gap: 6px; align-items: center; }
+.sc-dos { display: grid; grid-template-columns: auto 1fr; gap: 16px; }
+.sc-tablero { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; margin-bottom: 6px; }
+.sc-carta { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; opacity: .55; border: 1px solid var(--borde-suave); }
+.sc-carta.abierta { opacity: 1; border-color: #ffe066; }
+.sc-carta img { width: 100%; height: 100%; object-fit: contain; }
+.sc-lineas { font-size: 11.5px; display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; max-height: 110px; overflow-y: auto; }
+.sc-lineas .lista { color: #4ade80; } .sc-lineas .cobrada { opacity: .4; text-decoration: line-through; }
+.sc-bingo .fila { display: flex; flex-wrap: wrap; gap: 4px; }
+.sc-canje { display: flex; flex-direction: column; gap: 8px; }
+.sc-recetas { display: flex; flex-direction: column; gap: 4px; max-height: 420px; overflow-y: auto; }
+.sc-receta { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 10px; background: rgba(var(--rgb-hondo2), .45); }
+.sc-receta.falta { opacity: .6; }
+.sc-mats { display: flex; gap: 4px; flex-wrap: wrap; }
+.sc-mini { position: relative; width: 38px; height: 38px; border-radius: 8px; background: rgba(var(--rgb-hondo2), .75); border: 1px solid var(--borde-suave); display: flex; align-items: center; justify-content: center; }
+.sc-mini img { max-width: 34px; max-height: 34px; }
+.sc-mini span { position: absolute; right: 1px; bottom: -1px; font: 800 10px var(--fuente); text-shadow: 0 1px 2px #000; }
+.sc-mini em { position: absolute; left: 2px; top: 0; font: 800 9px var(--fuente); color: #ffe066; font-style: normal; text-shadow: 0 1px 2px #000; }
+.sc-receta .espacio { flex: 1; }
+.sc-prod { width: 150px; font-size: 12.5px; font-weight: 600; }
+
+/* ---- canje */
+.cj { display: flex; flex-direction: column; gap: 8px; }
+.cj-filtros { display: flex; gap: 10px; align-items: center; } .cj-filtros .mm-buscar { flex: 1; }
+.cj-solo { display: flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.cj-lista { display: flex; flex-direction: column; gap: 3px; max-height: 400px; overflow-y: auto; }
+.cj-fila { display: flex; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 10px; background: rgba(var(--rgb-hondo2), .45); border: 1px solid transparent; }
+.cj-fila.no { opacity: .6; }
+.cj-fila.sel { border-color: var(--acento); }
+.cj-txt { flex: 1; min-width: 0; font-size: 12.5px; }
+.cj-pide { font-size: 11px; margin-top: 2px; }
+.cj-ficha { display: inline-block; padding: 0 6px; margin: 1px 2px 0 0; border-radius: 999px; background: rgba(74, 222, 128, .15); color: #bbf7d0; }
+.cj-ficha.falta { background: rgba(239, 68, 68, .15); color: #fca5a5; }
+.cj-falta { color: #fca5a5; }
+.rp-dur { display: flex; align-items: center; gap: 6px; font-size: 11px; margin-top: 3px; } .rp-dur .rf-tasa-barra { height: 6px; max-width: 160px; }
+
+/* ---- angel baby */
+.rb { display: flex; flex-direction: column; gap: 10px; }
+.rb-cab { display: flex; align-items: center; gap: 8px; }
+.rb-estado { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(var(--rgb-hondo2), .7); }
+.rb-estado.on { background: rgba(74, 222, 128, .2); color: #bbf7d0; }
+.rb-sec { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+.rb-sec p { margin: 0; }
+.rb-sec .fila { display: flex; align-items: center; gap: 8px; }
+.rb-op { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rb-op > span { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.rb-num { width: 46px; text-align: center; padding: 2px 4px; }
+.rb-txt { width: 120px; padding: 2px 6px; }
+.rb-linea { display: flex; align-items: center; gap: 5px; }
+.rb-habs { display: flex; gap: 12px; }
+.rb-hab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--tenue); width: 70px; text-align: center; }
+.rb-hab img { width: 36px; height: 36px; }
+.sc-casilla.vacia { border-style: dashed; }
+.rb-aux { display: flex; flex-wrap: wrap; gap: 4px; }
+.rb-auxi { width: 36px; height: 36px; border-radius: 8px; cursor: pointer; border: 1px solid var(--borde-suave); display: flex; align-items: center; justify-content: center; }
+.rb-auxi img { width: 32px; height: 32px; }
+.rb-log { max-height: 320px; overflow-y: auto; font: 11.5px/1.5 ui-monospace, monospace; background: rgba(0,0,0,.2); border-radius: 8px; padding: 6px 8px; }

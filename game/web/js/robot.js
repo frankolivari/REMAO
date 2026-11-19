@@ -16,7 +16,8 @@ import { E, avisar, aviso } from './state.js';
 import { mandar } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoItem } from './graphics.js';
-import { tip, usarItem } from './ui.js';
+import { tip, usarItem, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 import { infoGrupo, lanzar, iconoHab } from './skills.js';
 import { irA } from './scene.js';
 
@@ -143,6 +144,7 @@ function casillaHab(k) {
 }
 function RobotWnd() {
   const R = E.robot;
+  if (R.abierta && esModerno()) return html`<${RobotM} />`;
   if (!UI.listo || !R.abierta) return null;
   const tab = (t) => ({ check: R.tab === t, clic: () => { R.tab = t; avisar(); } });
   const pag = (t) => (R.tab === t ? { mostrar: true } : { oculto: true });
@@ -193,5 +195,76 @@ function RobotWnd() {
     59777: { clic: () => { const f = E.ficha || {}; log(`${f.nombre || ''} Lv ${E.barras.nivel || 1} · HP ${E.barras.hp}/${E.barras.hp_max} · MP ${E.barras.mp}/${E.barras.mp_max}`); } },
   };
   return html`<${Wnd} id=${14200} clave="robot" x=${200} y=${100} arrastrable=${true} cerrar=${() => { guardar(); R.abierta = false; avisar(); }} b=${b} />`;
+}
+
+// ------------------------------------------------------------------ la interfaz moderna
+// Las mismas opciones (el mismo A, guardado por perfil) como interruptores y numeros, con las casillas de habilidad
+// donde se suelta una habilidad de la ventana de habilidades o de la barra; arriba Start / Stop y el perfil.
+function Interruptor({ k, children, extra }) {
+  return html`<label class="rb-op"><input type="checkbox" checked=${!!A[k]} onChange=${() => { poner(k, !A[k]); if (extra) extra(); }} /><span>${children}</span></label>`;
+}
+function Num({ k, max, suf }) {
+  return html`<input class="rb-num" value=${A[k]} onKeyDown=${(ev) => ev.stopPropagation()}
+    onInput=${(ev) => { A[k] = Math.max(0, Math.min(max, parseInt(ev.target.value, 10) || 0)); guardar(); }} />${suf ? html`<span class="tenue">${suf}</span>` : ''}`;
+}
+function Hab({ k, titulo }) {
+  const x = A[k] != null ? infoGrupo(A[k]) : null;
+  return html`<div class="rb-hab"><div class=${'sc-casilla' + (x ? '' : ' vacia')} onDragOver=${(ev) => ev.preventDefault()}
+      onDrop=${(ev) => { ev.preventDefault(); const g = ev.dataTransfer.getData('text/x-grupo'); if (g !== '') poner(k, +g); }}
+      onContextMenu=${(ev) => { ev.preventDefault(); poner(k, null); }}
+      onMouseMove=${(ev) => tip(ev, x ? `${x.nombre} (right click: clear)` : 'Drag a skill here from the skill window or the hotbar.')} onMouseLeave=${() => tip(null)}>
+    ${x ? html`<img src=${iconoHab(x.icono)} draggable="false" />` : html`<span class="dc-vacio">+</span>`}</div><span>${titulo}</span></div>`;
+}
+const PEST_R = [[959, 'Combat'], [24600, 'Support'], [10054, 'Supply'], [14300, 'Log']];
+function RobotM() {
+  const R = E.robot;
+  const tp = A.tp ? bolsa().find((x) => x && x.id === A.tp) : null;
+  const cerrar = () => { guardar(); R.abierta = false; avisar(); };
+  let cuerpo;
+  if (R.tab === 959) cuerpo = html`<div class="rb-sec">
+      <${Interruptor} k="autoataque" extra=${() => { if (A.autoataque) fijarCentro(); }}>Hunt around a center point, within <${Num} k="area" max=${99} suf="tiles" /></${Interruptor}>
+      <div class="fila"><button class="secundario chico" onClick=${() => { fijarCentro(); log('The center point of the search has been set.'); }}>Set center here (Alt+C)</button>
+        <span class="tenue chico-txt">${R.centro ? `Center: ${Math.round(R.centro.x)}, ${Math.round(R.centro.y)}` : 'No center set'}</span></div>
+      <div class="rb-habs"><${Hab} k="s1" titulo="Opening skill" /><${Hab} k="s2" titulo="Main skill" /><${Hab} k="ssp" titulo="SP skill" /><${Hab} k="sarea" titulo="Area skill" /></div>
+      <div class="rb-linea">Use the area skill with at least <${Num} k="nArea" max=${20} suf="enemies" /></div>
+      <${Interruptor} k="mpOn">Keep MP above <${Num} k="mp" max=${100} suf="%" /> (basic attacks below it)</${Interruptor}>
+      <${Interruptor} k="distancia">Keep distance (ranged classes)</${Interruptor}>
+      <${Interruptor} k="jefes">Don't attack bosses</${Interruptor}>
+      <${Interruptor} k="revivir">Revive in town when I die</${Interruptor}></div>`;
+  else if (R.tab === 24600) cuerpo = html`<div class="rb-sec">
+      <${Interruptor} k="auxOn">Keep my buffs up</${Interruptor}>
+      <div class="rb-aux">${A.aux.map((g) => { const x = infoGrupo(g);
+        return html`<div class="rb-auxi" title=${(x ? x.nombre : g) + ' (click: remove)'} onClick=${() => poner('aux', A.aux.filter((y) => y !== g))}>
+          ${x ? html`<img src=${iconoHab(x.icono)} />` : g}</div>`; })}
+        <div class="sc-casilla chico vacia" title="Drop a buff skill here" onDragOver=${(ev) => ev.preventDefault()}
+          onDrop=${(ev) => { ev.preventDefault(); const g = +ev.dataTransfer.getData('text/x-grupo'); if (g && !A.aux.includes(g)) poner('aux', [...A.aux, g]); }}><span class="dc-vacio">+</span></div></div>
+      <${Interruptor} k="seguir">Follow <input class="rb-txt" value=${A.seguirA} placeholder="player name" onKeyDown=${(ev) => ev.stopPropagation()}
+        onInput=${(ev) => { A.seguirA = ev.target.value.slice(0, 12); guardar(); }} /></${Interruptor}>
+      <${Interruptor} k="curar">Heal teammates under <${Num} k="curarPct" max=${100} suf="% HP" /></${Interruptor}>
+      <div class="rb-habs"><${Hab} k="curarHab" titulo="Healing skill" /></div>
+      <${Interruptor} k="soloSeguido">Only heal the player I follow</${Interruptor}>
+      <${Interruptor} k="recoger">Recall my pet when HP <${Num} k="rHp" max=${100} suf="%" />, satiety <${Num} k="rSac" max=${100} /> or closeness <${Num} k="rIni" max=${100} /></${Interruptor}></div>`;
+  else if (R.tab === 10054) cuerpo = html`<div class="rb-sec">
+      <p class="tenue chico-txt">Go back to town with a teleport item when:</p>
+      <${Interruptor} k="volverPots">I run out of the potions I auto-drink</${Interruptor}>
+      <${Interruptor} k="volverRoto">My equipment is broken</${Interruptor}>
+      <${Interruptor} k="volverHuecos">My backpack has <${Num} k="huecos" max=${50} suf="free slots or fewer" /></${Interruptor}>
+      <div class="rb-habs"><div class="rb-hab"><div class=${'sc-casilla' + (tp ? '' : ' vacia')} onDragOver=${(ev) => ev.preventDefault()}
+          onDrop=${(ev) => { ev.preventDefault(); const it = +ev.dataTransfer.getData('text/x-item'); if (it) poner('tp', it); }}
+          onContextMenu=${(ev) => { ev.preventDefault(); poner('tp', null); }} title="Drag a teleport item from your backpack (right click: clear)">
+        ${tp ? html`<img src=${iconoItem(tp.icono)} />` : html`<span class="dc-vacio">+</span>`}</div><span>Teleport item</span></div></div>
+      <p class="tenue chico-txt">Walking around the town's NPCs to buy, sell and repair is not part of REMAO's Angel Baby yet.</p></div>`;
+  else cuerpo = html`<div class="rb-sec"><div class="rb-log">${R.log.map((t) => html`<div>${t}</div>`)}${!R.log.length ? html`<div class="tenue">Nothing yet.</div>` : ''}</div>
+      <div class="fila"><button class="secundario chico" onClick=${() => { const f = E.ficha || {}; log(`${f.nombre || ''} Lv ${E.barras.nivel || 1} · HP ${E.barras.hp}/${E.barras.hp_max} · MP ${E.barras.mp}/${E.barras.mp_max}`); }}>Note my status</button>
+        <button class="secundario chico" onClick=${() => { R.log = []; avisar(); }}>Clear</button></div></div>`;
+  return html`<${Ventana} id="robot_m" clase="robot" titulo="Angel Baby" ancho=${440} x0=${200} y0=${100} cerrar=${cerrar}>
+    <div class="rb">
+      <div class="rb-cab"><button class=${R.corre ? 'peligro' : 'principal'} onClick=${alternarRobot}>${R.corre ? '■ Stop (Alt+D)' : '▶ Start (Alt+D)'}</button>
+        <span class=${'rb-estado' + (R.corre ? ' on' : '')}>${R.corre ? 'Running' : 'Idle'}</span><span class="espacio"></span>
+        <div class="seg">${[1, 2, 3].map((n) => html`<button class=${R.perfil === n ? 'activo' : 'secundario'} onClick=${() => { guardar(); R.perfil = n; cargar(); avisar(); }}>Profile ${n}</button>`)}</div></div>
+      <div class="m-pestanas">${PEST_R.map(([t, n]) => html`<button class=${R.tab === t ? 'activa' : ''} onClick=${() => { R.tab = t; avisar(); }}>${n}</button>`)}</div>
+      ${cuerpo}
+    </div>
+  </${Ventana}>`;
 }
 export { RobotWnd };

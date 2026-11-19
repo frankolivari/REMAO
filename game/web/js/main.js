@@ -121,3 +121,5 @@ window.__fx = FX;           // idem (los efectos de magic.so)
 window.__descomp = abrirDescomp;
 window.__oro = abrirOro;
 window.__jefes = abrirJefes;
+window.__estrellas = abrirEstrellas;
+window.__robot = abrirRobot;

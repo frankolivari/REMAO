@@ -9,7 +9,8 @@ import { E, avisar, aviso } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI, color } from './wnd.js';
 import { iconoItem } from './graphics.js';
-import { tip, tipItem, Texto } from './ui.js';
+import { tip, tipItem, Texto, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 E.canje = null;
@@ -44,8 +45,45 @@ function Fila({ f, sel, w, onClick, cant }) {
   </div>`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// La lista de premios con lo que pide cada uno (las fichas que faltan en rojo), cuantas veces se puede, un selector de
+// cantidad, buscar y "solo los que puedo"; Exchange confirma en la misma ventana con el resumen.
+function CanjeM() {
+  const m = E.canje, u = E.canjeUI;
+  const [busca, setBusca] = useState('');
+  const q = busca.trim().toLowerCase();
+  const filas = m.filas.filter((f) => (!u.solo || f.max > 0) && (!q || f.premio.nombre.toLowerCase().includes(q)));
+  const elegidas = m.filas.filter((f) => (u.cant[f.id] || 0) > 0);
+  const poner = (f, n) => { u.cant[f.id] = Math.max(0, Math.min(f.max, n)); avisar(); };
+  const pide = (f) => { const p = f.pide || {};
+    return p.fichas ? html`<span class="tenue">${p.titulo}</span> ${p.fichas.map((x) => html`<span class=${'cj-ficha' + (x.tiene ? '' : ' falta')}>${x.nombre}</span>`)}`
+      : html`<span class=${p.alcanza ? 'tenue' : 'cj-falta'}><${Texto} t=${p.texto || ''} /></span>`; };
+  return html`<${Ventana} id="canje_m" clase="exchange" titulo="Exchange" ancho=${520} x0=${120} y0=${100} cerrar=${cerrar}>
+    <div class="cj">
+      <div class="fila cj-filtros"><input class="mm-buscar" placeholder="Search prizes" value=${busca} onInput=${(ev) => setBusca(ev.target.value)} onKeyDown=${(ev) => ev.stopPropagation()} />
+        <label class="cj-solo"><input type="checkbox" checked=${u.solo} onChange=${() => { u.solo = !u.solo; avisar(); }} /> Only what I can get</label></div>
+      <div class="cj-lista">${filas.map((f) => { const n = u.cant[f.id] || 0;
+        return html`<div key=${f.id} class=${'cj-fila' + (f.max > 0 ? '' : ' no') + (n ? ' sel' : '')}>
+          <div class="st-icono" onMouseMove=${(ev) => tip(ev, tipFila(f))} onMouseLeave=${() => tip(null)}>
+            <img src=${iconoItem(f.premio.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${f.cant > 1 ? html`<span class="cant">${f.cant}</span>` : ''}</div>
+          <div class="cj-txt"><b>${f.premio.nombre}</b><div class="cj-pide">${pide(f)}</div></div>
+          ${f.max > 0 ? html`<div class="st-cant"><button class="secundario chico" disabled=${!n} onClick=${() => poner(f, n - 1)}>−</button>
+              <input value=${n} onInput=${(ev) => poner(f, parseInt(ev.target.value, 10) || 0)} onKeyDown=${(ev) => ev.stopPropagation()} />
+              <button class="secundario chico" disabled=${n >= f.max} onClick=${() => poner(f, n + 1)}>+</button>
+              <span class="tenue chico-txt">/ ${f.max}</span></div>` : html`<span class="tenue chico-txt">not yet</span>`}</div>`; })}
+        ${!filas.length ? html`<div class="tenue pm-vacio">Nothing to show.</div>` : ''}</div>
+      ${u.confirma ? html`<div class="dc-conf"><span>Exchange for ${elegidas.map((f) => `${u.cant[f.id]} × ${f.premio.nombre}`).join(', ')}?</span>
+          <button class="secundario chico" onClick=${() => { u.confirma = false; avisar(); }}>No</button>
+          <button class="principal chico" onClick=${() => { mandar({ t: 'canje', filas: elegidas.map((f) => ({ id: f.id, n: u.cant[f.id] })) }); cerrar(); }}>Exchange</button></div>`
+        : html`<div class="sm-pie"><span class="tm-oro chico"><i></i>${(E.barras.oro ?? m.oro ?? 0).toLocaleString('en-US')}</span><span class="espacio"></span>
+          <button class="principal" disabled=${!elegidas.length} onClick=${() => { u.confirma = true; avisar(); }}>Exchange${elegidas.length ? ` (${elegidas.length})` : ''}</button></div>`}
+    </div>
+  </${Ventana}>`;
+}
+
 export function CanjeWnd() {
   const m = E.canje;
+  if (m && esModerno()) return html`<${CanjeM} />`;
   if (!UI.listo || !m) return null;
   const u = E.canjeUI;
   const filas = m.filas.filter((f) => !u.solo || f.max > 0);

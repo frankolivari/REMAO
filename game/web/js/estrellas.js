@@ -6,12 +6,14 @@
 // = 0x16 [109][b], el canje = 0x14E y la confirmacion 70066. Iconos: 100300 + carta (bingo cerrado 100200 + carta),
 // marco 100025 (Good) / 100026 (Rare). Ver game/server/estrellas.py.
 import { h } from 'preact';
+import { useState } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoUI } from './graphics.js';
-import { tip } from './ui.js';
+import { tip, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 const FRAG = 99901;
@@ -83,6 +85,7 @@ function suficiente(rec, e) {
 
 export function EstrellasWnd() {
   const w = E.estWnd, e = E.est;
+  if (w && e && esModerno()) return html`<${EstrellasM} />`;
   if (!UI.listo || !w || !e) return null;
   const cat = E.estCat;
   const cerrar = () => { if (w.conf) cmd(21); E.estWnd = null; tip(null); avisar(); };
@@ -179,4 +182,118 @@ export function EstrellasWnd() {
       70067: { texto: w.conf },
       70068: { clic: () => { cmd(20); w.conf = null; avisar(); } },
       70069: { clic: () => { cmd(21); w.conf = null; avisar(); } } }} />` : ''}`;
+}
+
+// ------------------------------------------------------------------ la interfaz moderna
+// Tres pestañas: Astrolabe (las 8 casillas en anillo alrededor del poder estelar, el almacen y la mesa de mejora),
+// Divination (los cinco romanos con su precio, la tirada dorada, auto y convertir; la zona temporal, el almacen y el
+// bingo) y Exchange (las recetas con sus materiales; las que no alcanzan, apagadas). Se arrastra entre casillas igual
+// que en la clasica (los mismos movimientos 0x14D) y el clic derecho devuelve el nucleo.
+const ROMANO = ['I', 'II', 'III', 'IV', 'V'];
+function Nucleo({ tipo, i, x, derecho, bloqueada, chico }) {
+  const [sobre, setSobre] = useState(false);
+  const soltar = (ev) => {
+    ev.preventDefault(); setSobre(false);
+    const d = ev.dataTransfer.getData('text/x-estrella');
+    if (!d) return;
+    const [t0, i0] = d.split(':').map(Number);
+    const ac = MOV[`${t0}>${tipo}`];
+    if (ac && !(t0 === tipo && i0 === i)) mandar({ t: 'estrellas', mover: [ac, i0, i] });
+  };
+  if (bloqueada) return html`<div class=${'sc-casilla bloqueada' + (chico ? ' chico' : '')} title="The level is not high enough and cannot be opened.">🔒</div>`;
+  const r = x ? rango(x) : 0;
+  return html`<div class=${'sc-casilla' + (chico ? ' chico' : '') + (sobre ? ' sobre' : '') + (r >= 5 ? ' rara' : r >= 3 ? ' buena' : '')}
+      onDragOver=${(ev) => { ev.preventDefault(); setSobre(true); }} onDragLeave=${() => setSobre(false)} onDrop=${soltar}
+      onContextMenu=${(ev) => { ev.preventDefault(); if (x && derecho) derecho(); }}>
+    ${x ? html`<img src=${iconoUI(100300 + carta(x))} draggable="true" onDragStart=${(ev) => { tip(null); ev.dataTransfer.setData('text/x-estrella', `${tipo}:${i}`); }}
+        onMouseMove=${(ev) => tip(ev, html`<div style="white-space:pre-line">${tipCarta(x)}${derecho ? html`<div class="tenue">Right click: back to storage</div>` : ''}</div>`)}
+        onMouseLeave=${() => tip(null)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
+      ${x !== FRAG ? html`<span class="sc-nv">${nivel(x)}</span>` : ''}` : ''}</div>`;
+}
+const Almacen = ({ e }) => html`<section><h5>Storage</h5><div class="sc-grilla g5">${Array.from({ length: 10 }, (_, i) =>
+  html`<${Nucleo} tipo=${2} i=${i + 1} x=${e.alm[i]} />`)}</div></section>`;
+
+function Astrolabio({ e }) {
+  const cat = E.estCat, m = e.mejora, cm = cat && m ? cat.cartas[m] : null;
+  return html`<div class="sc-astro">
+    <div class="sc-anillo">${Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      return html`<div class="sc-pos" style=${`left:${50 + 40 * Math.cos(a)}%;top:${50 + 40 * Math.sin(a)}%`}>
+        <${Nucleo} tipo=${3} i=${i + 1} x=${e.astro[i]} bloqueada=${i >= e.abiertas}
+          derecho=${() => mandar({ t: 'estrellas', mover: [6, i + 1, -1] })} /></div>`; })}
+      <div class="sc-centro"><span class="tenue">Star power</span><b>${(e.poder || 0).toLocaleString('en-US')}</b>
+        <span class="tenue chico-txt">${e.abiertas} / 8 open</span></div></div>
+    <div class="sc-lado"><${Almacen} e=${e} />
+      <section><h5>Upgrade</h5><div class="sc-mejora"><${Nucleo} tipo=${4} i=${1} x=${m} derecho=${() => mandar({ t: 'estrellas', mover: [8, 1, -1] })} />
+        <div class="sc-mejora-txt">${cm ? html`<b>${cm.nombre}</b><span>Lv ${cm.nivel}${cm.nivel >= 10 ? ' (max)' : ''}</span>
+            ${cm.props.map(([n, v]) => html`<span class="verde">${n} +${v}</span>`)}
+            ${cm.nivel < 10 ? html`<span class="tenue">${llenar(T(3940), cm.sube).trim()}</span>` : ''}`
+          : html`<span class="tenue">Drag a core here to level it up with star power.</span>`}</div></div>
+        <button class="principal" disabled=${!m || !cm || cm.nivel >= 10} onClick=${() => cmd(12)}>Upgrade</button></section>
+      <p class="tenue chico-txt">Cores on the astrolabe add their stats to yours. More slots open as you level up.</p>
+    </div></div>`;
+}
+
+function Adivinar({ e }) {
+  const cat = E.estCat, bg = e.bingo;
+  return html`<div class="sc-adiv">
+    <div class="sc-romanos">${ROMANO.map((r, j) => {
+      const k = j + 1, activo = !e.auto && (k === e.nivel || e.extras[k - 1] > 0), lot = cat && cat.loterias[k];
+      return html`<button class=${'sc-romano' + (k === e.nivel ? ' actual' : '')} disabled=${!activo} onClick=${() => cmd(k)}>
+        <b>${r}</b><span>${lot ? `${lot.costo.toLocaleString('en-US')} ${lot.moneda === 9 ? 'AG' : ''}` : ''}</span>
+        ${e.extras[k - 1] > 0 ? html`<em>+${e.extras[k - 1]}</em>` : ''}</button>`; })}
+      <button class="sc-romano dorada" disabled=${!!e.auto} onClick=${() => cmd(101)} title="A golden draw: a chance to jump to V"><b>★</b><span>25 AG</span></button></div>
+    <div class="fila sc-acciones"><span class="tenue chico-txt">Each draw may raise the numeral; a miss sends it back to I.</span><span class="espacio"></span>
+      <button class=${e.auto ? 'activo' : 'secundario'} onClick=${() => cmd(13)}>${e.auto ? 'Stop auto' : 'Auto'}</button>
+      <button class="secundario" onClick=${() => cmd(15)} title="Turn every core in the results into star power">Convert all</button></div>
+    <div class="sc-dos">
+      <section><h5>Results</h5><div class="sc-grilla g10">${Array.from({ length: 20 }, (_, i) =>
+        html`<${Nucleo} chico=${true} tipo=${1} i=${i + 1} x=${e.temp[i]} derecho=${() => mandar({ t: 'estrellas', mover: [1, i + 1, -1] })} />`)}</div>
+        <${Almacen} e=${e} /></section>
+      <section class="sc-bingo"><h5>Bingo</h5>
+        <div class="sc-tablero">${Array.from({ length: 9 }, (_, i) => { const v = bg.cartas[i];
+          return html`<div class=${'sc-carta' + (bg.abiertas[i] ? ' abierta' : '')} title=${cat && cat.cartas[10001 + v * 100] ? cat.cartas[10001 + v * 100].nombre.replace(/^\S+ /, '') : ''}>
+            <img src=${iconoUI((bg.abiertas[i] ? 100300 : 100200) + v)} /></div>`; })}</div>
+        <div class="sc-lineas">${(cat ? cat.bingo : []).map(([n, t, c]) => html`<div class=${bg.cobradas.includes(n) ? 'cobrada' : bg.lineas >= n ? 'lista' : ''}>
+          <b>${n}</b> line${n > 1 ? 's' : ''}: ${(cat.premios && cat.premios[t]) || t} ×${c}</div>`)}</div>
+        <div class="fila"><button class="principal chico" onClick=${() => cmd(16)}>Receive</button>
+          <button class="secundario chico" onClick=${() => cmd(17)} title="Open a random card for 3 AG">Open one (3 AG)</button>
+          <button class="secundario chico" onClick=${() => cmd(18)}>New board</button></div></section>
+    </div></div>`;
+}
+
+function Canje({ e, w }) {
+  const cat = E.estCat;
+  const grupos = [1, 2].filter((g) => cat && cat.canje[g] && cat.canje[g].length);
+  const lista = (cat && cat.canje[w.grupo]) || [];
+  const nombreGrupo = (g) => { const p = cat.canje[g][0]; const c = p && cat.cartas[p.producto]; return c ? `${c.nombre.split(' ')[0]} cores` : `Set ${g}`; };
+  const icono = (x, n, prod) => html`<div class="sc-mini" onMouseMove=${(ev) => tip(ev, html`<div style="white-space:pre-line">${tipCarta(x)}</div>`)} onMouseLeave=${() => tip(null)}>
+    <img src=${iconoUI(100300 + carta(x))} />${n > 1 ? html`<span>×${n}</span>` : ''}${x !== FRAG && !prod ? html`<em>${nivel(x)}+</em>` : ''}</div>`;
+  return html`<div class="sc-canje">
+    <div class="seg">${grupos.map((g) => html`<button class=${w.grupo === g ? 'activo' : 'secundario'} onClick=${() => { w.grupo = g; avisar(); }}>${nombreGrupo(g)}</button>`)}</div>
+    <div class="sc-recetas">${lista.map((rec, r) => { const ok = suficiente(rec, e);
+      return html`<div class=${'sc-receta' + (ok ? '' : ' falta')}>${icono(rec.producto, 1, true)}
+        <span class="sc-prod">${(cat.cartas[rec.producto] || {}).nombre || ''}</span><span class="rf-flecha">⇐</span>
+        <div class="sc-mats">${rec.materiales.map(([x, n]) => icono(x, n))}</div><span class="espacio"></span>
+        <button class=${ok ? 'principal chico' : 'secundario chico'} disabled=${!ok || !!w.conf} onClick=${() => mandar({ t: 'estrellas', canje: [w.grupo, r + 1] })}>Get</button></div>`; })}</div>
+  </div>`;
+}
+
+function EstrellasM() {
+  const w = E.estWnd, e = E.est;
+  const cerrar = () => { if (w.conf) cmd(21); E.estWnd = null; tip(null); avisar(); };
+  const P = w.pag === 4 ? 1 : w.pag;
+  const ir = (n) => () => { w.pag = n; avisar(); };
+  return html`<${Ventana} id="estrellas_m" clase="stars" titulo="Star Cores" ancho=${700} x0=${Math.max(10, innerWidth / 2 - 350)} y0=${90} cerrar=${cerrar}>
+    <div class="sc">
+      <div class="sc-cab"><div class="m-pestanas">${[[1, 'Astrolabe'], [2, 'Divination'], [3, 'Exchange']].map(([n, t]) => html`<button class=${P === n ? 'activa' : ''} onClick=${ir(n)}>${t}</button>`)}</div>
+        <div class="sc-saldos"><span title="Star power"><i class="sc-i poder"></i>${(e.poder || 0).toLocaleString('en-US')}</span>
+          <span title="Star fragments"><i class="sc-i frag"></i>${e.frag}</span>
+          <span class="tm-oro chico"><i></i>${(e.oro || 0).toLocaleString('en-US')}</span><span class="ox-ag"><i></i>${(e.ag || 0).toLocaleString('en-US')}</span></div></div>
+      ${P === 1 ? html`<${Astrolabio} e=${e} />` : P === 2 ? html`<${Adivinar} e=${e} />` : html`<${Canje} e=${e} w=${w} />`}
+      ${w.conf ? html`<div class="dc-conf"><span style="white-space:pre-line">${w.conf}</span>
+        <button class="secundario chico" onClick=${() => { cmd(21); w.conf = null; avisar(); }}>No</button>
+        <button class="principal chico" onClick=${() => { cmd(20); w.conf = null; avisar(); }}>Exchange</button></div>` : ''}
+    </div>
+  </${Ventana}>`;
 }
