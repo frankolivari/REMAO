@@ -254,6 +254,19 @@ function crear(h, seq, x, y, z) {
   if (seq) info(seq);
   return o.h;
 }
+// la luz de un personaje (N10a..N10f sobre alguien: Magic000_Light del escudo de luz, subir de nivel): un objeto sin
+// dibujo atado a el que lleva la luz
+const LUZ = new Map();
+function luzDe(d, crearla = true) {
+  const e = ent(d);
+  if (!e) return null;
+  const v = OBJ.get(LUZ.get(d));
+  if (v || !crearla) return v || null;
+  const p = pos(d), hd = crear(null, 0, p.x, p.y, Math.round(altura(d) / 2)), o = OBJ.get(hd);
+  atar(o, d, 3);
+  LUZ.set(d, hd);
+  return o;
+}
 function borrar(hd) { const o = OBJ.get(hd); if (o) ULT.set(hd, { x: o.x, y: o.y, z: o.z }); OBJ.delete(hd); }
 // flags: 1 lo sigue, 2 muere con el (las estelas del Fire Bird)
 function atar(o, dueno, flags) {
@@ -365,10 +378,10 @@ const NAT = {
   0x103: (h, o, seq, d, cb) => { const v = OBJ.get(o); if (v) v.choque = { seq, d, cb: String(cb), s: h.s }; },
   0x110: (h, a, b) => { TGT.set(a, b); },
   // luz: un brillo alrededor del objeto (tamano N10e, intensidad 0..32 con N10a)
-  0x10a: (h, o, de, a, dur) => { const v = OBJ.get(o); if (v) { v.luz = de; v.tw = v.tw.filter((t) => t.k !== 'luz'); v.tw.push({ k: 'luz', de, a, dur: Math.max(1, dur), t: 0 }); } },
-  0x10d: (h, o, si) => { const v = OBJ.get(o); if (v) v.luzSi = si; },
-  0x10e: (h, o, n) => { const v = OBJ.get(o); if (v) v.luzR = n; },
-  0x10f: (h, o, n) => { const v = OBJ.get(o); if (v) v.luz = n; },
+  0x10a: (h, o, de, a, dur) => { const v = OBJ.get(o) || luzDe(o); if (v) { v.luz = de; v.tw = v.tw.filter((t) => t.k !== 'luz'); v.tw.push({ k: 'luz', de, a, dur: Math.max(1, dur), t: 0 }); } },
+  0x10d: (h, o, si) => { const v = OBJ.get(o) || luzDe(o); if (v) v.luzSi = si; },
+  0x10e: (h, o, n) => { const v = OBJ.get(o) || luzDe(o); if (v) v.luzR = n; },
+  0x10f: (h, o, n) => { const v = OBJ.get(o) || luzDe(o); if (v) v.luz = n; },
   0x114: () => 96,
   // r40f: N115 devuelve CUANTOS hay en el area y N116(i) el i-esimo (magic026,
   // magic177, magic243: `n = N115(...); for (i = 0; i < n; i++) b = N116(i)`).
@@ -392,8 +405,8 @@ const NAT = {
   // Las que tambien estan en Angel.exe de AO salen de su tabla (registro 0x78bd70: N10b / N10c leen los campos que
   // escriben N10e / N10f); las demas, del uso en magic.so / effect.so de MAO (el exe de MAO no esta en el cliente).
   // luz: tamano (N10e) e intensidad (N10f) actuales (Magic000_Light, el brillo de casi todos los de MAO)
-  0x10b: (h, o) => (OBJ.get(o) || {}).luzR || 0,
-  0x10c: (h, o) => (OBJ.get(o) || {}).luz || 0,
+  0x10b: (h, o) => (OBJ.get(o) || luzDe(o, false) || {}).luzR || 0,
+  0x10c: (h, o) => (OBJ.get(o) || luzDe(o, false) || {}).luz || 0,
   0x36: (h, o) => { const v = OBJ.get(o); return v ? Math.round(v.alfa) : 32; },   // transparencia actual (de de N76)
   0x3c: (h, o) => ATTR.get(o) || 0,                                                 // atributo SP_ATTRIB_* (N58)
   // sonido con volumen en % (N84 con un tercer argumento)
@@ -763,7 +776,7 @@ export const FX = {
     o.alLlegar = true; o.vida = 120;
   },
   // pruebas: vacia todo
-  reiniciar() { hilos = []; OBJ.clear(); ESTADOS.clear(); pendientes = []; TGT.clear(); RECIENTE.clear(); ultimaLista = []; ATTR.clear(); TPF.clear(); },
+  reiniciar() { hilos = []; OBJ.clear(); ESTADOS.clear(); LUZ.clear(); pendientes = []; TGT.clear(); RECIENTE.clear(); ultimaLista = []; ATTR.clear(); TPF.clear(); },
   cuantos: () => ({ hilos: hilos.length, objetos: OBJ.size }),
   // objetos para ordenar con las entidades (capa 'normal'); 'suelo' y 'arriba' aparte
   objetos(capa) { return [...OBJ.values()].filter((o) => o.capa === capa); },
