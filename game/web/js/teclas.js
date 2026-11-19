@@ -78,7 +78,7 @@ const ORIGINAL = new Map(ACCIONES.filter((a) => a[3]).map((a) => [a[3], a[0]]));
 export function conTeclas(t) {
   if (typeof t !== 'string' || !/alt\s*\+|insert/i.test(t)) return t;
   t = t.replace(/([([])Insert([)\]])/g, (todo, a, b) => (tecla('sentarse') ? a + nombreTecla(tecla('sentarse')) + b : todo));
-  return t.replace(/\bAlt\s*\+\s*([A-Za-z0-9])\b/g, (todo, l) => {
+  return t.replace(/\bAlt\s*\+\s*([A-Za-z0-9])\b/gi, (todo, l) => {
     const id = ORIGINAL.get(`Alt+${/\d/.test(l) ? 'Digit' : 'Key'}${l.toUpperCase()}`);
     const k = id ? tecla(id) : null;
     return k ? nombreTecla(k) : todo;
