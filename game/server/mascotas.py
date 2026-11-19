@@ -17,6 +17,8 @@ import math
 import random
 import time
 
+import habilidades as _hab
+
 AGGRO, SUPPORT, SAFE = 15, 0, -1
 IA_DE_CMD = {0: SUPPORT, 1: AGGRO, 2: SAFE}
 IA_MSG = {SUPPORT: 608, AGGRO: 609, SAFE: 942}
@@ -338,6 +340,7 @@ def sacar(s, k, pos):
     if not hasattr(s, 'mascotas') or s.mascotas is None:
         s.mascotas = {}
     s.mascotas[m['uid']] = _w.crear_mascota(j, m, pos)
+    aplicar_buffs(s, s.mascotas[m['uid']])
     s.mandar({'t': 'aviso', 'texto': c.s(613, p['nombre'] + "'", m['nombre']), 'tipo': 'sistema'})   # 613 "%ss pet %s"
     _formar(s)
     mandar(s)
@@ -390,6 +393,7 @@ def recolocar(s):
                 e.mapa.quitar(e)                    # la del mapa anterior
             e.muerto = True
         s.mascotas[uid] = _w.crear_mascota(s.j, x['m'], getattr(e, 'pos', 0))
+        aplicar_buffs(s, s.mascotas[uid])
     _formar(s)
     mandar(s)
 
@@ -446,6 +450,7 @@ def ganar_exp(s, exp):
     if not vivas or exp <= 0:
         return
     exp = int(exp * (100 + _pasiva(c, p, 27)) / 100)
+    exp = int(exp * (100 + sum(_hab._n(d.get('經驗加倍')) for _, d in buffs(s))) / 100)   # 2x Pet EXP Card
     if int(p.get('mascota_modo_exp') or 0) == 1:
         exp = max(1, exp // len(vivas))
     cambio = False
@@ -548,9 +553,32 @@ def murio(s, e):
     uid = e.m_mascota['uid']
     afuera(s).pop(uid, None)
     _, _, x = buscar(s.p, uid)
+    import items as _items
+    amu = next((i for i in c.regla('mascota_amuleto_items') or [] if _items.cuantos(s.p, i)), None)
+    if amu is not None and x is not None and s.j is not None:
+        # Pet Amulet: "automatically deducted and the pet will be resurrected with full HP, and there will be no death
+        # penalty"
+        _items.quitar(c, s.p, amu, 1)
+        x['m']['hp'] = stats(c, x['m'])['hp_max']
+        pos = getattr(e, 'pos', 0)
+
+        def volver():
+            import world as _w
+            if s.j is None or uid in afuera(s) or buscar(s.p, uid)[2] is None:
+                return
+            s.mascotas[uid] = _w.crear_mascota(s.j, x['m'], pos)
+            aplicar_buffs(s, s.mascotas[uid])
+            _formar(s)
+            mandar(s)
+        s.mundo.programar(1.5, volver)
+        s.aviso(f"{x['m']['nombre']} was saved by a {(c.item(amu) or {}).get('nombre', 'Pet Amulet')}.", 'sistema')
+        s.mandar(_items_vista(s))
+        return
+    protegida = any(int(b['hz']) in (c.regla('mascota_proteccion_hz') or []) for b, _ in buffs(s))
     if x is not None:
         x['m']['hp'] = 0
-        x['m']['ini'] = max(0, x['m']['ini'] - 10)
+        if not protegida:                       # Pet Protection Scroll: "no death penalty"
+            x['m']['ini'] = max(0, x['m']['ini'] - 10)
     s.aviso(c.s(604), 'malo')
     _formar(s)
     mandar(s)
@@ -570,6 +598,9 @@ def tick(s, ahora):
             x['m']['sac'] -= 1
             if x['m']['sac'] in (20, 10, 5):
                 s.aviso(s.c.s(967, x['m']['sac']), 'malo')
+        elif x is not None:
+            # con la saciedad en 0 "no gana EXP y la intimidad empieza a bajar" (al2.uj.com.tw, 寵物系統); cuanto, (h)
+            x['m']['ini'] = max(0, x['m']['ini'] - int(s.c.regla('mascota_ini_hambre') or 0))
     mandar(s)
 
 
@@ -834,3 +865,56 @@ import content as _contenido
 for _k, _v in {'mascota_evo_auto': 0, 'mascota_gema_llena': 1, 'mascota_gema_ini': 10, 'mascota_fus_pot': 10,
                'mascota_fus_exp': 10}.items():
     _contenido.REGLAS.setdefault(_k, _v)
+
+
+# ---------------------------------------------------------------- los buffs de "todas las mascotas" (las pociones del mall)
+# Los objetos con 使用目標 目標寵物, sin 使用公式 y con un 常駐法術 cuyo 對象 es 只有寵物 (Pet Strength Potion: atk +120,
+# 2x Pet EXP Card: 經驗加倍 100...) o el Pet Protection Scroll (4625): "all pets" durante 持續時間. Quedan en el dueño
+# (p['buffs_mascota']) para que las mascotas que se saquen despues tambien los tengan.
+def buffs(s):
+    """[(buff, datos del hechizo)] vigentes."""
+    ahora = time.time()
+    l = [b for b in s.p.get('buffs_mascota') or [] if b.get('hasta', 0) > ahora]
+    if len(l) != len(s.p.get('buffs_mascota') or []):
+        s.p['buffs_mascota'] = l
+    return [(b, s.c.hechizo_datos(b['hz']) or {}) for b in l]
+
+
+def es_buff_mascotas(c, it, d):
+    hz = _hab._n(d.get('常駐法術'))
+    if not hz or d.get('使用公式') or d.get('使用目標') != '目標寵物':
+        return False
+    hd = c.hechizo_datos(hz) or {}
+    return hd.get('對象') == '只有寵物' or hz in (c.regla('mascota_proteccion_hz') or [])
+
+
+def usar_buff(s, it, d):
+    """(ok, msg)."""
+    c = s.c
+    hz = _hab._n(d.get('常駐法術'))
+    hd = c.hechizo_datos(hz) or {}
+    dur = _hab._n(hd.get('持續時間')) or 1800
+    clave = _hab._n(hd.get('高權位')) or -hz
+    l = [b for b in s.p.get('buffs_mascota') or [] if b.get('clave') != clave and b.get('hasta', 0) > time.time()]
+    l.append({'hz': hz, 'clave': clave, 'hasta': time.time() + dur})
+    s.p['buffs_mascota'] = l
+    for e in afuera(s).values():
+        if e is not None and not e.muerto:
+            aplicar_buffs(s, e)
+    h = c.hechizo(hz) or {}
+    return True, f"{h.get('nombre') or it['nombre']}: {dur // 60} min for all your pets."
+
+
+def aplicar_buffs(s, e):
+    """Pone en la mascota e los buffs vigentes del dueño (lo que les queda de tiempo)."""
+    ahora = time.time()
+    for b, hd in buffs(s):
+        mods = {}
+        _hab._mods_de(hd, mods)
+        if not mods:
+            continue                            # (EXP y proteccion no tocan los atributos)
+        d2 = dict(hd, **{'持續時間': str(max(1, int(b['hasta'] - ahora)))})
+        try:
+            e.poner_estado(s.j, b['hz'], d2)
+        except Exception:
+            pass

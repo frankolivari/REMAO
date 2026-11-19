@@ -602,11 +602,43 @@ function Difusion() {
   return html`<div class=${'m-difusion ' + x.canal} key=${x.t}><span class="ic">${x.canal === 'amor' ? '💗' : '📢'}</span>
     <b>${x.de}</b><span class="txt"><${Texto} t=${x.texto} /></span></div>`;
 }
+// lo que se gana (S->C 'ganancia' de world.cobrar): una columna de avisos con el icono de cada cosa, arriba de la
+// barra de acciones a la derecha; y el cartel de "Level up" al subir de nivel
+const FEED = [];
+al('ganancia', (m) => {
+  const t = Date.now();
+  if (m.exp || m.oro) FEED.push({ t, k: 'g' + t, exp: m.exp, oro: m.oro });
+  for (const x of m.items || []) {
+    const ya = FEED.find((f) => f.id === x.id && t - f.t < 2500);
+    if (ya) { ya.cant += x.cant; ya.t = t; ya.pulso = (ya.pulso || 0) + 1; } else FEED.push({ ...x, t, k: 'i' + t + x.id });
+  }
+  while (FEED.length > 7) FEED.shift();
+});
+al('aviso', (m) => { if (m.tipo === 'nivel') { const n = /level (\d+)/i.exec(m.texto || ''); E.subioNivel = { n: n ? +n[1] : null, t: Date.now() }; } });
+function Ganancias() {
+  const [, setT] = useState(0);
+  const ahora = Date.now();
+  const vivos = FEED.filter((f) => ahora - f.t < 5000);
+  useEffect(() => { if (!vivos.length) return; const id = setTimeout(() => setT(Date.now()), 500); return () => clearTimeout(id); });
+  if (!vivos.length) return '';
+  return html`<div class="m-ganancias">${vivos.map((f) => html`<div key=${f.k + (f.pulso || '')} class=${'m-gana' + (ahora - f.t > 4200 ? ' sale' : '') + (f.verde ? ' verde' : '')}>
+    ${f.id ? html`<span class="ico"><img src=${iconoItem(f.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></span>
+      <span class="n">${f.nombre}</span>${f.cant > 1 ? html`<b>×${f.cant}</b>` : ''}`
+      : html`${f.exp ? html`<span class="exp">+${f.exp.toLocaleString('en-US')} EXP</span>` : ''}${f.oro ? html`<span class="oro">+${f.oro.toLocaleString('en-US')} Gold</span>` : ''}`}
+  </div>`)}</div>`;
+}
+function SubioNivel() {
+  const s = E.subioNivel;
+  const [, setT] = useState(0);
+  useEffect(() => { if (!s) return; const id = setTimeout(() => setT(Date.now()), 3200); return () => clearTimeout(id); }, [s && s.t]);
+  if (!s || Date.now() - s.t > 3000) return '';
+  return html`<div class="m-subio" key=${s.t}><span class="rayos"></span><small>Level up</small><b>${s.n ?? ''}</b></div>`;
+}
 export function HudModerno() {
   aplicarTema();
   return html`<div class="m-hud">
     <${FichaM} /><${MapaM} /><${SeguirM} /><${ObjetivoM} />
-    <${ChatM} /><${AccionesM} /><${DockM} /><${Rastreo} /><${Difusion} />
+    <${ChatM} /><${AccionesM} /><${DockM} /><${Rastreo} /><${Difusion} /><${Ganancias} /><${SubioNivel} />
   </div>`;
 }
 // van afuera del HUD (que es position:fixed y arma su propio z-index): arriba de todas las ventanas

@@ -2409,6 +2409,10 @@ class Sesion:
         if m.get('donde') in ('equipo', 'bolsa'):
             _dur.reparar(self, [(m['donde'], m.get('k'))])
 
+    def c_mender(self, m):
+        """c2s 'mender': {k: el mender, destino} (durabilidad.mender)."""
+        _dur.mender(self, m.get('k'), m.get('destino'))
+
     def c_mascota_revivir(self, m):
         """c2s 'mascota_revivir': {ks: [...]} (C->S 74); 'cerrar' la ventana."""
         if m.get('cerrar'):
@@ -2850,7 +2854,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'gremio_donar', 'gremio_skill', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
-         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
+         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'mender', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
 
 
 def _items_ruta_mapas(grafo, desde, hasta):

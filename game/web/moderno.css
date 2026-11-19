@@ -653,3 +653,28 @@ html.moderno .mm-pag.abierta > .mm-pag-b { background: linear-gradient(90deg, rg
 .m-difusion .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes m-difusion-in { from { opacity: 0; transform: translate(-50%, -16px) scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .m-difusion { animation: none; } }
+
+/* lo que se gana y el cartel de subir de nivel */
+.m-ganancias { position: fixed; right: 96px; bottom: 120px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+.m-gana { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; font: 600 12.5px var(--fuente);
+  background: rgba(var(--rgb-panel), .86); border: 1px solid var(--borde-suave); color: var(--texto); box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  animation: m-gana-in .35s cubic-bezier(.2, 1.5, .5, 1); transition: opacity .6s, transform .6s; }
+.m-gana.sale { opacity: 0; transform: translateX(16px); }
+.m-gana .ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--rgb-hondo2), .8); }
+.m-gana .ico img { max-width: 24px; max-height: 24px; image-rendering: pixelated; }
+.m-gana.verde { border-color: #6be38a; } .m-gana.verde .n { color: #8dff9f; }
+.m-gana b { color: var(--acento-claro); }
+.m-gana .exp { color: #e3c6ff; padding-left: 8px; } .m-gana .oro { color: var(--acento-claro); padding-left: 8px; }
+@keyframes m-gana-in { from { opacity: 0; transform: translateX(24px) scale(.9); } }
+.m-subio { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); z-index: 30; pointer-events: none; display: flex; flex-direction: column; align-items: center;
+  animation: m-subio 3s ease forwards; }
+.m-subio small { font: 800 15px var(--fuente); letter-spacing: .4em; text-transform: uppercase; color: #fff4c9; text-shadow: 0 2px 0 #b8741a, 0 0 18px rgba(255, 200, 80, .8); }
+.m-subio b { font: 900 74px/1 var(--fuente); color: #fff; -webkit-text-stroke: 3px #c47a14; paint-order: stroke fill;
+  text-shadow: 0 6px 0 #9a5a0c, 0 0 40px rgba(255, 210, 90, .9); }
+.m-subio .rayos { position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; z-index: -1; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 226, 140, .35) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: m-girar 6s linear infinite; }
+@keyframes m-subio { 0% { opacity: 0; transform: translateX(-50%) scale(.4); } 12% { opacity: 1; transform: translateX(-50%) scale(1.12); }
+  20% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
+@keyframes m-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .m-subio, .m-subio .rayos, .m-gana { animation: none; } }

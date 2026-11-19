@@ -62,6 +62,7 @@ The detailed, system-by-system status lives in **[docs/SYSTEMS.md](docs/SYSTEMS.
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Repository layout, conventions, tests, how to add a system |
 | [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md) | Client formats and protocol notes |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is being worked on and what is next |
+| [docs/research/ALO2_SYSTEMS.md](docs/research/ALO2_SYSTEMS.md) | Research: the official Angels Love Online 2 systems, compared with REMAO |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 
 ## Project status

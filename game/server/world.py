@@ -989,6 +989,16 @@ class Jugador(Ent):
                      'tipo': 'malo'})
         _dur.al_morir(self.sesion)
         self.sesion.al_morir()
+        # el Statue Of Susheng Goddess (msg 31964: "when you fall to the enemy's blade ... a statue of the Goddess of
+        # Resurrection will occasionally appear inside your backpack"): lleva al Hall of Valor (mapa 188). Cuanto es
+        # "occasionally" no se sabe (h). Fuera de las etapas y no en el mismo Hall of Valor.
+        pct = self.c.regla('estatua_valor_pct') or 0
+        item = self.c.regla('estatua_valor_item')
+        if pct and item and self.mapa.id != 188 and not getattr(self.mapa, 'etapa', None) and random.random() * 100 < pct \
+                and self.c.item(item) and _items.agregar(self.c, self.p, item, 1) < 1:
+            nm = (self.c.item(item) or {}).get('nombre', '')
+            self.mandar({'t': 'aviso', 'texto': f'A {nm} appeared in your backpack...', 'tipo': 'sistema'})
+            self.mandar(_items.vista(self.c, self.p))
 
     def mato(self, m):
         """El premio de una muerte: experiencia (y de habilidad), oro y botin. En equipo
@@ -1059,19 +1069,23 @@ class Jugador(Ent):
         if oro:
             self.p['oro'] += oro
             msgs.append(f'Obtain {oro} Gold.')
+        ganado = []                                                # (REMAO) para el aviso de botin de la interfaz moderna
         for item, cant, *extra in botin:
             _logros.evento(self.sesion, 'botin', item, cant)       # 打到指定物品和數量
+            info = _items.info(c, item) or {}
+            nm = info.get('nombre', item)
             if extra and extra[0]:                                 # con verdes: entra entero en su casilla
                 ok = _items.colocar(c, self.p, {'item': item, 'cant': cant, **extra[0]})
-                nm = (_items.info(c, item) or {}).get('nombre', item)
                 msgs.append(f"Obtain {nm}." if ok else 'Your bag is full.')
-            elif _items.agregar(c, self.p, item, cant) < cant:
-                nm = (_items.info(c, item) or {}).get('nombre', item)
-                msgs.append(f"Obtain {nm}{f' x{cant}' if cant > 1 else ''}.")
             else:
-                msgs.append('Your bag is full.')
+                ok = _items.agregar(c, self.p, item, cant) < cant
+                msgs.append(f"Obtain {nm}{f' x{cant}' if cant > 1 else ''}." if ok else 'Your bag is full.')
+            if ok and not _items.oculto(c, item):
+                ganado.append({'id': item, 'nombre': nm, 'icono': info.get('icono'), 'cant': cant, 'verde': bool(extra and extra[0])})
         for t in msgs:
             self.mandar({'t': 'aviso', 'texto': t, 'tipo': 'sistema'})
+        if exp or oro or ganado:
+            self.mandar({'t': 'ganancia', 'exp': exp, 'oro': oro, 'items': ganado})
         if subio:
             _logros.revisar(self.sesion, [_logros.NIVEL])
             self.recalcular()

@@ -70,6 +70,10 @@ REGLAS = {
     'altavoces': {'publico': [875, 1222, 5323, 20952], 'difusion': [876, 5324, 10699, 10700],
                   'amor': [1925, 5325, 5326, 5327, 5328, 5329, 5330, 6517, 6518, 6519, 6520, 6521, 22546],
                   'anonimo': [2959]},
+    'estatua_valor_item': 11615, 'estatua_valor_pct': 5,   # (h) chance de la estatua que lleva al Hall of Valor al morir (msg 31964)
+    'mascota_ini_hambre': 1,                     # (h) intimidad que pierde una mascota sacada con hambre (saciedad 0), cada tic de saciedad
+    'mascota_amuleto_items': [5402, 6523],      # Pet Amulet: se gasta solo y la mascota que muere vuelve con la vida llena
+    'mascota_proteccion_hz': [4625],             # (h) los buffs de Pet Protection Scroll: la mascota muere sin perder intimidad
     'mall_vencidos': 1,                          # (h) 1 = lo de 限時 con el 下架時間 pasado se sigue vendiendo como normal
     # REMAO: lo que el mall original no vendia y aca si (Options del CMS). Las ampliaciones del primer tramo (hasta
     # 50 casillas de mochila / el primer tramo del deposito) salian de quests y drops; precio (h) siguiendo la escala

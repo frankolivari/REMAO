@@ -61,6 +61,8 @@ def _sin_sistema(it, d):
         return None                                  # los objetos de mascota que hay (mascotas.py, mascotas_avanzado.py)
     if cat in ('寵物奧義', '幻獸培養皿', '經驗寶石') or obj == '目標寵物':
         return 'That pet item is not available yet.'
+    if f == '21':
+        return 'Click the equipment to repair.'                # Mender: cursor sobre el equipo (durabilidad.mender)
     if cat == '重鑄道具' or f == '22':
         return 'Click the equipment.'                          # (recast, modo 28 / quitar un verde, modo 32)
     if cat == '寶石' or f == '39':
@@ -71,7 +73,7 @@ def _sin_sistema(it, d):
         return 'Equipment enhancement is not available yet.'
     if cat == 'DOTA道具' or f in ('48', '35'):
         return 'That item belongs to a game mode that is not available yet.'
-    if f in ('11', '40', '42', '41', '45', '47', '20', '36'):
+    if f in ('11', '41', '45', '47', '20', '36'):
         return 'That item is not available yet.'
     return None
 
@@ -109,6 +111,13 @@ def usar(s, m):
     if lo and not (lo <= j.mapa.id <= max(lo, hi)):
         return s.aviso('That item cannot be used on this map.', 'malo')
     cat = it.get('categoria') or ''
+    import mascotas as _ms
+    if _ms.es_buff_mascotas(c, it, d):              # pociones / tarjetas para todas las mascotas (mall)
+        ok, msg = _ms.usar_buff(s, it, d)
+        if ok:
+            _gastar(p, k, x, it)
+            s.mandar(_items.vista(c, p))
+        return s.aviso(msg, 'sistema' if ok else 'malo')
     msg = _sin_sistema(it, d)
     if msg:
         return s.aviso(msg, 'malo')
@@ -193,6 +202,10 @@ def usar(s, m):
         return _llave(s, k, x, it, d)
     if f == '10':
         return _revivir(s, k, x, it, d)
+    if f == '40':
+        return _pastel(s, k, x, it, d, m)
+    if f == '42':
+        return _tarjeta_felicidad(s, k, x, it, d)
     if f in ('8', '9'):
         return _marca(s, k, x, it, f)
     if f == '19':
@@ -508,3 +521,50 @@ def _hechizo(s, k, x, it, d, m):
         return s.aviso(err, 'malo')
     _gastar(p, k, x, it)
     s.mandar(_items.vista(c, p))
+
+
+def _pastel(s, k, x, it, d, m):
+    """使用公式 40 (Strawberry Cake): "the favorability towards the other party increases by 60 points" (動態資料1), sobre
+    un amante del diario (使用目標 玩家), con el efecto del 常駐法術; "cannot be used on the same player again within two
+    seconds"."""
+    import amor as _amor
+    c, p, j = s.c, s.p, s.j
+    t = j.mapa.ents.get(int(m.get('tgt') or 0)) if m.get('tgt') else None
+    if t is None or getattr(t, 'tipo', '') != 'jugador' or t is j:
+        return s.aviso('Use it on the player you want to express your love for (click them first).', 'malo')
+    otro = t.sesion
+    if not _amor.entrada(p, otro.p['id']):
+        return s.aviso(f"{t.nombre} is not in your love diary.", 'malo')
+    ult = getattr(s, '_pastel', {})
+    if time.time() - ult.get(otro.p['id'], 0) < 2:
+        return
+    ult[otro.p['id']] = time.time()
+    s._pastel = ult
+    n = _n(d.get('動態資料1')) or 60
+    for a, b in ((s, otro), (otro, s)):        # (h) no cuenta para el tope del dia
+        e = _amor.entrada(a.p, b.p['id'])
+        if e:
+            e['pts'] = int(e.get('pts') or 0) + n
+            _amor.mandar(a)
+    h = c.hechizo(_n(d.get('常駐法術'))) or {}
+    j.mapa.difundir({'t': 'efecto', 'id': t.id, 'src': j.id, 'efecto': h.get('efecto') or 0, 'hz': _n(d.get('常駐法術'))})
+    _gastar(p, k, x, it)
+    s.mandar(_items.vista(c, p))
+    s.aviso(f"{t.nombre}: +{n} love.", 'sistema')
+    otro.aviso(f"{p['nombre']} gave you a {it['nombre']}: +{n} love.", 'sistema')
+
+
+def _tarjeta_felicidad(s, k, x, it, d):
+    """使用公式 42 (Happiness Premium Card): solo casados (限定結婚); el buff del 常駐法術 por una hora (atk / matk y
+    經驗加倍). 動態資料1 (6000 / 17000) es el favor que pide con el conyuge (h: "suitable for couples whose love index is
+    above passionate love / the vows")."""
+    import amor as _amor
+    p = s.p
+    if not p.get('pareja'):
+        return s.aviso(s.c.s(3050, defecto='Only married players can use this.'), 'malo')
+    e = _amor.entrada(p, int(p['pareja']))
+    pide = _n(d.get('動態資料1'))
+    if pide and int((e or {}).get('pts') or 0) < pide:
+        return s.aviso(f"Your love with your spouse needs at least {pide:,} points for this card.", 'malo')
+    hz = _n(d.get('常駐法術'))
+    return _buff(s, k, x, it, hz, _n((s.c.hechizo_datos(hz) or {}).get('持續時間')) or 3600)

@@ -639,11 +639,18 @@ def _mods_de(d, out):
         out['vel_atk_pct'] = out.get('vel_atk_pct', 0) + _n(d.get('atk_speed'))
     if _n(d.get('綠字率加倍')):                      # 綠字率 (Leadership Style...: string 2383, +N % de verdes en lo que cae)
         out['verde_pct'] = out.get('verde_pct', 0) + _n(d.get('綠字率加倍'))
-    # 經驗加倍 / 技能經驗加倍 / 掉寶加倍 (Prophetic Style, las tarjetas de 計時道具): multiplican, no se suman
-    # (h: dos a la vez cuenta el mayor)
+    # 經驗加倍 / 技能經驗加倍 / 掉寶加倍 (Prophetic Style, las tarjetas de 計時道具): es un % EXTRA, no un factor: 100 =
+    # "2x Pet EXP card", 200 = "Experience value tripled", 400 = "5 times", 150 = "2.5x card", 3 = Leadership Style
+    # (+3 %). Multiplican, no se suman (h: dos a la vez cuenta el mayor)
     for campo, k in (('經驗加倍', 'x_exp'), ('技能經驗加倍', 'x_exp_hab'), ('掉寶加倍', 'x_botin')):
-        if _n(d.get(campo)) > 1:
-            out[k] = max(out.get(k, 1), _n(d.get(campo)))
+        if _n(d.get(campo)) > 0:
+            out[k] = max(out.get(k, 1), 1 + _n(d.get(campo)) / 100)
+    # los % de dano y de reduccion de dano (las pociones de mascota del mall: 物理傷害 5 = "+5 % physical damage",
+    # 物理傷害抵銷 5 = "-5 % physical damage received") y 爆擊加成 de los buffs (+N a la probabilidad de critico)
+    for campo, k in (('物理傷害', 'dano_fis_pct'), ('魔法傷害', 'dano_mag_pct'), ('物理傷害抵銷', 'red_fis_pct'),
+                     ('魔法傷害抵銷', 'red_mag_pct'), ('爆擊加成', 'critico')):
+        if _n(d.get(campo)):
+            out[k] = out.get(k, 0) + _n(d.get(campo))
 
 
 def mods(c, p):
@@ -761,6 +768,9 @@ def dano(c, a, b, d):
     else:
         valor = a.stat('matk') * pct / 100 + extra / c.regla('hab_div_fijo_magico') - b.stat('mdef') * defensa
     valor += dano_elemental(a, b, d)
+    # los % de los buffs (物理傷害 / 魔法傷害 del que pega, 物理傷害抵銷 / 魔法傷害抵銷 del que recibe)
+    tipo = 'fis' if fisico else 'mag'
+    valor = valor * (100 + a.stat(f'dano_{tipo}_pct')) / 100 * max(0, 100 - b.stat(f'red_{tipo}_pct')) / 100
     valor += _n(d.get('直接傷害'))         # (h) "Increases direct damage by 750": fijo, despues de la defensa
     # 爆擊加成: suma (o resta: -100 = nunca) a la probabilidad de critico
     prob = (a.stat('critico') or 0) + _n(d.get('爆擊加成'))

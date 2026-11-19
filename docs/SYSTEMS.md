@@ -62,7 +62,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 
 ## Not yet implemented
 
-Enhancement inheritance, guild bank and territories, battlefields and heroes (DOTA mode), fusion-pet evolution
+Enhancement inheritance, guild bank and territories, scheduled battlefield events (city war, red/white war) and heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
 menus that were built server-side, the diamond engraving and couple summon. Progress: [ROADMAP.md](ROADMAP.md).
 
 ## Hypotheses

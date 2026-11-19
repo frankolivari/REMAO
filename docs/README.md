@@ -21,5 +21,9 @@
 | [WEBSITE.md](WEBSITE.md) | The public website |
 | [ROADMAP.md](ROADMAP.md) | Plan and progress |
 
+| Research | |
+|---|---|
+| [research/ALO2_SYSTEMS.md](research/ALO2_SYSTEMS.md) | The official Angels Love Online 2 system guide, with its numbers, compared with REMAO |
+
 Working notes in Spanish: [SISTEMAS.md](SISTEMAS.md) (systems, with client references),
 [01_CLIENTE_Y_PROTOCOLO.md](01_CLIENTE_Y_PROTOCOLO.md) (client and protocol), [ESTADO.md](ESTADO.md) (former README).

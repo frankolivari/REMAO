@@ -207,3 +207,37 @@ def todo_puesto(s):
 import content as _contenido
 for _k, _v in REGLAS.items():
     _contenido.REGLAS.setdefault(_k, _v)
+
+
+# ---------------------------------------------------------------- los Mender (使用公式 21, modo de cursor: sobre el equipo)
+def mender(s, kp, destino):
+    """Stellar Mender / 7★..9★ Mender: "Repair the durability and upper limit of durability" del objeto elegido.
+    El 7★ dice "Equipment with item level below level 79" (物品等級 70): sirve hasta 物品等級 del mender + 9."""
+    import items as _items
+    import refuerzo as _ref
+    c, p = s.c, s.p
+    try:
+        kp = int(kp)
+    except (TypeError, ValueError):
+        return
+    x = p['bolsa'][kp] if 0 <= kp < len(p['bolsa']) else None
+    it = c.item(x['item']) if x else None
+    if not it or _items.datos(it).get('使用公式') != '21':
+        return
+    obj, _ = _ref._destino(s, destino)
+    if not obj or not maxima(c, obj) and not base(c, obj):
+        return s.aviso('That item has no durability.', 'malo')
+    tope = int(_items.datos(it).get('物品等級') or 0) + 9
+    nivel_obj = int((c.item(obj['item']) or {}).get('nivel') or 0)
+    if tope < 300 and nivel_obj > tope:
+        return s.aviso(f'This mender works on equipment up to item level {tope}.', 'malo')
+    if int(obj.get('dur_delta') or 0) >= 0 and actual(c, obj) >= maxima(c, obj):
+        return s.aviso('That item is already fully repaired.', 'sistema')
+    if int(obj.get('dur_delta') or 0) < 0:
+        obj['dur_delta'] = 0                  # el tope vuelve al de base (+ verdes)
+    obj['dur'] = maxima(c, obj)
+    x['cant'] -= 1
+    if x['cant'] <= 0:
+        p['bolsa'][kp] = None
+    _cambio(s, True)
+    s.aviso(f"{(c.item(obj['item']) or {}).get('nombre', '')}: durability {obj['dur']} / {maxima(c, obj)}.", 'sistema')

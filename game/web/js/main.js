@@ -3,7 +3,7 @@
 import './cursor.js';
 import { render } from 'preact';
 import { E, avisar, aviso, abrir, reiniciarPersonaje } from './state.js';
-import { conectar, al, mandar } from './network.js';
+import { conectar, al, mandar, recibir } from './network.js';
 import { escena } from './scene.js';
 import { html, App } from './ui.js';
 import { usarCasilla } from './skills.js';
@@ -113,6 +113,7 @@ render(html`<${App} />`, document.getElementById('ui'));
 conectar();
 window.E = E;
 window.__mandar = mandar;
+window.__recibir = recibir;  // para las pruebas: simular mensajes del servidor
 window.__escena = escena;      // para las pruebas con navegador (la camara)
 window.__abrir = abrir;      // idem (abrir ventanas desde la prueba)
 window.__fx = FX;           // idem (los efectos de magic.so)

@@ -14,5 +14,8 @@ Working plan, updated as items land. ✅ done · 🔨 in progress · ⏳ next
 | 6 | Website: landing page with parallax hanging-cloud signs, accounts, news, rankings, game database | ✅ |
 | 7 | CMS: edit every table and rule, players, announcements, logs | ✅ |
 | 8 | Missing systems: enhancement inheritance, guild bank and territories, battlefields, heroes | ⏳ |
-| 9 | Research: Angels Love Online 2 systems compared with REMAO | ⏳ |
+| 9 | Research: Angels Love Online 2 systems compared with REMAO | ✅ |
 | 10 | Performance: client rendering, UI re-renders, server tick | ⏳ |
+| 11 | Scheduled events from the official guide: city war (Wed/Sat 20–22), red/white war, Gods Challenge daily ticket | ⏳ |
+| 12 | Second-job exclusive passives, runes, DOTA mode | ⏳ |
+| 13 | Cross-check pet reincarnation and fusion `(h)` values with [research/ALO2_SYSTEMS.md](research/ALO2_SYSTEMS.md) | ⏳ |

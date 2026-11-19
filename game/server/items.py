@@ -46,6 +46,8 @@ def info(c, i):
         out['exp_propia'] = True            # esencia de EXP: mascota o uno mismo (58800)
     if datos(it).get('使用公式') == '34':
         out['cursor'] = 'manteca'           # Pet Butter: sobre el objeto mascota (59410)
+    if datos(it).get('使用公式') == '21':
+        out['cursor'] = 'mender'            # Stellar Mender / 7★..9★ Mender: sobre el equipo
     if out['desc'].strip() == '%s':
         out['desc'] = ''                    # el cliente arma el texto de las cajas con su contenido
     # los codigos de imagen del texto del cliente (/s#050050/i#00595536: tamano e icono en linea) no se dibujan
