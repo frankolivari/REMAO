@@ -1539,3 +1539,17 @@ html.moderno .ce-x { width: 22px; height: 22px; min-height: 0; padding: 0; }
 .rb-li { display: flex; align-items: center; gap: 8px; }
 .rb-li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rb-li .seg button { padding: 2px 8px; font-size: 11px; }
+
+/* comida y revivir de mascotas */
+.pv { display: flex; flex-direction: column; gap: 8px; }
+.pv-lista { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow-y: auto; }
+.pv-fila { display: flex; align-items: center; gap: 10px; padding: 6px 8px; text-align: left; border-radius: 10px;
+  background: rgba(var(--rgb-hondo2), .55); border: 1px solid var(--borde-suave); color: var(--texto); }
+.pv-fila.sel { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento) inset; }
+.pv-fila img { width: 32px; height: 32px; image-rendering: pixelated; }
+.pv-cuerpo { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; min-width: 0; }
+.pv-cuerpo small { color: var(--tenue); }
+.pv-barra { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 999px; background: rgba(0,0,0,.35); overflow: hidden; }
+.pv-barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--exp-b), var(--exp-a)); }
+.pv-barra span { position: absolute; inset: 0; font-size: 9.5px; line-height: 12px; text-align: center; text-shadow: 0 1px 2px #000; }
+.pv-costo { font-variant-numeric: tabular-nums; color: var(--oro); font-weight: 700; }

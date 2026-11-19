@@ -11,7 +11,7 @@ import { E, avisar, aviso } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI, Letras, color } from './wnd.js';
 import { iconoUI, iconoItem, iconoSkill } from './graphics.js';
-import { tip } from './ui.js';
+import { tip, Ventana } from './ui.js';
 import { lanzar, grupoDeHechizo as gruposDe } from './skills.js';
 import { abrirSecretos } from './mascotas2.js';
 import { esModerno } from './moderno.js';
@@ -47,6 +47,14 @@ function Menu() {
   if (!mm) return null;
   const cerrar = () => { E.mascotaMenu = null; avisar(); };
   const cmd = (c) => () => { mandar({ t: 'mascota', uid: mm.uid, cmd: c }); cerrar(); };
+  if (esModerno()) {
+    return html`<div style="position:fixed;inset:0;z-index:1499" onMouseDown=${cerrar} onContextMenu=${(ev) => { ev.preventDefault(); cerrar(); }}></div>
+      <div class="m-menu" style=${`left:${Math.min(mm.x, innerWidth - 170)}px;top:${Math.min(mm.y, innerHeight - 130)}px`}>
+        <div class="cab">${mm.uid ? 'Pet behaviour' : 'All pets'}</div>
+        <button onClick=${cmd(1)} title="Attacks whatever comes close">Aggro</button>
+        <button onClick=${cmd(0)} title="Attacks what you attack">Support</button>
+        <button onClick=${cmd(2)} title="Never attacks">Safe</button></div>`;
+  }
   return html`<${Wnd} id=${927} clave="mascota_menu" x=${mm.x} y=${mm.y} z=${80} b=${{ 928: { clic: cmd(1) }, 929: { clic: cmd(0) }, 930: { clic: cmd(2) } }} />
     <div style="position:fixed;inset:0;z-index:79" onClick=${cerrar} onContextMenu=${(ev) => { ev.preventDefault(); cerrar(); }}></div>`;
 }
@@ -117,8 +125,13 @@ export function clicExpPropio() { E.expPropia = E.cursorExp; E.cursorExp = null;
 addEventListener('contextmenu', () => { if (E.cursorExp != null) { E.cursorExp = null; avisar(); } });
 function ExpPropiaWnd() {
   const k = E.expPropia;
-  if (!UI.listo || k == null) return null;
+  if (k == null) return null;
   const ir = (para) => () => { mandar({ t: 'usar', k, para }); E.expPropia = null; avisar(); };
+  if (esModerno()) {
+    return html`<${ElegirM} titulo="Want to give experience to a character or skill?" cerrar=${() => { E.expPropia = null; avisar(); }}
+      filas=${[{ texto: 'Role', sub: 'Character experience', ok: true, hacer: ir('pj') }, { texto: 'Skill', sub: 'Skill experience', ok: true, hacer: ir('hab') }]} />`;
+  }
+  if (!UI.listo) return null;
   return html`<${Wnd} id=${58800} clave="exp_propia" x=${Math.round(innerWidth / 2 - 120)} y=${Math.round(innerHeight / 2 - 60)} z=${70}
     b=${{ 58802: { clic: ir('pj') }, 58803: { clic: ir('hab') } }} />
     <div style="position:fixed;inset:0;z-index:69" onClick=${() => { E.expPropia = null; avisar(); }}></div>`;
@@ -135,11 +148,20 @@ export function pedirSopa(k) {
 }
 function SopaWnd() {
   const w = E.sopa;
-  if (!UI.listo || !w) return null;
+  if (!w) return null;
   const x = E.mascotas.lista.find((m) => m.uid === w.uid);
   if (!x) return null;
   const pct = x.pot < 71 ? SOPA[Math.floor(x.pot / 10)] : 30;
   const cerrar = () => { E.sopa = null; avisar(); };
+  if (esModerno()) {
+    return html`<div class="m-velo" onMouseDown=${cerrar}></div>
+      <div class="m-confirmar" style=${`left:${innerWidth / 2 - 160}px;top:${innerHeight / 2 - 90}px;width:320px`}>
+        <div class="t">Potential soup</div><div>Use on <b>${x.nombre}</b>? (potential ${x.pot})</div>
+        <div class="rf-tasa" style="margin:10px 0"><div class="rf-tasa-barra"><i style=${`width:${pct}%;background:${pct >= 70 ? '#4ade80' : pct >= 40 ? '#facc15' : '#f87171'}`}></i></div><b>${pct}%</b></div>
+        <div class="botones"><button class="secundario" onClick=${cerrar}>Cancel</button>
+          <button class="principal" onClick=${() => { mandar({ t: 'usar', k: w.k, mascota: w.uid }); cerrar(); }}>Use</button></div></div>`;
+  }
+  if (!UI.listo) return null;
   return html`<${Wnd} id=${59401} clave="sopa" x=${Math.round(innerWidth / 2 - 120)} y=${Math.round(innerHeight / 2 - 60)} z=${70} b=${{
     59402: { texto: `Use on ${x.nombre}?\nSuccess probability ${pct}%` },
     59403: { clic: () => { mandar({ t: 'usar', k: w.k, mascota: w.uid }); cerrar(); } },
@@ -350,11 +372,32 @@ function ListaMascotas({ filas, elegida, elegir, col }) {
     <div><${Letras} t=${`${f.nombre}  Lv ${f.nivel}`} w=${150} hh=${16} /><${Letras} t=${col(f)} col=${color(103)} w=${180} hh=${16} /></div></div>`)}
     ${!filas.length ? html`<div class="tenue" style="padding:6px">Nothing here.</div>` : ''}</div>`;
 }
+// en la interfaz moderna: la lista con la barra de saciedad / intimidad, el costo y los dos botones
+function ListaM({ w, barra, etiqueta, boton, todos, hacer, total }) {
+  const elegida = w.lista.find((f) => f.uid === w.sel);
+  return html`<div class="pv">
+    <div class="pv-lista">${w.lista.map((f) => html`<button class=${'pv-fila' + (w.sel === f.uid ? ' sel' : '')} onClick=${() => { w.sel = f.uid; avisar(); }}>
+        <img src=${f.retrato ? iconoUI(f.retrato) : iconoItem(f.icono)} onError=${(ev) => { if (ev.target.dataset.f) { ev.target.style.visibility = 'hidden'; return; } ev.target.dataset.f = 1; ev.target.src = iconoItem(f.icono); }} />
+        <div class="pv-cuerpo"><b>${f.nombre}</b><small>Lv ${f.nivel}</small>
+          <div class="pv-barra"><i style=${`width:${Math.max(0, Math.min(100, barra(f)))}%`}></i><span>${etiqueta(f)}</span></div></div>
+        <span class="pv-costo">${fmt(f.costo)}</span></button>`)}
+      ${!w.lista.length ? html`<div class="mm-nada">Nothing here.</div>` : ''}</div>
+    <div class="sm-pie"><span class="tenue chico-txt">Silver: <b>${fmt(E.barras.oro ?? (E.bolsa && E.bolsa.oro))}</b></span><span class="espacio"></span>
+      <button class="secundario" disabled=${!w.lista.length} onClick=${() => hacer(w.lista, true)}>${todos} (${fmt(total)})</button>
+      <button class="principal" disabled=${!elegida} onClick=${() => hacer([elegida])}>${boton}</button></div></div>`;
+}
+
 function ComidaWnd() {
   const w = E.mascotaComida;
-  if (!UI.listo || !w) return null;
+  if (!w) return null;
   const cerrar = () => { E.mascotaComida = null; mandar({ t: 'mascota_alimentar', cerrar: true }); avisar(); };
   const total = w.lista.reduce((s, f) => s + f.costo, 0);
+  if (esModerno()) {
+    return html`<${Ventana} id="mascota_comida_m" titulo="Feed pets" ancho=${380} x0=${innerWidth / 2 - 190} y0=${90} cerrar=${cerrar}>
+      <${ListaM} w=${w} barra=${(f) => f.sac} etiqueta=${(f) => `Satiety ${f.sac} / 100`} boton="Feed" todos="Feed all" total=${total}
+        hacer=${(fs, todas) => mandar({ t: 'mascota_alimentar', uid: todas ? 0 : fs[0].uid })} /></${Ventana}>`;
+  }
+  if (!UI.listo) return null;
   return html`<${Wnd} id=${58600} clave="mascota_comida" x=${Math.round(innerWidth / 2 - 140)} y=${80} arrastrable=${true} cerrar=${cerrar} b=${{
     58601: { html: html`<${ListaMascotas} filas=${w.lista} elegida=${w.sel} elegir=${(u) => { w.sel = u; avisar(); }}
       col=${(f) => `Satiety ${f.sac} / 100 · ${fmt(f.costo)} silver`} />` },
@@ -366,12 +409,24 @@ function ComidaWnd() {
 }
 function RevivirWnd() {
   const w = E.mascotaRevivir;
-  if (!UI.listo || !w) return null;
+  if (!w) return null;
   const cerrar = () => { E.mascotaRevivir = null; mandar({ t: 'mascota_revivir', cerrar: true }); avisar(); };
   const pedir = (filas) => {
     const ks = filas.map((f) => f.k);
-    if (filas.some((f) => f.ini < 40)) { w.confirma = ks; avisar(); } else mandar({ t: 'mascota_revivir', ks });
+    if (!filas.some((f) => f.ini < 40)) return mandar({ t: 'mascota_revivir', ks });
+    if (esModerno()) {
+      E.confirmar = { titulo: 'Pet resurrection', si: 'Revive', hacer: () => mandar({ t: 'mascota_revivir', ks }),
+        texto: "When the pet's intimacy is lower than 40, the pet will have a chance to escape after resurrection. Are you sure you want to revive it?" };
+      return avisar();
+    }
+    w.confirma = ks; avisar();
   };
+  if (esModerno()) {
+    return html`<${Ventana} id="mascota_revivir_m" titulo="Pet resurrection" ancho=${380} x0=${innerWidth / 2 - 190} y0=${90} cerrar=${cerrar}>
+      <${ListaM} w=${w} barra=${(f) => f.ini} etiqueta=${(f) => `Closeness ${f.ini} / 100`} boton="Revive" todos="Revive all"
+        total=${w.lista.reduce((s, f) => s + f.costo, 0)} hacer=${pedir} /></${Ventana}>`;
+  }
+  if (!UI.listo) return null;
   const elegida = w.lista.find((f) => f.uid === w.sel);
   const v = E.ventanas.mascota_revivir || {};
   return html`<${Wnd} id=${2963} clave="mascota_revivir" x=${Math.round(innerWidth / 2 - 140)} y=${80} arrastrable=${true} cerrar=${cerrar} b=${{

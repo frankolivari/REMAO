@@ -689,7 +689,8 @@ def alimentar(s, uid):
 
 def lista_comida(s):
     return [{'uid': x['m']['uid'], 'nombre': x['m']['nombre'], 'nivel': x['m']['nivel'], 'sac': x['m']['sac'],
-             'costo': costo_comida(x['m']), 'icono': (s.c.item(x['item']) or {}).get('icono', 0)}
+             'costo': costo_comida(x['m']), 'icono': (s.c.item(x['item']) or {}).get('icono', 0),
+             'retrato': _n((forma(s.c, x['m']['pid']) or {}).get('頭像編號'))}
             for u in afuera(s) for _, _, x in [buscar(s.p, u)] if x is not None and x['m']['sac'] < 100]
 
 
@@ -699,7 +700,8 @@ def costo_revivir(m):
 
 def lista_muertas(s):
     return [{'k': k, 'uid': x['m']['uid'], 'nombre': x['m']['nombre'], 'nivel': x['m']['nivel'], 'ini': x['m']['ini'],
-             'costo': costo_revivir(x['m']), 'icono': (s.c.item(x['item']) or {}).get('icono', 0)}
+             'costo': costo_revivir(x['m']), 'icono': (s.c.item(x['item']) or {}).get('icono', 0),
+             'retrato': _n((forma(s.c, x['m']['pid']) or {}).get('頭像編號'))}
             for k, x in enumerate(s.p['bolsa']) if x and x.get('m') and (x['m'].get('hp') or 0) <= 0]
 
 
