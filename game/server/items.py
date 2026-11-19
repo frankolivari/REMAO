@@ -482,7 +482,7 @@ def equipar(c, p, k, de='bolsa'):
         if viejo and not colocar(c, p, dict(viejo, cant=viejo.get('cant', 1))):
             eq[s] = viejo                    # no entra en la bolsa: se queda puesto
             p['bolsa'][k] = x
-            return False, 'Your bag is full.'
+            return False, 'Your backpack is full.'
     eq[r] = dict(x)                          # con lo suyo: 'vence' (有效期限) sigue corriendo puesto
     return True, ''
 
@@ -493,7 +493,7 @@ def desequipar(c, p, r):
     if not e:
         return False, ''
     if not colocar(c, p, dict(e, cant=e.get('cant', 1))):
-        return False, 'Your bag is full.'
+        return False, 'Your backpack is full.'
     del eq[r]
     return True, ''
 
@@ -551,7 +551,7 @@ def _equipar_pd(c, p, lista, k, x):
             lista[k] = dict(viejo, cant=viejo.get('cant', 1))
         elif not colocar(c, p, dict(viejo, cant=viejo.get('cant', 1))):
             eq[r], lista[k] = viejo, x
-            return False, 'Your bag is full.'
+            return False, 'Your backpack is full.'
     eq[r] = dict(x)
     return True, ''
 

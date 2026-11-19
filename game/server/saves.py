@@ -43,7 +43,7 @@ class Partidas:
         self._db.execute('pragma journal_mode=wal')
         self._db.executescript(ESQUEMA)
         # el saldo de Angel Gold (AG) del item mall es de la cuenta (string 839 "You don't have enough
-        # Angel Gold to purchase.", 3077 "Pay %s angel gold coins.")
+        # Angel Gold to purchase.", 3077 "Spent %s Angel Gold.")
         cols = {r[1] for r in self._db.execute('pragma table_info(cuentas)')}
         if 'ag' not in cols:
             self._db.execute('alter table cuentas add column ag integer default 0')

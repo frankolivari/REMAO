@@ -39,7 +39,7 @@ STAT = {1: (561, 'hp'), 3: (562, 'mp'), 8: (2129, 'atk'), 10: (2114, 'def'), 11:
         25: (539, 'res_corrosion'), 26: (526, 'res_cuerpo'), 27: (527, 'res_mente'), 40: (528, 'critico'),
         63: (2266, 'directo'), 64: (2071, 'bloqueo')}
 AG_DORADA, AG_BINGO = 25, 3
-CERRADA = 'The level is not high enough and cannot be opened.'      # tooltip de los candados (70035)
+CERRADA = 'Your level is too low to open it.'      # tooltip de los candados (70035)
 FALTA = 'Not enough materials.'                                     # (el cliente solo apaga el boton)
 LINEAS = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
 
@@ -173,7 +173,7 @@ def _pagar(s, lot):
     if lot.get('moneda') == 9:
         pt = s.mundo.partidas
         if pt.ag(s.usuario) < costo or pt.sumar_ag(s.usuario, -costo) is None:
-            s.aviso(c.s(839, defecto="You don't have enough Angel Gold to purchase."), 'malo')
+            s.aviso(c.s(839, defecto="Not enough Angel Gold."), 'malo')
             return False
         s.mandar(s._mall_saldos())
         return True

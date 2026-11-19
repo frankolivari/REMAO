@@ -162,8 +162,8 @@ def dar(s, i, revisar_compuestos=True):
     if VISIBLE.get(d.get('顯示'), 1) == 1:
         s.aviso(c.s(2957, p['nombre'], nombre, defecto='%s completed achievement: [%s]'), 'sistema')
     oculto = VISIBLE.get(d.get('顯示'), 1) == 2
-    if oculto:                                           # 2975 "Player %s has completed [%s] hidden achievement."
-        s.aviso(c.s(2975, p['nombre'], nombre, defecto='Player %s has completed [%s] hidden achievement.'), 'sistema')
+    if oculto:                                           # 2975 "%s completed the hidden achievement [%s]!"
+        s.aviso(c.s(2975, p['nombre'], nombre, defecto='%s completed the hidden achievement [%s]!'), 'sistema')
     if VISIBLE.get(d.get('顯示'), 1) > 0:                # los de 顯示 否 no avisan (ni se listan)
         s.mandar({'t': 'logro', 'id': int(i), 'nombre': nombre, 'desc': d.get('desc') or '', 'dif': DIF.get(d.get('難度'), 0),
                   'oculto': oculto, 'bonos': bonos_de(d)})
@@ -298,7 +298,7 @@ def cobrar(s):
         if not premio or i in cob:
             continue
         if not _it.cabe(c, p, premio, 1):
-            s.aviso('Your bag is full.', 'malo')
+            s.aviso('Your backpack is full.', 'malo')
             break
         _it.agregar(c, p, premio, 1)
         cob.append(i)

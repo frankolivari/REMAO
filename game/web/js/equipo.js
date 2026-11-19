@@ -197,7 +197,7 @@ export function MenusEquipo() {
     ${me ? html`<${Menu} x=${me.x} y=${me.y} cerrar=${c2}>
       <div class="eq-menu-titulo">${me.nombre}</div>
       <button onClick=${() => { mandar({ t: 'equipo_salir' }); c2(); }}>Leave the team</button>
-      <button disabled=${!soyLider()} onClick=${() => { mandar({ t: 'equipo_lider', nombre: me.nombre }); c2(); }}>Captain substitution</button>
+      <button disabled=${!soyLider()} onClick=${() => { mandar({ t: 'equipo_lider', nombre: me.nombre }); c2(); }}>Make team leader</button>
       <button disabled=${!soyLider()} onClick=${() => { mandar({ t: 'equipo_echar', nombre: me.nombre }); c2(); }}>Kicked off the team</button>
     </${Menu}>` : ''}`;
 }
@@ -231,7 +231,7 @@ export function PedidosEquipo() {
       <div class="eq-botones"><button onClick=${() => responder(true)}>Accept</button>
         <button class="secundario" onClick=${() => responder(false)}>Decline</button></div></div></div>` : ''}
     ${cl ? html`<div class="eq-invitacion ventana eq-clave"><div class="ventana-cuerpo">
-      <div>Please enter the customs clearance password</div>
+      <div>This team has a password. Enter it to join:</div>
       <input maxLength="8" value=${clave} onInput=${(ev) => setClave(ev.target.value)} onKeyDown=${(ev) => { if (ev.key === 'Enter') mandarClave(); }} />
       <div class="eq-botones"><button onClick=${mandarClave}>OK</button>
         <button class="secundario" onClick=${() => { E.claveRecluta = null; avisar(); }}>Cancel</button></div></div></div>` : ''}`;
@@ -343,7 +343,7 @@ export function VentanaEquipo({ Ventana }) {
         <button disabled=${hay && (!lider || lleno)} class=${E.cursorEquipo === 'invitar' ? 'activo' : ''}
           onClick=${() => { E.cursorEquipo = E.cursorEquipo === 'invitar' ? null : 'invitar'; if (E.cursorEquipo) aviso('Click the player you want to invite.', 'sistema'); avisar(); }}>Invite team</button>
         <button disabled=${!hay || !lider} class=${E.cursorEquipo === 'ascender' ? 'activo' : ''}
-          onClick=${() => { E.cursorEquipo = 'ascender'; aviso('Click a teammate\'s frame to make them captain.', 'sistema'); avisar(); }}>Captain substitution</button>
+          onClick=${() => { E.cursorEquipo = 'ascender'; aviso('Click a teammate\'s frame to make them captain.', 'sistema'); avisar(); }}>Make team leader</button>
         <button disabled=${!hay || !lider} class=${E.cursorEquipo === 'echar' ? 'activo' : ''}
           onClick=${() => { E.cursorEquipo = 'echar'; aviso('Click a teammate\'s frame to kick them out.', 'sistema'); avisar(); }}>Kick out a player</button>
         <button disabled=${!hay} onClick=${() => mandar({ t: 'equipo_salir' })}>Leave the team</button>

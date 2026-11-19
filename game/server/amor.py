@@ -377,7 +377,7 @@ def chat(s, texto):
     if o:
         o.mandar(msg)
     else:
-        s.aviso(c.s(2982, defecto='The other party is not online.'), 'malo')
+        s.aviso(c.s(2982, defecto='That player is not online.'), 'malo')
 
 
 def conectado(s):
@@ -447,7 +447,7 @@ def puede_llamar(s):
         return c.s(1843, defecto='You are not married yet.')
     o = _otro(s, int(p['pareja']))
     if not o or o.j is None:
-        return c.s(2982, defecto='The other party is not online.')
+        return c.s(2982, defecto='That player is not online.')
     import items as _items
     if _items.cuantos(p, FRAGMENTO) < 1:
         return f"You need {(c.item(FRAGMENTO) or {}).get('nombre', 'Diamond Fragments')} to call your partner."
@@ -481,7 +481,7 @@ def responder_llamada(s, ok):
         return s.aviso('The call has expired.', 'malo') if ok and pedido else None
     o = _otro(s, pedido[0])
     if o is None or o.j is None:
-        return s.aviso(s.c.s(2982, defecto='The other party is not online.'), 'malo')
+        return s.aviso(s.c.s(2982, defecto='That player is not online.'), 'malo')
     if not ok:
         return o.aviso(f"{s.p['nombre']} did not answer your call.", 'malo')
     if s.j is None or s.j.muerto or o.j.muerto:

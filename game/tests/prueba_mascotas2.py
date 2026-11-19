@@ -104,7 +104,7 @@ def main():
         ok(ult['bolsa']['bolsa'][kg].get('exp_propia'), 'la gema llena se usa en una mascota o en uno mismo')
         exp0 = None
         r = paso({'t': 'usar', 'k': kg, 'para': 'pj'}, 0.8)
-        ok(any('Obtain 50000 Exp' in t for t in avisos(r)), f'58800 "Role": 50 000 de EXP al personaje {avisos(r)}')
+        ok(any('Gained 50,000 EXP' in t for t in avisos(r)), f'58800 "Role": 50 000 de EXP al personaje {avisos(r)}')
         # --- esencia 6852 (d1 40, d2 9 %) con el buff de digestion 4961 (la gema tambien lo pone)
         gm('/item 6852 2')
         r = paso({'t': 'usar', 'k': donde(6852), 'para': 'hab'}, 0.6)
@@ -113,12 +113,12 @@ def main():
         r = paso({'t': 'usar', 'k': donde(3079), 'mascota': uid}, 0.6)
         ok(any('digested' in t for t in avisos(r)), f'el digestivo (29) lo saca {avisos(r)}')
         r = paso({'t': 'usar', 'k': donde(6852), 'para': 'hab'}, 0.8)
-        ok(any('skill Exp' in t for t in avisos(r)), f'esencia a las habilidades {avisos(r)}')
+        ok(any('skill experience' in t for t in avisos(r)), f'esencia a las habilidades {avisos(r)}')
         r = paso({'t': 'usar', 'k': donde(6852), 'para': 'pj'}, 0.6)
         ok(any('digesting' in t for t in avisos(r)), 'otra vez digiriendo')
         r = paso({'t': 'usar', 'k': donde(3079), 'mascota': uid}, 0.6)
         r = paso({'t': 'usar', 'k': donde(6852), 'para': 'pj'}, 0.8)
-        ok(any('Obtain' in t for t in avisos(r)), 'despues del digestivo, si')
+        ok(any('Gained' in t for t in avisos(r)), 'despues del digestivo, si')
         # --- sopa 3541 (+5 / -3)
         pot0 = lista()[0]['pot']
         gm('/item 3541 1')

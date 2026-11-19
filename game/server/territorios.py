@@ -262,11 +262,11 @@ def descuento(s):
 
 
 def al_entrar(s, mapa):
-    """2766 "Entering %s' territory." al entrar a un territorio con dueno."""
+    """2766 "Entering territory of %s." al entrar a un territorio con dueno."""
     gid = dueno(s.mundo, mapa)
     g = _gremios(s.mundo).g.get(gid) if gid else None
     if g:
-        s.aviso(s.c.s(2766, g['nombre'], defecto=f"Entering {g['nombre']}' territory."), 'sistema')
+        s.aviso(s.c.s(2766, g['nombre'], defecto=f"Entering territory of {g['nombre']}."), 'sistema')
 
 
 def renunciar(s, mapa):

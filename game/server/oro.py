@@ -121,7 +121,7 @@ def comprar(s, orden):
     if sum(cuantos(pt, p['id'])) >= LIMITE:
         return False, c.s(3121)
     if pt.sumar_ag(s.usuario, -ag) is None:
-        return False, c.s(839, defecto="You don't have enough Angel Gold to purchase.")
+        return False, c.s(839, defecto="Not enough Angel Gold.")
     with pt._lock:                                 # que no la compren dos a la vez
         borrada = pt._db.execute('delete from oro_ventas where id=?', (i,)).rowcount
     if not borrada:

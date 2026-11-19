@@ -183,7 +183,7 @@ export function PuestoVerWnd() {
     13580: { texto: `${String(l.length).padStart(2, '0')} products` },
     13568: { apagado: !elegidas().length, clic: () => {
       if (total > TOPE) return aviso('The transaction amount is too large and cannot be purchased.', 'malo');
-      if (total > m.oro) return aviso('Not enough money to buy.', 'malo');
+      if (total > m.oro) return aviso('Not enough silver.', 'malo');
       m.conf = 'comprar'; avisar();
     } },
     13579: { apagado: !elegidas().length, clic: () => { m.conf = 'vender'; avisar(); } },

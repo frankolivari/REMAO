@@ -110,12 +110,12 @@ def hacer(s, cid, veces):
     if not fila or fila['grupo'] != getattr(s, 'canje_grupo', None):
         return False, ''
     if veces < 1:
-        return False, c.s(421, defecto='Please enter the item quantity.')
+        return False, c.s(421, defecto='Enter a quantity.')
     if maximo(c, p, fila) < veces:
         return False, 'You do not have enough to exchange for that.'        # (h) el texto
     total = fila['premio_cant'] * veces
     if not _items.cabe(c, p, fila['premio'], total):
-        return False, c.s(377, defecto='The transaction item exceeds the load.')
+        return False, c.s(377, defecto='The other player cannot carry that much weight.')
     _gastar(c, p, fila, veces)
     _items.agregar(c, p, fila['premio'], total)
     return True, total

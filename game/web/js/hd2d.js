@@ -119,7 +119,7 @@ export function postproceso(lienzo) {
     tiempos.length = 0;
     if (prom > 24) {
       E.ajustes.hd2d = false; guardarAjustes(); avisar();
-      aviso('HD-2D filter turned off: this computer is too slow for it (Options to turn it back on).', 'malo');
+      aviso('The HD-2D filter was turned off to keep the game smooth. You can turn it back on in Options → Graphics.', 'sistema');
     }
   }
 }

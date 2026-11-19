@@ -160,7 +160,7 @@ def inyectar(s, k, pocion, mezcla=0):
         m['renac_e'] = max(0, e - abs(d2))
         s.aviso(c.s(3862, m['nombre'], abs(d2), defecto=f"{m['nombre']} reincarnation energy reduced by {abs(d2)} points"), 'malo')
     else:
-        s.aviso(c.s(3860, defecto='Pets have no reaction after eating it.'), 'malo')
+        s.aviso(c.s(3860, defecto='Your pet does not react to it.'), 'malo')
     s.mandar(I.vista(c, p))
     v = vista_renacer(s, k)
     if v:
@@ -251,7 +251,7 @@ def poner_secreto(s, uid, casilla, hz):
     if not 0 <= casilla < 10:
         return
     if casilla >= int(m.get('renac') or 0):
-        return s.aviso(c.s(3858, defecto='This grid has not been opened yet!'), 'malo')
+        return s.aviso(c.s(3858, defecto='This slot is not open yet.'), 'malo')
     sec = (list(m.get('secretos') or []) + [0] * 10)[:10]
     if hz:
         if hz not in (m.get('sec_apr') or []):

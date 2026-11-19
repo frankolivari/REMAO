@@ -580,10 +580,10 @@ def gasolinera(c, p, puntos):
     if not puntos:
         return False, 'Your skill experience is already at 70% of the limit.' if p['exp_hab'] >= tope else ''
     if p['oro'] < costo:
-        return False, 'Not enough money.'
+        return False, 'Not enough silver.'
     p['oro'] -= costo
     p['exp_hab'] += puntos
-    return True, f'Gain {puntos:,} skill experience points (cost {costo:,}).'
+    return True, f'Gained {puntos:,} skill experience (cost {costo:,}).'
 
 
 def costo_mp(d, mp_max):

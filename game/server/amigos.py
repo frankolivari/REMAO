@@ -100,7 +100,7 @@ def invitar(s, nombre):
     if len(lista(o.p)) >= MAX_AMIGOS:
         return s.aviso(c.s(224, nombre, defecto="%s's friend list is full."), 'malo')
     o.amigo_de = s
-    s.aviso(c.s(1001, defecto="Waiting for the other party's response."), 'sistema')
+    s.aviso(c.s(1001, defecto="Waiting for the other player to answer…"), 'sistema')
     o.mandar({'t': 'amigo_pedido', 'nombre': p['nombre'],
               'texto': o.c.s(186, p['nombre'], defecto='%s invites you to join his friend list. Do you agree?')})
 
@@ -113,7 +113,7 @@ def responder(s, ok):
     if not ok:
         return de.aviso(de.c.s(230, s.p['nombre'], defecto='%s is not ready to add you to his friends list yet!'), 'malo')
     if len(lista(de.p)) >= MAX_AMIGOS or len(lista(s.p)) >= MAX_AMIGOS:
-        return de.aviso(de.c.s(229, defecto='Failed to join friends!'), 'malo')
+        return de.aviso(de.c.s(229, defecto='Could not add that friend.'), 'malo')
     for a, b in ((de, s), (s, de)):
         if not es_amigo(a.p, b.p['id']):
             lista(a.p).append({'id': b.p['id'], 'nombre': b.p['nombre'], 'grupo': ''})
@@ -126,7 +126,7 @@ def borrar(s, pid):
     p = s.p
     a = next((x for x in lista(p) if x['id'] == pid), None)
     if not a:
-        return s.aviso(s.c.s(326, defecto='Please choose your friends correctly.'), 'malo')
+        return s.aviso(s.c.s(326, defecto='Select a friend first.'), 'malo')
     p['amigos'] = [x for x in lista(p) if x['id'] != pid]
     s.guardar()
     s.mandar(vista(s))
@@ -200,7 +200,7 @@ def correo_enviar(s, para, asunto, cuerpo, cc=()):
     cc = [str(x).strip() for x in (cc or []) if str(x).strip()][:MAX_CC]
     costo = COPIA_ORO * len(cc)
     if int(p.get('oro') or 0) < costo:
-        return s.aviso(c.s(216, defecto='Not enough money to send the letter.'), 'malo')
+        return s.aviso(c.s(216, defecto='Not enough silver to send the letter.'), 'malo')
     res = []
     for nombre in [para] + cc:
         dest = pt.buscar(nombre)
@@ -225,9 +225,9 @@ def correo_enviar(s, para, asunto, cuerpo, cc=()):
         if s.j:
             s.j.yo()
         s.guardar()
-    textos = {0: (217, 'Sending letter successfully'), 1: (218, 'Failed to send letter, %s role does not exist.'),
-              2: (219, "Failed to send the letter, %s recipient's mailbox is full."),
-              3: (220, 'Failed to send the letter and has been blacklisted by %s.'), 4: (221, 'Failed to send letter')}
+    textos = {0: (217, 'Sending letter successfully'), 1: (218, 'Letter not sent: there is no character named %s.'),
+              2: (219, "Letter not sent: %s's mailbox is full."),
+              3: (220, 'Letter not sent: %s has blocked you.'), 4: (221, 'Failed to send letter')}
     for cod, nombre in res:
         sid, d = textos.get(cod, textos[4])
         s.aviso(c.s(sid, nombre, defecto=d), 'sistema' if cod == 0 else 'malo')

@@ -249,7 +249,7 @@ def reclamar(s, nv, pago=False):
     dar = [(i, n) for i, n in dar if i and c.item(i)]
     libres = sum(1 for x in p['bolsa'] if x is None)
     if len(dar) > libres:
-        return s.aviso(c.s(318) or 'Your bag is full.', 'malo')
+        return s.aviso(c.s(318) or 'Your backpack is full.', 'malo')
     for i, n in dar:
         _items.agregar(c, p, i, n)
     lista.append(nv)
@@ -278,8 +278,8 @@ def comprar(s, que):
             costo = int(c.regla('pase_premium_ag'))
             pt = s.mundo.partidas
             if pt.ag(s.usuario) < costo or pt.sumar_ag(s.usuario, -costo) is None:
-                return s.aviso(c.s(839, defecto="You don't have enough Angel Gold to purchase."), 'malo')
-            s.aviso(c.s(3077, f'{costo:,}', defecto='Pay %s angel gold coins.'), 'sistema')
+                return s.aviso(c.s(839, defecto="Not enough Angel Gold."), 'malo')
+            s.aviso(c.s(3077, f'{costo:,}', defecto='Spent %s Angel Gold.'), 'sistema')
             s.mandar(s._mall_saldos())
         e['premium'] = True
         s.aviso('Premium pass unlocked!', 'nivel')

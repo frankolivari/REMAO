@@ -4,35 +4,36 @@
 // cliente: "Achievements [Alt+H]"). Se puede reasignar cualquier accion; los choques se marcan.
 import { E, guardarAjustes, avisar } from './state.js';
 
-// [id, nombre, preset letras, preset original]
+// [id, nombre, preset letras, preset original, grupo] (grupo: el titulo de Options > Controls y de la Guia)
 export const ACCIONES = [
-  ['bolsa', 'Backpack', 'KeyB', 'Alt+KeyB'],
-  ['habilidades', 'Skills', 'KeyS', 'Alt+KeyS'],
-  ['ficha', 'Character / equipment', 'KeyC', 'Alt+KeyE'],
-  ['quests', 'Angel Diary (quests)', 'KeyQ', 'Alt+KeyQ'],
-  ['mapa', 'World map', 'KeyM', 'Alt+KeyM'],
-  ['equipo', 'Team', 'KeyG', 'Alt+KeyG'],
-  ['amigos', 'Friends', 'KeyF', 'Alt+KeyF'],
-  ['gremio', 'Guild', 'KeyW', 'Alt+KeyW'],
-  ['mascotas', 'Pet formation', 'KeyP', 'Alt+KeyP'],
-  ['emotes', 'Emotes', 'KeyN', 'Alt+KeyN'],
-  ['mall', 'Item Mall', 'KeyI', 'Alt+KeyI'],
-  ['oro', 'Gold exchange', 'KeyU', 'Alt+KeyU'],
-  ['jefes', 'Monster manual', 'KeyL', 'Alt+KeyL'],
-  ['logros', 'Achievements', 'KeyH', 'Alt+KeyH'],
-  ['fabricar', 'Crafting', 'KeyO', 'Alt+KeyO'],
-  ['descomp', 'Decomposition and fusion', 'KeyX', 'Alt+KeyX'],
-  ['estrellas', 'Star system', 'KeyY', 'Alt+KeyY'],
-  ['academia', 'Activity (Academy)', 'KeyJ', 'Alt+KeyJ'],
-  ['robot', 'Angel Baby', 'KeyR', 'Alt+KeyR'],
-  ['comercio', 'Trade', 'KeyT', 'Alt+KeyT'],
-  ['ranking', 'Hall of Fame (rankings)', 'KeyK', 'Alt+KeyK'],
-  ['sentarse', 'Sit / stand', 'KeyZ', 'Insert'],
-  ['objetivo', 'Target nearest monster', 'Tab', 'Tab'],
-  ['atacar', 'Attack target', 'Space', 'Space'],
-  ...Array.from({ length: 12 }, (_, i) => [`barra${i + 1}`, `Slot ${i + 1}`,
-    ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'][i], `F${i + 1}`]),
+  ['bolsa', 'Backpack', 'KeyB', 'Alt+KeyB', 'Character'],
+  ['ficha', 'Character', 'KeyC', 'Alt+KeyE', 'Character'],
+  ['habilidades', 'Skills', 'KeyS', 'Alt+KeyS', 'Character'],
+  ['quests', 'Quests (Angel Diary)', 'KeyQ', 'Alt+KeyQ', 'Character'],
+  ['mascotas', 'Pets', 'KeyP', 'Alt+KeyP', 'Character'],
+  ['logros', 'Achievements', 'KeyH', 'Alt+KeyH', 'Character'],
+  ['mapa', 'World map', 'KeyM', 'Alt+KeyM', 'World'],
+  ['jefes', 'Monster Manual', 'KeyL', 'Alt+KeyL', 'World'],
+  ['academia', 'Academy', 'KeyJ', 'Alt+KeyJ', 'World'],
+  ['ranking', 'Rankings', 'KeyK', 'Alt+KeyK', 'World'],
+  ['robot', 'Angel Baby (auto-hunt)', 'KeyR', 'Alt+KeyR', 'World'],
+  ['equipo', 'Team', 'KeyG', 'Alt+KeyG', 'Social'],
+  ['amigos', 'Friends', 'KeyF', 'Alt+KeyF', 'Social'],
+  ['gremio', 'Guild', 'KeyW', 'Alt+KeyW', 'Social'],
+  ['emotes', 'Emotes', 'KeyN', 'Alt+KeyN', 'Social'],
+  ['comercio', 'Trade', 'KeyT', 'Alt+KeyT', 'Social'],
+  ['fabricar', 'Crafting', 'KeyO', 'Alt+KeyO', 'Items'],
+  ['descomp', 'Decompose & Fuse', 'KeyX', 'Alt+KeyX', 'Items'],
+  ['estrellas', 'Star System', 'KeyY', 'Alt+KeyY', 'Items'],
+  ['mall', 'Item Mall', 'KeyI', 'Alt+KeyI', 'Items'],
+  ['oro', 'Gold Exchange', 'KeyU', 'Alt+KeyU', 'Items'],
+  ['objetivo', 'Target nearest monster', 'Tab', 'Tab', 'Combat'],
+  ['atacar', 'Attack target', 'Space', 'Space', 'Combat'],
+  ['sentarse', 'Sit / stand up', 'KeyZ', 'Insert', 'Combat'],
+  ...Array.from({ length: 12 }, (_, i) => [`barra${i + 1}`, `Skill bar slot ${i + 1}`,
+    ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'][i], `F${i + 1}`, 'Skill bar']),
 ];
+export const GRUPOS_TECLAS = ['Character', 'World', 'Social', 'Items', 'Combat', 'Skill bar'];
 export const PRESETS = { letras: 'Letters', original: 'Original (Alt + letter)' };
 
 export function preset() { return E.ajustes.tecladoPreset || 'letras'; }

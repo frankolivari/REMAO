@@ -146,7 +146,7 @@ export function BarraWnd() {
   }} />`;
 }
 // ------------------------------------------------------------------ el chat (143 grande / 101 chico)
-const COMBATE = /^(Obtain|Gain|Lost [\d,]+ (?:skill )?(?:EXP|experience)|You (?:have )?(?:obtained|gained)|Your bag is full)/;
+const COMBATE = /^(Obtain|Gain|Lost [\d,]+ (?:skill )?(?:EXP|experience)|You (?:have )?(?:obtained|gained)|Your (?:bag|backpack) is full)/;
 export function ChatWnd() {
   const [t, setT] = useState('');
   const [chico, setChico] = useState(false);
@@ -183,8 +183,8 @@ export function ChatWnd() {
     // ... -> [Guild] -> Lover (958, habla 5: solo casados) -> general
     [ids.canal]: { clic: () => { const casado = E.amor && E.amor.pareja;
       const n = canal === 'general' ? 'equipo' : canal === 'equipo' ? 'gremio' : canal === 'gremio' && casado ? 'pareja' : 'general'; setCanal(n);
-      aviso(n === 'equipo' ? 'Switched to [TEAM] chat.' : n === 'gremio' ? 'Switched to [GUILD] chat.' : n === 'pareja' ? 'Switched to [Lover] chat.' : 'Switched to [GENERAL] chat.', 'sistema'); },
-      tip: canal === 'equipo' ? 'Speaking: [Team]' : canal === 'gremio' ? 'Speaking: [Guild]' : canal === 'pareja' ? 'Speaking: [Lover]' : 'Speaking: [General]' },
+      aviso(`Chat channel: ${n === 'equipo' ? 'Team' : n === 'gremio' ? 'Guild' : n === 'pareja' ? 'Lover' : 'General'}.`, 'sistema'); },
+      tip: `Chat channel: ${canal === 'equipo' ? 'Team' : canal === 'gremio' ? 'Guild' : canal === 'pareja' ? 'Lover' : 'General'} (click to switch)` },
     [ids.filtro]: { oculto: true },
     [ids.tam]: { clic: () => setChico(!chico) },
     [ids.nombre]: { oculto: true },
@@ -284,7 +284,7 @@ export function SeguimientoWnd() {
   const cerrar = () => { (E.ventanas.seguimiento ||= {}).oculto = true; avisar(); };
   return html`<div class="hud-seguimiento" style=${`left:${innerWidth - 292}px;top:150px`}>
     <span class="hud-seg-x" title="Hide" onClick=${cerrar}>×</span>
-    ${!qs.length ? html`<div class="hud-seg-paso">There are currently no tasks being tracked</div>`
+    ${!qs.length ? html`<div class="hud-seg-paso">No active quests. Talk to the NPCs in town to find one.</div>`
       : qs.map((q) => {
         const pasos = q.pasos || [];
         const k = Math.max(0, pasos.findIndex((p) => p.actual));

@@ -24,7 +24,8 @@ import { plataBanco, guardarEnBanco } from './banco.js';
 import { abrirPuesto } from './puesto.js';
 import { clicRefuerzo, empezarRefuerzo, empezarCursor, cancelarRefuerzo } from './refuerzo.js';
 import { abrirMall } from './mall.js';
-import { ACCIONES, PRESETS, preset, tecla, tecla as tecla_, ponerTecla, ponerPreset, comboDe, nombreTecla, choques } from './teclas.js';
+import { PrimerosPasos } from './guia.js';
+import { ACCIONES, GRUPOS_TECLAS, PRESETS, preset, tecla, tecla as tecla_, ponerTecla, ponerPreset, comboDe, nombreTecla, choques } from './teclas.js';
 
 const html = htm.bind(h);
 
@@ -213,7 +214,7 @@ function SeguirM() {
     <header onMouseDown=${m.arrastrar} onDblClick=${m.reponer}><b>Quests ${qs.length ? html`<span class="tenue">(${qs.length})</span>` : ''}</b>
       <button class="secundario" title=${min ? 'Expand' : 'Collapse'} onClick=${() => { st.min = !min; guardarAjustes(); avisar(); }}>${min ? '▾' : '▴'}</button>
       <button class="secundario" title="Hide (Angel Diary: tracking button)" onClick=${() => { st.oculto = true; avisar(); }}>×</button></header>
-    ${min ? '' : !qs.length ? html`<div class="vacio">There are currently no tasks being tracked</div>`
+    ${min ? '' : !qs.length ? html`<div class="vacio">No active quests. Talk to the NPCs in town to find one.</div>`
       : qs.map((q) => {
         const pasos = q.pasos || [];
         const k = Math.max(0, pasos.findIndex((p) => p.actual));
@@ -223,6 +224,7 @@ function SeguirM() {
           ${p ? html`<div class="p" title=${p.npc ? `Click to walk to ${p.npc}${p.lugar ? ` (${p.lugar})` : ''}` : ''}
             onClick=${() => p.npc && seguirNpc(p.npc, p.lugar)}>${/^\s*\d+\s*[.、]/.test(p.texto) ? '' : `${k + 1}. `}<${Texto} t=${p.texto} />${p.npc ? html` <span class="ir">➜</span>` : ''}</div>` : ''}</div>`;
       })}
+    ${min ? '' : html`<${PrimerosPasos} />`}
   </div>`;
 }
 
@@ -311,9 +313,10 @@ const GRUPOS = [
   [126, [45004, 'pase']],
 ];
 // nombres cortos para el rotulo del grupo (el tooltip del cliente es largo: "Item decomposition and fusion")
-const CORTO = { 126: 'Options', 55902: 'Quests', 125: 'Map', 45001: 'Decompose', 45002: 'Pets', 45003: 'Monsters', 60189: 'Achievements',
-  61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Stars', 45004: 'Angel Baby', 12600: 'Item Mall', 119: 'Journal', 124: 'Equipment',
-  runas: 'Runestones', pase: 'Pass' };
+const CORTO = { 126: 'Options', 55902: 'Quests', 125: 'World map', 45001: 'Decompose & Fuse', 45002: 'Pets', 45003: 'Monster Manual',
+  60189: 'Achievements', 61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Star System', 45004: 'Angel Baby', 12600: 'Item Mall',
+  119: 'Angel Diary', 124: 'Character', 117: 'Backpack', 118: 'Skills', 45000: 'Crafting', 122: 'Team', 120: 'Friends', 123: 'Guild',
+  121: 'Emotes', runas: 'Runestones', pase: 'Season Pass' };
 const DOCK_ACC = { 122: 'equipo', 117: 'bolsa', 118: 'habilidades', 124: 'ficha', 55902: 'quests', 119: 'quests', 125: 'mapa', 120: 'amigos', 123: 'gremio',
   45002: 'mascotas', 121: 'emotes', 12600: 'mall', 59105: 'oro', 45003: 'jefes', 60189: 'logros', 45000: 'fabricar', 45001: 'descomp',
   70001: 'estrellas', 61396: 'academia', 45004: 'robot' };
@@ -439,9 +442,9 @@ const FILTROS_CHAT = [['general', 'General'], ['publico', 'World'], ['equipo', '
   ['sistema', 'System'], ['item', 'Items'], ['exp', 'Experience'], ['combate', 'Combat']];
 const LOG_CHAT = ['item', 'exp', 'combate'];
 const PEST_CHAT = [
-  { n: 'Normal', canal: 'general', f: ['general', 'publico', 'difusion', 'amor', 'equipo', 'gremio', 'pareja', 'susurro', 'sistema'] },
+  { n: 'General', canal: 'general', f: ['general', 'publico', 'difusion', 'amor', 'equipo', 'gremio', 'pareja', 'susurro', 'sistema'] },
   { n: 'World', canal: 'publico', f: ['publico', 'difusion', 'amor', 'susurro'] },
-  { n: 'Party', canal: 'equipo', f: ['equipo', 'susurro', 'sistema'] },
+  { n: 'Team', canal: 'equipo', f: ['equipo', 'susurro', 'sistema'] },
   { n: 'Guild', canal: 'gremio', f: ['gremio', 'susurro', 'sistema'] },
   { n: 'Lover', canal: 'pareja', f: ['pareja', 'susurro'], ver: () => !!(E.amor && E.amor.pareja) },
   { n: 'Log', canal: null, f: LOG_CHAT },
@@ -451,7 +454,7 @@ function tipoChat(m) {
   if (m.canal && m.canal !== 'sistema') return m.canal;
   const t = String(m.texto || '');
   if (/^(Obtain|Gain|Gained|Lose|Lost) [\d,]+ (Exp|EXP|Gold|Silver|skill)|experience|Exp\.?$/i.test(t)) return /Gold|Silver/i.test(t) ? 'item' : 'exp';
-  if (/^(Obtain|You (?:have )?obtained|Your bag is full|You bought)/.test(t)) return 'item';
+  if (/^(Obtain|You (?:have )?obtained|Your (?:bag|backpack) is full|You bought|Sold for)/.test(t)) return 'item';
   if (m.tipo === 'malo' && /target|MP|range|cannot|cooldown/i.test(t)) return 'combate';
   return 'sistema';
 }
@@ -543,7 +546,7 @@ function ChatM() {
       </span>
       <input id="m-chat-txt" ref=${ref} value=${t} maxLength="150" onInput=${(e) => setT(e.target.value)}
         onKeyDown=${(e) => { if (e.key === 'Escape') ref.current.blur(); else if (e.key === 'Enter') enviar(e); }}
-        placeholder=${aQuien ? `Whisper to ${aQuien}` : pest.canal === 'publico' ? 'Talk to the whole world (uses 1 Broadcasting)…' : `Say something in ${pest.n === 'Normal' ? 'General' : pest.n}…`}
+        placeholder=${aQuien ? `Whisper to ${aQuien}` : pest.canal === 'publico' ? 'Talk to the whole world (uses 1 Broadcasting)…' : `Say something in ${pest.n}…`}
         title="Enter: send · Shift+click an item: link it · /w name text: whisper · /t team · /g guild · /world (Broadcasting) · /shout (Super Broadcasting) · /love (Love Broadcaster)" autocomplete="off" />
       <button type="button" class=${'lista-sus' + (popup === 'susurros' ? ' activo' : '')} title="Whisper list" onClick=${() => setPopup(popup === 'susurros' ? null : 'susurros')}>✉</button>
     </form>` : ''}
@@ -641,7 +644,7 @@ function Ganancias() {
   return html`<div class="m-ganancias">${vivos.map((f) => html`<div key=${f.k + (f.pulso || '')} class=${'m-gana' + (ahora - f.t > 4200 ? ' sale' : '') + (f.verde ? ' verde' : '')}>
     ${f.id ? html`<span class="ico"><img src=${iconoItem(f.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></span>
       <span class="n">${f.nombre}</span>${f.cant > 1 ? html`<b>×${f.cant}</b>` : ''}`
-      : html`${f.exp ? html`<span class="exp">+${f.exp.toLocaleString('en-US')} EXP</span>` : ''}${f.oro ? html`<span class="oro">+${f.oro.toLocaleString('en-US')} Gold</span>` : ''}`}
+      : html`${f.exp ? html`<span class="exp">+${f.exp.toLocaleString('en-US')} EXP</span>` : ''}${f.oro ? html`<span class="oro">+${f.oro.toLocaleString('en-US')} silver</span>` : ''}`}
   </div>`)}</div>`;
 }
 function SubioNivel() {
@@ -725,7 +728,7 @@ function MenuItem() {
 // Split: la ventana 3701 (CreateSplitItemWnd) pide cuantos y el exe pone la pila nueva en una casilla vacia
 function partir(k, it) {
   const libre = (E.bolsa.bolsa || []).findIndex((x) => !x);
-  if (libre < 0) return aviso('Your bag is full.', 'malo');
+  if (libre < 0) return aviso('Your backpack is full.', 'malo');
   E.confirmar = {
     titulo: 'Split stack', it, numero: Math.floor((it.cant || 2) / 2), max: (it.cant || 2) - 1,
     texto: 'How many do you want to move to a new slot?', si: 'Split',
@@ -839,7 +842,7 @@ export function BolsaM() {
 export function OpcionesM() {
   const a = E.ajustes;
   const poner = (k, v) => { a[k] = v; guardarAjustes(); aplicarTema(); avisar(); };
-  const [pag, setPag] = useState(0);
+  const pag = E.opcionesPag || 0, setPag = (i) => { E.opcionesPag = i; avisar(); };
   return html`<${Ventana} id="opciones" titulo="Options" ancho=${pag ? 440 : 360}>
     <div class="m-pestanas">${['General', 'Controls'].map((n, i) => html`<button class=${pag === i ? 'activa' : ''} onClick=${() => setPag(i)}>${n}</button>`)}</div>
     ${pag ? html`<${Controles} />` : html`<div class="m-opciones">
@@ -899,15 +902,12 @@ function Controles() {
     <h4>Preset</h4>
     <div class="seg">${Object.entries(PRESETS).map(([p, n]) => html`<button class=${preset() === p && !Object.keys(E.ajustes.teclas || {}).length ? 'activo' : 'secundario'}
       onClick=${() => ponerPreset(p)}>${n}</button>`)}</div>
-    <p class="tenue">Letters: one key opens each window (B, S, C…). Original: Alt + letter, as in the original client's tooltips.
-      F1–F12 always use the skill bar. Alt + 1…0 plays emotes.</p>
+    <p class="tenue">Letters: a single key opens each window (B, S, C…). Original: Alt + letter, like the original game.
+      F1–F12 always use the skill bar and Alt + 1…0 plays an emote. Click a key below, then press the new one
+      (Esc cancels, Backspace clears it).</p>
     ${ch.size ? html`<p class="m-aviso-choque">Some actions share a key (in red): only the first one will work.</p>` : ''}
-    <h4>Windows</h4>
-    <div class="m-teclas">${ACCIONES.slice(0, 20).map(fila)}</div>
-    <h4>Actions</h4>
-    <div class="m-teclas">${ACCIONES.slice(20, 23).map(fila)}</div>
-    <h4>Skill bar</h4>
-    <div class="m-teclas">${ACCIONES.slice(23).map(fila)}</div>
+    ${GRUPOS_TECLAS.map((g) => html`<h4>${g === 'Character' || g === 'World' || g === 'Social' || g === 'Items' ? `Windows · ${g}` : g}</h4>
+      <div class="m-teclas">${ACCIONES.filter((x) => x[4] === g).map(fila)}</div>`)}
     <div class="fila"><button class="secundario chico" onClick=${() => ponerPreset(preset())}>Reset to preset</button></div>
   </div>`;
 }

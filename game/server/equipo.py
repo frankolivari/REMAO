@@ -13,12 +13,12 @@ Lo que dice el cliente de MAO:
     y Level reset (netcommand2 43, reiniciar las copias).
   - El modo (string 1959 / 1960 / 3344 / 3345): 0 Equal Split, 1 Solo Mode, 2 EXP Share (Loot Solo),
     3 Loot Share (EXP Solo). Al empezar, GROUP_DROPITEM_TYPE = 1 (Solo Mode).
-  - Textos (string.xml): 194 "You invite %s to join the team.", 188 / 312 / 3378 / 3379 la invitacion
+  - Textos (string.xml): 194 "You invited %s to the team.", 188 / 312 / 3378 / 3379 la invitacion
     segun el modo, 185 "%s already has a team!", 2979 "%s is already being invited by others.",
-    2982 "The other party is not online.", 172 "%s declined your invitation.", 189 / 190 / 191 /
-    192 / 193 altas, capitan, bajas, expulsiones y disolucion, 2378 "Haven't joined any team yet.",
+    2982 "That player is not online.", 172 "%s declined your invitation.", 189 / 190 / 191 /
+    192 / 193 altas, capitan, bajas, expulsiones y disolucion, 2378 "You are not in a team.",
     711 "Only players from the same map can be invited.", 2913 "When there is a team, only the
-    leader can recruit.", 187 el canal [Team], 553 "Switched to [TEAM] chat.", 2509 "Form a team
+    leader can recruit.", 187 el canal [Team], 553 "Chat channel: Team.", 2509 "Form a team
     with %s, and your experience points and treasure drop rate will increase!", 837 "You are not in
     the team for this map! Will be transferred back to the respawn point in %s seconds."
   - El reclutamiento (__PARTY_FASCIA): Recruit (59710, OnOpenPartyFascia -> game.openfascia) pone

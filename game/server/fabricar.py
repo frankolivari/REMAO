@@ -7,7 +7,7 @@ Information"; lo que hace el exe en re/notas_crafting.md).
 - 等級1 es el nivel del personaje; no hay habilidad ni experiencia de produccion.
 - La cola es del cliente: por cada unidad manda 0x36 (receta), espera 製作時間 s (menos el 製作速度 %), el servidor
   gasta los materiales, tira 成功機率 y da 製作數量 del objeto (o una tirada de la tabla de drop.xml si 參考掉寶) y
-  contesta op 77 (exito, receta); con 0 "Failed to create item." (386). 0x37 para (op 78: "Crafting items
+  contesta op 77 (exito, receta); con 0 "Crafting failed." (386). 0x37 para (op 78: "Crafting items
   interrupted." 388). No se fabrica sentado (2909).
 (h) Moverse corta la fabricacion; "The item was successfully crafted." (387) lo dice el servidor.
 """
@@ -140,7 +140,7 @@ def terminar(s, rid, token):
         for x, n in objs:
             _logros.evento(s, 'fabrica_item', x, n)       # 合成出指定編號物品
     else:
-        s.aviso(c.s(386, defecto='Failed to create item.'), 'malo')
+        s.aviso(c.s(386, defecto='Crafting failed.'), 'malo')
     s.guardar()
     s.mandar(_items.vista(c, p))
     s.mandar({'t': 'fabricado', 'id': rid, 'ok': ok})
@@ -151,4 +151,4 @@ def parar(s, avisar=True):
         s.fabricando = None
         s.mandar({'t': 'fabricado', 'id': 0, 'ok': False, 'parar': True})
         if avisar:
-            s.aviso(s.c.s(388, defecto='Crafting items interrupted.'), 'malo')
+            s.aviso(s.c.s(388, defecto='Crafting interrupted.'), 'malo')

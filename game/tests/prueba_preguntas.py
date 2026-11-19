@@ -98,7 +98,7 @@ def main():
         a.recibidos.clear()
         a.mandar({'t': 'qa', 'accion': 'cobrar', 'cual': 1})
         a.esperar('qa_premios_fin', timeout=3)
-        ok(any('Obtain' in x.get('texto', '') for x in a.todos('aviso')), 'cobra la EXP')
+        ok(any(('Gained' in x.get('texto', '') or 'Obtain' in x.get('texto', '')) for x in a.todos('aviso')), 'cobra la EXP')
         a.mandar({'t': 'qa', 'accion': 'salir'})
         a.esperar('qa_cerrar', timeout=3)
         # ---- T/F
@@ -125,7 +125,7 @@ def main():
         a.recibidos.clear()
         a.mandar({'t': 'tf', 'a': 6})
         a.esperar('tf_cerrar', timeout=3)
-        ok(any('Obtain' in x.get('texto', '') for x in a.todos('aviso')), 'cobra el T/F')
+        ok(any(('Gained' in x.get('texto', '') or 'Obtain' in x.get('texto', '')) for x in a.todos('aviso')), 'cobra el T/F')
         a.s.close()
     finally:
         srv.terminate()

@@ -49,7 +49,7 @@ export function LogrosAviso() {
   return html`<div>${E.logrosAviso.map((x, k) => {
     const id = VENTANAS[k];
     return html`<${Wnd} id=${id} clave=${'logro' + k} x=${cx - 152} y=${cy - 144 - 70 * k} z=${55} b=${{
-      [id + 1]: { texto: x.nombre }, [60108 + k]: { mostrar: true, ...(x.oculto ? { texto: 'Achieve hidden achievements!' } : {}) },
+      [id + 1]: { texto: x.nombre }, [60108 + k]: { mostrar: true, ...(x.oculto ? { texto: 'Hidden achievement' } : {}) },
       [60112 + k]: { icono: 60034 + 5 * (x.dif || 0) },
     }} />`;
   })}</div>`;

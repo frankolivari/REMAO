@@ -145,7 +145,7 @@ export function TiendaM() {
           <button class=${pag === 1 ? 'activo' : 'secundario'} onClick=${() => cambiar(1)}>Sell${bolsa.length ? ` (${bolsa.length})` : ''}</button></div>
         <label class="mm-buscar"><span>⌕</span><input placeholder="Search…" value=${q} onInput=${(ev) => setQ(ev.target.value)}
           onKeyDown=${(ev) => ev.stopPropagation()} /></label>
-        <span class="tm-oro" title="Your gold"><i></i>${fmt(oro)}</span>
+        <span class="tm-oro" title="Your silver"><i></i>${fmt(oro)}</span>
       </div>
       <div class="tm-lista">${lista.map((x) => {
         const p = precio(x);
@@ -166,7 +166,7 @@ export function TiendaM() {
             <button class="secundario" onClick=${() => setN(cant + 1)}>+</button>
             ${max > 1 ? html`<button class="secundario chico tm-max" onClick=${() => setN(pag === 0 ? Math.max(1, Math.min(max, Math.floor(oro / Math.max(1, precio(elegido))))) : max)}>Max</button>` : ''}</div>
           <div class="tm-total"><span class="tenue">${pag === 0 ? 'Total' : 'You get'}</span><b class=${falta ? 'falta' : ''}><i></i>${fmt(total)}</b>
-            ${pag === 0 ? html`<small class="tenue">${falta ? 'Not enough gold' : `${fmt(oro - total)} left`}</small>` : ''}</div>
+            ${pag === 0 ? html`<small class="tenue">${falta ? 'Not enough silver' : `${fmt(oro - total)} left`}</small>` : ''}</div>
           <button class="principal" disabled=${falta} onClick=${() => hacer()}>${pag === 0 ? 'Buy' : 'Sell'}</button></div>`
           : html`<span class="tenue">${pag === 0 ? 'Pick an item to buy · double click buys one' : 'Pick an item to sell · double click sells the stack'}</span>`}
       </div>

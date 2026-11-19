@@ -717,10 +717,10 @@ class Corrida:
         if pr['exp_hab']:
             n = _hab.ganar_exp(c, p, pr['exp_hab'])
             if n:
-                s.aviso(c.s(503, n, defecto='Gain %s skill experience points.'), 'sistema')
+                s.aviso(c.s(503, n, defecto='Gained %s skill experience.'), 'sistema')
         if pr['oro']:
             p['oro'] += pr['oro']
-            s.aviso(f"Obtain {pr['oro']} Gold.", 'sistema')
+            s.aviso(f"Gained {pr['oro']:,} silver.", 'sistema')
         for it, k in objs:
             if _items.agregar(c, p, it, k) < k:
                 s._avisar_item(it, k)

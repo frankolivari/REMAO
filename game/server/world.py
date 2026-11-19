@@ -1105,7 +1105,7 @@ class Jugador(Ent):
         if getattr(self, 'asesino_mid', None):
             _logros.evento(self.sesion, 'muere_por', self.asesino_mid)     # 被指定編號怪物擊殺次數
         self.mapa.difundir({'t': 'muere', 'id': self.id})
-        self.mandar({'t': 'aviso', 'texto': self.c.s(991, getattr(self, 'asesino', ''), defecto='You are killed by %s.'),
+        self.mandar({'t': 'aviso', 'texto': self.c.s(991, getattr(self, 'asesino', ''), defecto='You were defeated by %s.'),
                      'tipo': 'malo'})
         _dur.al_morir(self.sesion)
         self.sesion.al_morir()
@@ -1196,14 +1196,14 @@ class Jugador(Ent):
         subio = False
         if exp:
             subio = _pj.ganar_exp(c, self.p, exp)
-            msgs.append(c.s(501, exp, defecto='Obtain %s Exp.') or f'Obtain {exp} Exp.')
+            msgs.append(c.s(501, exp, defecto='Gained %s EXP.') or f'Gained {exp:,} EXP.')
         # 技能經驗 de monster.xml (string 503 "Gain %s skill experience points.")
         eh = _hab.ganar_exp(c, self.p, eh) if eh else 0
         if eh:
-            msgs.append(c.s(503, eh, defecto='Gain %s skill experience points.'))
+            msgs.append(c.s(503, eh, defecto='Gained %s skill experience.'))
         if oro:
             self.p['oro'] += oro
-            msgs.append(f'Obtain {oro} Gold.')
+            msgs.append(f'Gained {oro:,} silver.')
         ganado = []                                                # (REMAO) para el aviso de botin de la interfaz moderna
         for item, cant, *extra in botin:
             _logros.evento(self.sesion, 'botin', item, cant)       # 打到指定物品和數量
@@ -1211,10 +1211,10 @@ class Jugador(Ent):
             nm = info.get('nombre', item)
             if extra and extra[0]:                                 # con verdes: entra entero en su casilla
                 ok = _items.colocar(c, self.p, {'item': item, 'cant': cant, **extra[0]})
-                msgs.append(f"Obtain {nm}." if ok else 'Your bag is full.')
+                msgs.append(f"Obtained {nm}." if ok else 'Your backpack is full.')
             else:
                 ok = _items.agregar(c, self.p, item, cant) < cant
-                msgs.append(f"Obtain {nm}{f' x{cant}' if cant > 1 else ''}." if ok else 'Your bag is full.')
+                msgs.append(f"Obtained {nm}{f' x{cant}' if cant > 1 else ''}." if ok else 'Your backpack is full.')
             if ok and not _items.oculto(c, item):
                 ganado.append({'id': item, 'nombre': nm, 'icono': info.get('icono'), 'cant': cant, 'verde': bool(extra and extra[0])})
         for t in msgs:

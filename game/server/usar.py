@@ -283,7 +283,7 @@ def _caja(s, k, x, it, drop):
     # que entre todo antes de abrir (h: el original avisa que la mochila esta llena)
     libres = sum(1 for b in p['bolsa'] if b is None)
     if libres < (len(caja['items']) if caja['todo'] else caja['tiradas'][1]):
-        return s.aviso('Your bag is full.', 'malo')
+        return s.aviso('Your backpack is full.', 'malo')
     sale = _items.abrir_caja(c, drop) or []
     _gastar(p, k, x, it)
     if not sale:
@@ -292,7 +292,7 @@ def _caja(s, k, x, it, drop):
         if _items.agregar(c, p, item, cant) < cant:
             s._avisar_item(item, cant)
         else:
-            s.aviso('Your bag is full.', 'malo')
+            s.aviso('Your backpack is full.', 'malo')
     s.mandar(_items.vista(c, p))
 
 
@@ -303,11 +303,11 @@ def _bonus(s, k, x, it, d):
         return s.aviso('That item is not available yet.', 'malo')
     n = max(1, _n(d.get('動態資料2')))
     if s.mundo.partidas.sumar_bonus(s.usuario, n) is None:
-        return s.aviso(s.c.s(3208, defecto='The mall bonus increase failed.'), 'malo')
+        return s.aviso(s.c.s(3208, defecto='Could not add the bonus points.'), 'malo')
     x['cant'] -= 1
     if x['cant'] <= 0:
         s.p['bolsa'][k] = None
-    s.aviso(s.c.s(3207, f'{n:,}', defecto='Successfully increased the mall bonus %s points.'), 'sistema')
+    s.aviso(s.c.s(3207, f'{n:,}', defecto='Received %s bonus points.'), 'sistema')
     s.mandar(_items.vista(s.c, s.p))
     s.mandar(s._mall_saldos())
     s.guardar()
@@ -497,7 +497,7 @@ def _exp_propia(s, k, x, it, d, f, para):
         s.dar_exp(exp)
     else:
         _hab.ganar_exp(c, p, exp)
-        s.aviso(f'Obtain {exp} skill Exp.', 'sistema')
+        s.aviso(f'Gained {exp:,} skill experience.', 'sistema')
     s.mandar(_items.vista(c, p))
 
 

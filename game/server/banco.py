@@ -11,7 +11,7 @@
 - mochila -> deposito: op 56 (casilla de la mochila, casilla del deposito o 0xFFFF = la primera libre, 0 = toda la
   pila); deposito -> mochila: op 57; dentro del deposito: op 47 sub 14 (o 15 partiendo n); clic derecho en la
   mochila con el deposito abierto: op 47 sub 17 (guardar rapido); clic derecho en el deposito: sub 16 (sacar);
-  tirar (52001): sub 19; cerrar: op 22 sub 18. "Items cannot be stacked into another container." (549) si se
+  tirar (52001): sub 19; cerrar: op 22 sub 18. "Items cannot be stacked across containers." (549) si se
   quiere partir una pila entre la mochila y el deposito.
 (h) Soltar sobre una casilla ocupada por otro objeto los intercambia; sobre el mismo objeto los apila.
 """
@@ -136,7 +136,7 @@ def sacar(c, p, j, a=None):
         return False, ''
     if a is None:
         if not _items.colocar(c, p, dict(b['items'][j])):
-            return False, 'Your bag is full.'
+            return False, 'Your backpack is full.'
         b['items'][j] = None
         return True, ''
     if not (0 <= a < len(bol)):

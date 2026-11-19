@@ -117,7 +117,7 @@ export function ElegirClase({ clase, setClase }) {
 // (+ 2nd Job con clase avanzada); Active = Universal | la clase (8 + 1 + 8) |
 // Mysteries; Passive = Universal | rama 1 | rama 2 | Mysteries. Cada casilla:
 // icono, nivel y el boton + (OnClickMagicLevelUp).
-const OBJETIVO = { 角色: 'Target', 自己: 'Self', 地面: 'Ground', 地面順發: 'Ground', 隊伍: 'Party' };
+const OBJETIVO = { 角色: 'Target', 自己: 'Self', 地面: 'Ground', 地面順發: 'Ground', 隊伍: 'Team' };
 export function tipHab(x) {
   const s = x.sig;
   return html`<div class="tip-hab">

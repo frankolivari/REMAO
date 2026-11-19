@@ -39,8 +39,9 @@ import { MascotasAvWnds } from './mascotas2.js';
 import { RobotWnd } from './robot.js';
 import { RefuerzoWnd, empezarRefuerzo, empezarCursor, clicRefuerzo, cancelarRefuerzo } from './refuerzo.js';
 import { MarcosEquipo, MenusEquipo, InvitacionEquipo, VentanaEquipo, PedidosEquipo, abrirEquipo } from './equipo.js';
+import { Guia, PrimerosPasos } from './guia.js';
 import { esModerno, aplicarTema, HudModerno, BolsaM, OpcionesM, EmergentesModernos, MapaGrande, seguirNpc } from './moderno.js';
-import { ACCIONES, tecla, nombreTecla, conTeclas } from './teclas.js';
+import { conTeclas } from './teclas.js';
 
 export const html = htm.bind(h);
 
@@ -245,7 +246,7 @@ export function Login() {
       ${E.error ? html`<div class="malo">${E.error}</div>` : ''}
       ${!E.conectado ? html`<div class="tenue">Connecting to the server…</div>` : ''}
     </form>
-    <div class="pie">Private recreation of 天使之戀2 / Angels Online Myth. Graphics and data come from the client installed on this machine.</div>
+    <div class="pie">A private, non-commercial recreation of Myth Angels Online. Graphics and game data are read from the game client installed on this machine.</div>
   </div>`;
 }
 
@@ -421,7 +422,7 @@ function Chat() {
       ${m.canal === 'equipo' ? html`<b>[Team]${m.de}> </b>` : m.de ? html`<b>${m.de}: </b>` : ''}<${Texto} t=${m.texto} /></div>`)}</div>
     <form onSubmit=${(ev) => { ev.preventDefault(); if (t.trim()) mandar({ t: 'chat', texto: t, canal }); setT(''); ref.current.blur(); }}>
       <button type="button" class=${'chat-canal ' + canal} title="Chat channel"
-        onClick=${() => { const n = canal === 'general' ? 'equipo' : 'general'; setCanal(n); aviso(n === 'equipo' ? 'Switched to [TEAM] chat.' : 'Switched to [GENERAL] chat.', 'sistema'); }}>
+        onClick=${() => { const n = canal === 'general' ? 'equipo' : 'general'; setCanal(n); aviso(`Chat channel: ${n === 'equipo' ? 'Team' : 'General'}.`, 'sistema'); }}>
         ${canal === 'equipo' ? 'Team' : 'General'}</button>
       <input ref=${ref} value=${t} maxLength="200" placeholder="Press Enter to chat" onInput=${(e) => setT(e.target.value)}
         onKeyDown=${(e) => { if (e.key === 'Escape') ref.current.blur(); }} /></form>
@@ -545,7 +546,7 @@ function Bolsa() {
   return html`<${Ventana} id="bolsa" titulo="Backpack" ancho=${262} x0=${innerWidth - 290} y0=${200}>
     <div class="grilla">${(b.bolsa || []).map((it, k) => html`<${Icono} it=${it} onClick=${() => usar(k)}
       onContext=${() => { if (it && confirm(`Destroy ${it.nombre}?`)) mandar({ t: 'tirar', k }); }} />`)}</div>
-    <div class="fila entre"><span class="oro"><${Cifras} txt=${(E.barras.oro ?? b.oro).toLocaleString('en-US')} serie="g" /> gold</span>
+    <div class="fila entre"><span class="oro"><${Cifras} txt=${(E.barras.oro ?? b.oro).toLocaleString('en-US')} serie="g" /> silver</span>
       <span class="tenue">${E.tienda ? 'Click: sell' : 'Click: use / equip'}</span></div>
   </${Ventana}>`;
 }
@@ -891,23 +892,6 @@ function MapSelect() {
     </div>
   </${Ventana}>`;
 }
-function Ayuda() {
-  return html`<${Ventana} id="ayuda" titulo="How to play" ancho=${360}>
-    <ul class="ayuda">
-      <li><b>Left click</b> the ground to walk; hold it to keep walking. Arrow keys also work.</li>
-      <li><b>Click a monster</b> to attack it, <b>an NPC</b> to talk. <b>Tab</b> selects the nearest monster, <b>Space</b> attacks it.</li>
-      <li>Click the <b>minimap</b> to walk there.</li>
-      <li>Walk onto the <b>glowing floor points</b> to change map. The one in the south-east of Celestial Athens opens the world map.</li>
-      <li>${ACCIONES.filter(([id]) => !/^barra/.test(id)).map(([id, nombre], i) => html`${i ? ', ' : ''}<b>${nombreTecla(tecla(id))}</b> ${nombre}`)}; <b>Esc</b> close / options, <b>Enter</b> chat.</li>
-      <li><b>1–0</b>, <b>-</b>, <b>=</b> (or <b>F1–F12</b>) use the skills on the bar. All keys can be changed in <b>Options → Controls</b> (presets: single letters, or Alt + letter like the original). Attack skills hit your target (or the monster under the mouse); ground skills like Rush go where the mouse points.</li>
-      <li>Defeating monsters gives <b>skill experience</b> to upgrade active skills (the <b>+</b> next to a skill); each level up gives a <b>skill point</b> for passives. New skills come from skill books (Skill Vendor).</li>
-      <li><b>Secret skills</b> come from secret scrolls: put them in a <b>Mysteries</b> slot (List of mysteries) to use them. Passive Mysteries slots open at level 100.</li>
-      <li>At level 80, go to the <b>Eye of the Sky</b> to take an advanced class: its skills appear in the <b>2nd Job</b> tab.</li>
-      <li><b>${nombreTecla(tecla('equipo'))}</b> opens the <b>Team</b> window. <b>Right click a player</b> to invite them; teammates show on the left (click a frame to target them for support skills, double click to walk to them). Type <b>/t message</b> or switch the chat to <b>Team</b> to talk to your team.</li>
-      <li><b>Right click</b>: stop. <b>Esc</b> closes windows and drops the target.</li>
-    </ul>
-  </${Ventana}>`;
-}
 // La peluqueria de los objetos de 使用公式 46 (Magic Germination Comb / Miracle Hair Dye / Magic Peeling Mud)
 al('peluqueria', (m) => { E.peluqueria = { ...m, valor: m.actual }; avisar(); });
 function Peluqueria() {
@@ -959,7 +943,7 @@ export function Juego() {
     ${abierta('habilidades') ? html`<${VentanaHabilidades} />` : ''}
     ${abierta('ficha') ? html`<${Personaje} />` : ''}
     ${abierta('quests') ? html`<${Quests} />` : ''}
-    ${abierta('ayuda') ? html`<${Ayuda} />` : ''}
+    <${Guia} />
     ${abierta('opciones') ? html`<${OpcionesM} />` : ''}
     ${abierta('mapa') ? html`<${MapaGrande} />` : ''}
     ${abierta('mall') ? html`<${Mall} />` : ''}

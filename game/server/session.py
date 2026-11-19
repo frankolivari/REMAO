@@ -386,7 +386,7 @@ class Sesion:
             self.mandar({'t': 'campo_marcador', 'nada': True})
             self.mandar({'t': 'pvp', 'zona': None})
         import territorios as _terr
-        _terr.al_entrar(self, mapa.id)                 # 2766 "Entering %s' territory."
+        _terr.al_entrar(self, mapa.id)                 # 2766 "Entering territory of %s."
         return True
 
     def _eventos_de_tipo(self, tipo):
@@ -823,7 +823,7 @@ class Sesion:
                     self.aviso(c.s(988, defecto='Set the place for your revival.') or 'Revival point set.')
             elif cod == 19 and a and a[0] > 0:             # GIVE_MONEY
                 p['oro'] += a[0]
-                self.aviso(f'Obtain {a[0]} Gold.')
+                self.aviso(f'Gained {a[0]:,} silver.')
                 yo = True
             elif cod == 20 and a:                          # TAKE_MONEY
                 p['oro'] = max(0, p['oro'] - a[0])
@@ -926,7 +926,7 @@ class Sesion:
             elif cod == 113 and a and a[0] > 0:            # ADD_POINTS [puntos]: AG del item mall ("點數(不能負)")
                 self.mundo.partidas.sumar_ag(self.usuario, int(a[0]))
                 self.mandar(self._mall_saldos())
-                self.aviso(c.s(3076, f'{int(a[0]):,}', defecto='Receive %s angel gold coins.'), 'sistema')
+                self.aviso(c.s(3076, f'{int(a[0]):,}', defecto='Received %s Angel Gold.'), 'sistema')
             elif cod == 91 and a:                          # NPC_CHAT [msg1..5]: el NPC habla en el canal general
                 de = getattr(o, 'nombre', '') if o is not None else ''
                 for mid in a[:5]:
@@ -1415,7 +1415,7 @@ class Sesion:
             _items.quitar(self.c, self.p, item, n)
         if d['oro']:
             self.p['oro'] += d['oro']
-            self.aviso(f"Obtain {d['oro']} Gold.")
+            self.aviso(f"Gained {d['oro']:,} silver.")
         if d['exp']:
             self.dar_exp(d['exp'])
         premios = d['premios'][:1] if d['elegir'] else d['premios']      # (h) 擇一: el primero
@@ -1468,7 +1468,7 @@ class Sesion:
         if subio and _estrellas.abiertas(self.c, self.p) != ab:   # una casilla nueva del astrolabio: aviso 70005
             self.j.recalcular()
             self.mandar(dict(_estrellas.vista(self), aviso=1))
-        self.aviso(f'Obtain {n} Exp.', 'sistema')
+        self.aviso(f'Gained {n:,} EXP.', 'sistema')
         if subio:
             self.j.recalcular()
             self.p['hp'], self.p['mp'] = self.j.d['hp_max'], self.j.d['mp_max']
@@ -1495,7 +1495,7 @@ class Sesion:
         it = _items.info(self.c, item) or {}
         if _items.oculto(self.c, item):
             return
-        self.aviso(f"Obtain {it.get('nombre', item)}{f' x{cant}' if cant > 1 else ''}.", 'sistema')
+        self.aviso(f"Obtained {it.get('nombre', item)}{f' x{cant}' if cant > 1 else ''}.", 'sistema')
 
     # ---------------------------------------------------------------- objetos
     def c_equipar(self, m):
@@ -1588,7 +1588,7 @@ class Sesion:
         sobra = _items.agregar(self.c, self.p, item, cant)
         cant -= sobra
         if cant <= 0:
-            return self.aviso('Your bag is full.', 'malo')
+            return self.aviso('Your backpack is full.', 'malo')
         self.p['oro'] -= unidad * cant
         if getattr(self, 'tienda_npc', None):        # 與指定npc採購金額 (logros.py)
             _logros.evento(self, 'compra_npc', self.tienda_npc, unidad * cant)
@@ -1614,7 +1614,7 @@ class Sesion:
         if s['cant'] <= 0:
             self.p['bolsa'][k] = None
         self.p['oro'] += oro
-        self.aviso(f'You sold it for {oro} gold.')
+        self.aviso(f'Sold for {oro:,} silver.')
         self.mandar(_items.vista(self.c, self.p))
         self.j.yo()
 
@@ -1686,7 +1686,7 @@ class Sesion:
         if canal == 'equipo':
             eq = _equipo.de(self)
             if not eq:
-                return self.aviso(self.c.s(2378, defecto="Haven't joined any team yet."), 'malo')
+                return self.aviso(self.c.s(2378, defecto="You are not in a team."), 'malo')
             # string 187 "[Team]%s>%s": el cliente lo arma con el canal
             return eq.a_todos({'t': 'chat', 'canal': 'equipo', 'de': self.p['nombre'], 'id': self.j.id, 'texto': t})
         if t.startswith('/'):
@@ -1772,7 +1772,7 @@ class Sesion:
         else:
             otro = self._en_linea(m.get('nombre'))
         if otro is None or otro.j is None:
-            return self.aviso(c.s(2982, defecto='The other party is not online.'), 'malo')
+            return self.aviso(c.s(2982, defecto='That player is not online.'), 'malo')
         if otro is self:
             return
         eq = _equipo.de(self)
@@ -1799,7 +1799,7 @@ class Sesion:
         inv[self.p['nombre'].lower()] = (self, ahora + c.regla('equipo_invitacion_s'), modo)
         otro.mandar({'t': 'invitacion_equipo', 'de': self.p['nombre'], 'modo': modo,
                      'texto': _equipo.invitacion_texto(c, self.p['nombre'], modo)})
-        self.aviso(c.s(194, otro.p['nombre'], defecto='You invite %s to join the team.'), 'equipo')
+        self.aviso(c.s(194, otro.p['nombre'], defecto='You invited %s to the team.'), 'equipo')
 
     def c_equipo_responder(self, m):
         """La ventana 304: Accept (game.groupjoin) / Decline (game.groupdeny)."""
@@ -1815,12 +1815,12 @@ class Sesion:
         if vence < time.monotonic() or s.j is None:
             return self.aviso('That invitation has expired.', 'malo')
         if _equipo.de(self):
-            return self.aviso(c.s(2925, defecto="You're already on the team."), 'malo')
+            return self.aviso(c.s(2925, defecto="You are already in a team."), 'malo')
         eq = _equipo.de(s)
         if eq and eq.lider is not s:
-            return self.aviso(c.s(2926, defecto='The other party is not the captain and cannot add you.'), 'malo')
+            return self.aviso(c.s(2926, defecto='Only the team leader can accept you.'), 'malo')
         if eq and len(eq.miembros) >= _equipo.MAX_MIEMBROS:
-            return self.aviso(c.s(2927, defecto="The opponent's team is full and cannot be joined."), 'malo')
+            return self.aviso(c.s(2927, defecto="That team is full."), 'malo')
         if eq is None:
             eq = _equipo.Equipo(self.mundo, s, modo)
         eq.entrar(self)
@@ -1828,7 +1828,7 @@ class Sesion:
     def _mi_equipo_lider(self):
         eq = _equipo.de(self)
         if not eq:
-            self.aviso(self.c.s(2378, defecto="Haven't joined any team yet."), 'malo')
+            self.aviso(self.c.s(2378, defecto="You are not in a team."), 'malo')
             return None
         if eq.lider is not self:
             return None
@@ -1847,7 +1847,7 @@ class Sesion:
     def c_equipo_salir(self, m):
         eq = _equipo.de(self)
         if not eq:
-            return self.aviso(self.c.s(2378, defecto="Haven't joined any team yet."), 'malo')
+            return self.aviso(self.c.s(2378, defecto="You are not in a team."), 'malo')
         eq.salir(self)
 
     def c_equipo_echar(self, m):
@@ -1941,12 +1941,12 @@ class Sesion:
         if lider is None or lider is self or not getattr(lider, 'reclutando', None):
             return self.aviso('That player is not recruiting.', 'malo')
         if _equipo.de(self):
-            return self.aviso(c.s(2925, defecto="You're already on the team."), 'malo')
+            return self.aviso(c.s(2925, defecto="You are already in a team."), 'malo')
         eq = _equipo.de(lider)
         if eq and eq.lider is not lider:
-            return self.aviso(c.s(2926, defecto='The other party is not the captain and cannot add you.'), 'malo')
+            return self.aviso(c.s(2926, defecto='Only the team leader can accept you.'), 'malo')
         if eq and len(eq.miembros) >= _equipo.MAX_MIEMBROS:
-            return self.aviso(c.s(2927, defecto="The opponent's team is full and cannot be joined."), 'malo')
+            return self.aviso(c.s(2927, defecto="That team is full."), 'malo')
         clave = (eq.ajustes if eq else lider.reclutando).get('clave') or ''
         if clave and str(m.get('clave') or '') != clave:
             return self.aviso(c.s(2916, defecto='The team password is wrong.'), 'malo')
@@ -2041,14 +2041,14 @@ class Sesion:
         pt = self.mundo.partidas
         if e['cod'] == _mall.BONUS:
             if pt.bonus(self.usuario) < total or pt.sumar_bonus(self.usuario, -total) is None:
-                self.aviso(self.c.s(3249, defecto="You don't have enough bonus points to make a purchase."), 'malo')
+                self.aviso(self.c.s(3249, defecto="Not enough bonus points."), 'malo')
                 return False, total
-            self.aviso(self.c.s(3613, f'{total:,}', defecto='Deduct %s mall currency.'), 'sistema')
+            self.aviso(self.c.s(3613, f'{total:,}', defecto='Spent %s Angel Gold.'), 'sistema')
             return True, total
         if pt.ag(self.usuario) < total or pt.sumar_ag(self.usuario, -total) is None:
-            self.aviso(self.c.s(839, defecto="You don't have enough Angel Gold to purchase."), 'malo')
+            self.aviso(self.c.s(839, defecto="Not enough Angel Gold."), 'malo')
             return False, total
-        self.aviso(self.c.s(3077, f'{total:,}', defecto='Pay %s angel gold coins.'), 'sistema')
+        self.aviso(self.c.s(3077, f'{total:,}', defecto='Spent %s Angel Gold.'), 'sistema')
         return True, total
 
     def _mall_pedido(self, m):
@@ -2058,7 +2058,7 @@ class Sesion:
         except (TypeError, ValueError):
             return None, 0
         if not e or e['cod'] == _mall.VIDRIERA or e['precio'] <= 0:
-            self.aviso(self.c.s(3081, defecto='The product does not exist and cannot be purchased.'), 'malo')
+            self.aviso(self.c.s(3081, defecto='That product is no longer available.'), 'malo')
             return None, 0
         return e, n
 
@@ -2110,7 +2110,7 @@ class Sesion:
             self.mundo.partidas.modificar(dest[1], lambda p: _mall.a_bolsa_mall(self.c, p, e, n, de=de))
         self._mall_bonus_por(self.p, e, total)
         self.guardar()
-        self.aviso(self.c.s(926, defecto='Gift giving successful! The other party will receive it within a few minutes.'),
+        self.aviso(self.c.s(926, defecto='Gift sent! It arrives within a few minutes.'),
                    'sistema')
         self.mandar(self._mall_saldos())
         self._mall_bolsa()
@@ -2127,7 +2127,7 @@ class Sesion:
                     x['vence'] = int(time.time() + x['minutos'] * 60)
                 x.pop('minutos', None)
                 if not _items.colocar(self.c, self.p, x, None):
-                    self.aviso(self.c.s(1988, defecto='Failed to receive mall items, you must have more than one space.'), 'malo')
+                    self.aviso(self.c.s(1988, defecto='Could not claim it: free up a backpack slot.'), 'malo')
                     break
                 b.pop(0)
                 n += 1
@@ -2150,8 +2150,8 @@ class Sesion:
         x.pop('minutos', None)
         if not _items.colocar(self.c, self.p, x, a):
             if a is not None and 0 <= a < len(self.p['bolsa']) and self.p['bolsa'][a] is not None:
-                return self.aviso(self.c.s(1989, defecto='Failed to receive mall items, the specified grid must be empty.'), 'malo')
-            return self.aviso(self.c.s(1988, defecto='Failed to receive mall items, you must have more than one space.'), 'malo')
+                return self.aviso(self.c.s(1989, defecto='Could not claim it: pick an empty backpack slot.'), 'malo')
+            return self.aviso(self.c.s(1988, defecto='Could not claim it: free up a backpack slot.'), 'malo')
         b.pop(k)
         self._avisar_item(x['item'], x['cant'])
         self.guardar()
@@ -3034,7 +3034,7 @@ class Sesion:
         elif cmd == 'ag' and args:                  # Angel Gold de la cuenta (item mall)
             saldo = self.mundo.partidas.sumar_ag(self.usuario, int(args[0]))
             self.mandar(self._mall_saldos())
-            self.aviso(self.c.s(3076, f'{int(args[0]):,}', defecto='Receive %s angel gold coins.'), 'sistema')
+            self.aviso(self.c.s(3076, f'{int(args[0]):,}', defecto='Received %s Angel Gold.'), 'sistema')
         elif cmd == 'receta' and args:              # aprende una receta (pruebas)
             _fabricar.aprender(self, int(args[0]))
         elif cmd == 'logro' and args:               # da un logro (pruebas)

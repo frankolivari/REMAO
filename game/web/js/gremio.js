@@ -53,7 +53,7 @@ export function permite(p, m) {
 
 export function abrirGremio() {
   if (E.gremioWnd) { E.gremioWnd = null; avisar(); return; }
-  if (!E.gremio) { aviso((E.gremioTextos && E.gremioTextos[665]) || 'Not currently a member of a guild.', 'malo'); return; }
+  if (!E.gremio) { aviso((E.gremioTextos && E.gremioTextos[665]) || 'You are not in a guild.', 'malo'); return; }
   E.gremioWnd = { pag: 0, vista: 0, orden: 0, sel: null, don: {}, soloDonables: false, boletin: null, confirma: null };
   mandar({ t: 'gremio', ev: 12 });
   avisar();
@@ -64,7 +64,7 @@ E.gremioBajar = null;
 // Remove Crystal del gremio (6830): se elige la casilla de Mysteries en la pestaña Skills
 E.gremioMistQuitar = null;
 al('gremio_mist_quitar', (m) => {
-  if (!E.gremio) { aviso('Not currently a member of a guild.', 'malo'); return; }
+  if (!E.gremio) { aviso('You are not in a guild.', 'malo'); return; }
   E.gremioMistQuitar = m.k;
   if (!E.gremioWnd) abrirGremio();
   E.gremioWnd.pag = 3;
@@ -72,7 +72,7 @@ al('gremio_mist_quitar', (m) => {
   avisar();
 });
 al('gremio_bajar', (m) => {
-  if (!E.gremio) { aviso('Not currently a member of a guild.', 'malo'); return; }
+  if (!E.gremio) { aviso('You are not in a guild.', 'malo'); return; }
   E.gremioBajar = m.k;
   if (!E.gremioWnd) abrirGremio();
   E.gremioWnd.pag = 3;

@@ -79,7 +79,7 @@ def terminar(s, ent, token):
             s.mandar(_items.vista(c, s.p))
             s.guardar()
         else:
-            s.aviso('Your bag is full.', 'malo')
+            s.aviso('Your backpack is full.', 'malo')
     else:
         s.aviso('Nothing was found.', 'malo')                              # (h)
     ent.restantes -= 1
