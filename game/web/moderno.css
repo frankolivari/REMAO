@@ -854,3 +854,22 @@ html.moderno .qd-zona-n { display: flex; align-items: center; gap: 6px; width: 1
 .tm-total b { font-size: 15px; } .tm-total b.falta { color: #ff9a9a; }
 .tm-elegido .principal { min-width: 84px; height: 34px; }
 html.moderno .mm-buscar input { border: 0; background: none; box-shadow: none; height: 28px; padding: 0; border-radius: 0; }
+
+/* ---------------------------------------------------------------- Storehouse (banco.js BancoM) */
+.bm { display: flex; flex-direction: column; gap: 8px; }
+.bm-pest button { flex: 1; }
+.bm-cab { display: flex; align-items: center; gap: 10px; }
+.bm-cab .mm-buscar { flex: 1; }
+.bm-grilla { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-height: 330px; overflow-y: auto; padding: 2px; }
+.bm-casilla { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative;
+  background: radial-gradient(circle at 50% 40%, rgba(var(--rgb-claro), .7), rgba(var(--rgb-hondo2), .9)); border: 1px solid var(--ranura-borde); }
+.bm-casilla .m-item { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: grab; }
+.bm-casilla img { max-width: 34px; max-height: 34px; image-rendering: pixelated; }
+.bm-casilla .cant { position: absolute; right: 2px; bottom: 0; font: 700 11px var(--fuente); text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.bm-casilla.cerrada { opacity: .35; font-size: 12px; }
+.bm-casilla.apagada { opacity: .25; }
+.bm-plata { display: flex; align-items: center; gap: 8px; }
+.bm-plata input { width: 110px; height: 28px; }
+.bm-log { max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.bm-log-fila { display: grid; grid-template-columns: 110px 1fr; gap: 8px; font-size: 12.5px; padding: 4px 6px; border-radius: 6px; }
+.bm-log-fila:nth-child(odd) { background: rgba(var(--rgb-hondo2), .4); }

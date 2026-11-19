@@ -55,7 +55,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 | Rename | Done | *Angel Name Change Book*: new name for the character (unique), guild roster updated |
 | Party | Done | Loot modes, shared instances, recruit signs; sharing radius and bonuses (h) |
 | Friends, blacklist, mail | Done | |
-| Guilds | Done | Ranks, permissions, donations, levels, skills (no guild bank / territories yet) |
+| Guilds | Done | Ranks, permissions, donations, levels; guild warehouse (from guild level 3, one member at a time, *Bank* / *Silver* rank permissions, history log, Bank Expansion I/II); passive guild skills: Experience Sharing, Guild Prestige, Skills and Experience, Weight Sharing, Group Insurance, Misc. Expenses Subsidy, Exclusive Benefits `(h)` ratios. Not yet: territories, salary slips, the president's active skills |
 | Marriage | Done | Love diary, wedding, lover channel |
 | Pets | Done | Formations, evolution, fusion, rebirth, breeding, gems, soups |
 | Angel Baby | Done | The original auto-play helper |
@@ -63,7 +63,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 
 ## Not yet implemented
 
-Guild bank and territories, scheduled battlefield events (city war, red/white war) and heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
+Guild territories and salary, the president's guild skills, scheduled battlefield events (city war, red/white war) and heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
 menus that were built server-side, the diamond engraving and couple summon. Progress: [ROADMAP.md](ROADMAP.md).
 
 ## Hypotheses

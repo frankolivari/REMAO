@@ -29,6 +29,7 @@ import habilidades as _hab
 import etapas as _etapas
 import ia as _ia
 import guion_mapa as _gm
+import gremio_skills as _gsk
 
 log = logging.getLogger('mundo')
 BLOQUEA = 1 | 2          # bit 1 obstaculo, bit 2 fuera del mapa (como AO)
@@ -904,6 +905,9 @@ class Jugador(Ent):
         if ahora >= self.prox_buffs:
             self.prox_buffs = ahora + 1
             self._tick_buffs()
+        if ahora >= getattr(self, '_prox_gremio', 0):  # las habilidades pasivas del gremio (gremio_skills.py)
+            self._prox_gremio = ahora + 30
+            _gsk.tick(self.sesion, ahora)
         o = self.objetivo
         if bs and (_hab.B_INMOVIL in bs or _hab.B_SIN_GOLPE in bs):
             o = None
@@ -1014,6 +1018,7 @@ class Jugador(Ent):
         # 一般掉寶 siempre; en una etapa Advanced / Excellent ademas 特殊掉寶1 / 特殊掉寶2 ("you have a chance to [extra] obtain
         # the following props": tooltips de 47003 / 47004 del libro de BOSS)
         f = f_botin * self.d.get('x_botin', 1) * (1 + _amigos.bono_botin(self.sesion) / 100)   # amigos conectados
+        f *= _gsk.botin(self.sesion)                 # Exclusive Benefits (gremio_skills.py)
         oro, botin = _items.tirar_botin(c, m.m, f)
         especial = _hab._n(m.md.get(f'特殊掉寶{dif}')) if dif in (1, 2) else 0
         if especial:

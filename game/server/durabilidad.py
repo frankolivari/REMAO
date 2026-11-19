@@ -118,6 +118,10 @@ def al_morir(s):
     pct = _r(c, 'dur_muerte_pct')
     if not pct or _guardian(c, p):
         return
+    import gremio_skills as _gsk
+    if _gsk.seguro(s):                           # Group Insurance del gremio
+        s.aviso('Guild skill Group Insurance: no death penalty this time.', 'sistema')
+        return
     rompio = False
     for r, e in (p.get('equipo') or {}).items():
         m = maxima(c, e) if e else 0

@@ -77,6 +77,15 @@ REGLAS = {
     # herencia de refuerzo (herencia.py): dif. de 物品等級 maxima (3980), +N minimo del original (3979); las cartas y
     # auxiliares estan en herencia.LIBROS / AUX (las que no tienen descripcion son (h))
     'herencia_dif_nivel': 20, 'herencia_min': 3,
+    # el deposito del gremio (almacen_gremio.py): desde que nivel (msg 5449: 3) y cuantas casillas sin las habilidades
+    # 6013 / 6014 Bank Expansion (+5 / +10) (h)
+    'gremio_almacen_nivel': 3,
+    # las pasivas del gremio (gremio_skills.py) (h): el "member reward ratio" %, la carga por miembro conectado de
+    # Weight Sharing, y cuanto de la proporcion de conectados cubre Group Insurance I / II
+    'gremio_reparto_pct': 100,
+    'gremio_carga_por_miembro': 100,
+    'gremio_seguro_pct': [50, 100],
+    'gremio_almacen_base': 20,
     'mall_vencidos': 1,                          # (h) 1 = lo de 限時 con el 下架時間 pasado se sigue vendiendo como normal
     # REMAO: lo que el mall original no vendia y aca si (Options del CMS). Las ampliaciones del primer tramo (hasta
     # 50 casillas de mochila / el primer tramo del deposito) salian de quests y drops; precio (h) siguiendo la escala

@@ -32,7 +32,9 @@ def de(p):
 
 
 def abiertas(p):
-    """Los indices de casilla que se pueden usar."""
+    """Los indices de casilla que se pueden usar (el deposito del gremio trae los suyos: almacen_gremio.proxy)."""
+    if '_abiertas' in p:
+        return p['_abiertas']
     b = de(p)
     out = list(range(BASE))
     for t in range(TRAMOS):

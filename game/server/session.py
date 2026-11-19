@@ -18,6 +18,7 @@ import guion_mapa as _gm
 import mall as _mall
 import comercio as _comercio
 import banco as _banco
+import almacen_gremio as _almacen
 import canje as _canje
 import logros as _logros
 import amigos as _amigos
@@ -91,6 +92,7 @@ class Sesion:
                 log.exception('mensaje %s', t)
 
     def cerrar(self):
+        _almacen.soltar(self)
         _comercio.salir(self)
         _puesto.cerrar(self, avisar=False)
         _preg.al_salir(self)
@@ -277,6 +279,8 @@ class Sesion:
         _fabricar.parar(self, avisar=False)
         _recolectar.parar(self)
         self.banco_abierto = False
+        self.banco_modo = None
+        _almacen.soltar(self)
         self.canje_grupo = None
         if etapa and copia:
             otra = self.mundo.mapas.get(copia)
@@ -870,8 +874,9 @@ class Sesion:
                 return True
             elif cod == 22:                                # OPEN_BANK [0]: el deposito (banco.py)
                 self.banco_abierto = True
+                self.banco_modo = None
                 self.mandar({'t': 'dialogo_fin'})
-                self.mandar(_banco.vista(c, p))
+                self.mandar(dict(_banco.vista(c, p), pestanas=_almacen.disponible(self)[0]))
                 self.mandar(_items.vista(c, p))
                 return True
             elif cod in (67, 70) and a:                    # SHOW_PIC_SP / SHOW_PIC_SP2 [dibujo, ?]: el dibujo es un
@@ -2597,10 +2602,37 @@ class Sesion:
         a = m.get('accion')
         if a == 'cerrar':
             self.banco_abierto = False
+            self.banco_modo = None
+            _almacen.soltar(self)
             return
         if not getattr(self, 'banco_abierto', False):
             return
         num = lambda k: None if m.get(k) is None else int(m.get(k))
+        if a == 'pestana':                              # Private warehouse (684) / Guild Warehouse (685)
+            if m.get('gremio'):
+                ok, msg = _almacen.tomar(self)
+                if not ok:
+                    return self.aviso(msg, 'malo')
+                self.banco_modo = 'gremio'
+                return self.mandar(_almacen.vista(self))
+            self.banco_modo = None
+            _almacen.soltar(self)
+            return self.mandar(dict(_banco.vista(self.c, self.p), pestanas=_almacen.disponible(self)[0]))
+        if getattr(self, 'banco_modo', None) == 'gremio':
+            if not _almacen.disponible(self)[0]:
+                return
+            try:
+                ok, msg = _almacen.operar(self, a, num)
+            except (TypeError, ValueError):
+                return
+            if msg:
+                self.aviso(msg, 'malo')
+            if ok:
+                self.guardar()
+                self.mandar(_almacen.vista(self))
+                self.mandar(_items.vista(self.c, self.p))
+                self.j.yo()
+            return
         try:
             if a == 'guardar' and num('k') is not None and 0 <= num('k') < len(self.p['bolsa']) \
                     and _mascotas.en_uso(self, self.p['bolsa'][num('k')]):
@@ -2623,7 +2655,7 @@ class Sesion:
             self.aviso(msg, 'malo')
         if ok:
             self.guardar()
-            self.mandar(_banco.vista(self.c, self.p))
+            self.mandar(dict(_banco.vista(self.c, self.p), pestanas=_almacen.disponible(self)[0]))
             self.mandar(_items.vista(self.c, self.p))
             self.j.yo()
 
@@ -2683,6 +2715,14 @@ class Sesion:
             if 0 <= k < len(self.p['bolsa']) and self.p['bolsa'][k]:
                 self.p['bolsa'][k]['ref'] = max(0, min(30, int(args[1])))
                 self.mandar(_items.vista(self.c, self.p))
+        elif cmd == 'gnivel' and args:               # /gnivel n [sp]: el nivel (y los SP) del gremio (para probar)
+            g = _gremio.de(self)
+            if g:
+                g['nivel'] = max(1, min(_gremio.NIVEL_MAX, int(args[0])))
+                if len(args) > 1:
+                    g['sp'] = int(args[1])
+                _gremio._mundo_gremios(self).guardar(g)
+                _gremio.refrescar(self, g, False)
         elif cmd == 'tienda' and args:               # /tienda id: abre esa tienda de NPC (para probar)
             if not self.abrir_tienda(None, int(args[0])):
                 self.aviso('No such shop.', 'malo')

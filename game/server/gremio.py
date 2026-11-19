@@ -455,6 +455,8 @@ def comando(s, ev, a=0, b=0, texto=''):
 # ---------------------------------------------------------------- reputacion, donaciones y nivel
 def sumar_rep(s, g, n, quien=None):
     """Evento 19: reputacion del gremio += n, contribucion del miembro += n (1761)."""
+    import gremio_skills as _gsk
+    n = _gsk.prestigio(g, int(n))                 # Guild Prestige +2 % / +5 %
     g['rep'] = max(0, int(g['rep']) + int(n))
     if quien is not None:
         m = g['miembros'].get(str(quien.p['id']))
@@ -561,6 +563,11 @@ def subir_skill(s, base):
     if not any(base in col for col in COLUMNAS) or rango_de(g, s.p['id']) != PRESIDENTE:
         return error(s, 100)
     nv = int(g['skills'].get(str(base), 0))
+    import gremio_skills as _gsk
+    req = _gsk.requisito(base)
+    if req and not nv and int(g['skills'].get(str(req), 0)) < 1:     # "requires [...] I" (la anterior de la columna)
+        nom = (s.c.hechizo(req) or {}).get('nombre', '')
+        return s.aviso(f'Requires {nom}.', 'malo')
     if nv >= 2:
         return s.aviso('That guild skill is already at its highest level.', 'malo')
     if int(g.get('sp', 0)) < 1:

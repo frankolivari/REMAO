@@ -571,6 +571,7 @@ def carga_max(c, p):
         extra += int(_hab.mods(c, p).get('carga', 0))
     except Exception:
         pass
+    extra += int(p.get('_g_carga') or 0)            # Weight Sharing del gremio (gremio_skills.py)
     return base + extra
 
 
