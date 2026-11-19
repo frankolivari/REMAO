@@ -2,6 +2,7 @@
 //   #resumen            el estado del servidor
 //   #jugadores          cuentas y personajes: AG / bonus, GM, editar, dar objetos, desconectar
 //   #en-linea           quien esta jugando, y el anuncio a todos
+//   #campos             los campos de batalla: forzar la fase, quien tiene cada ciudad
 //   #contenido          las tablas de content.db (items, monstruos, mapas, quests, mall, tiendas, botin...)
 //   #contenido/<tabla>  una tabla; #fila/<tabla>/<clave> una fila
 //   #reglas             las REGLAS (lo que el juego decide por hipotesis (h), precios, tasas...)
@@ -49,7 +50,7 @@ function login(msg = '') {
 
 // ------------------------------------------------------------------ armazon
 const MENU = [
-  ['General', [['resumen', 'Overview'], ['en-linea', 'Online & announce']]],
+  ['General', [['resumen', 'Overview'], ['en-linea', 'Online & announce'], ['campos', 'Battlefields']]],
   ['Players', [['jugadores', 'Accounts & characters']]],
   ['Game content', [['contenido', 'All tables'], ['contenido/items', 'Items'], ['contenido/monstruos', 'Monsters'], ['contenido/mall', 'Item Mall'],
     ['contenido/quests', 'Quests'], ['contenido/npcs', 'NPCs'], ['contenido/mapas', 'Maps'], ['contenido/tiendas', 'NPC shops'],
@@ -115,6 +116,38 @@ async function enLinea() {
   $('#enviar').onclick = () => hacer(() => api('/api/cms/anuncio', { texto: $('#anuncio').value }), 'Announcement sent.').then(() => ($('#anuncio').value = ''));
   $$('[data-echar]').forEach((b) => (b.onclick = () => confirm('Disconnect this player?') && hacer(() => api('/api/cms/expulsar', { pid: +b.dataset.echar }), 'Disconnected.').then(enLinea)));
   $$('[data-ver]').forEach((b) => (b.onclick = () => (location.hash = 'personaje/' + b.dataset.ver)));
+}
+
+// los campos de batalla con horario: la fase de cada uno (abrir la inscripcion, empezar, terminar) y quien tiene cada
+// ciudad de la guerra de ciudades
+const DIAS_CMS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+async function campos() {
+  const r = await api('/api/cms/campos');
+  const fase = (e) => (e.fase === 'combate' ? '<span class="pildora cambiada">battle</span>' : e.fase === 'inscripcion' ? '<span class="pildora">sign-up</span>'
+    : e.fase === 'fin' ? '<span class="pildora">over</span>' : '<span class="tenue">closed</span>');
+  const filas = r.eventos.filter((e) => e.mapa).map((e) => `<tr>
+    <td><b>${esc(e.tipo === 'asedio' ? `City war · ${e.ciudad}` : e.nombre)}</b><div class="tenue chico">#${e.mapa} · ${e.horario.map((h) => `${DIAS_CMS[h.dia]} ${h.empieza}–${h.termina}`).join(', ')}</div></td>
+    <td>${fase(e)}${e.hasta && e.fase ? `<div class="tenue chico">until ${horaLarga(e.hasta)}</div>` : ''}</td>
+    <td>${e.tipo === 'asedio' ? (e.dueno ? `<b>${esc(e.dueno)}</b> <span class="tenue">(${e.defensas}×)</span>` : '<span class="tenue">nobody</span>')
+      + ` <button class="boton chico secundario" data-ciudad="${e.mapa}">Change…</button>` : '<span class="tenue">—</span>'}</td>
+    <td class="botonera" style="margin:0"><button class="boton chico secundario" data-fase="inscripcion" data-m="${e.mapa}">Open sign-up</button>
+      <button class="boton chico primario" data-fase="combate" data-m="${e.mapa}">Start battle</button>
+      <button class="boton chico peligro" data-fase="fin" data-m="${e.mapa}">End</button></td></tr>`).join('');
+  armazon('campos', 'Battlefields', `<div class="panel"><p class="chico tenue" style="margin-top:0">The schedule runs by itself (rule <code>campo_horarios</code>).
+      Starting a phase by hand keeps it for the minutes you choose, then the schedule takes over again.</p>
+    <table class="grilla"><thead><tr><th>Battlefield</th><th>Now</th><th>City held by</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`);
+  $$('[data-fase]').forEach((b) => (b.onclick = () => {
+    const f = b.dataset.fase;
+    const mins = f === 'fin' ? 0 : prompt('For how many minutes?', f === 'inscripcion' ? '10' : '60');
+    if (f !== 'fin' && !mins) return;
+    if (f === 'fin' && !confirm('End it now? Rewards are given and everyone is sent out.')) return;
+    hacer(() => api('/api/cms/campo', { mapa: +b.dataset.m, fase: f, minutos: +mins || 0 }), 'Done.').then(campos);
+  }));
+  $$('[data-ciudad]').forEach((b) => (b.onclick = () => {
+    const n = prompt('Guild that holds this city (empty: nobody):', '');
+    if (n === null) return;
+    hacer(() => api('/api/cms/ciudad', { mapa: +b.dataset.ciudad, gremio: n }), 'Saved.').then(campos);
+  }));
 }
 
 async function jugadores(q = '') {
@@ -324,6 +357,7 @@ async function ruta() {
   try {
     if (a === 'resumen') await resumen();
     else if (a === 'en-linea') await enLinea();
+    else if (a === 'campos') await campos();
     else if (a === 'jugadores') await jugadores();
     else if (a === 'personaje') await personaje(b);
     else if (a === 'contenido' && b) await tabla(b);

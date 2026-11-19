@@ -196,6 +196,35 @@ def _cms(cms, metodo, ruta, g, d, autor):
     if m and post:
         cms.borrar(m.group(1), str(d.get('clave')), autor)
         return 200, {'ok': True}
+    if ruta == '/api/cms/campos':
+        return 200, eventos(cms)
+    if ruta == '/api/cms/campo' and post:            # fuerza la fase de un campo de batalla (campo.py)
+        import campo as _campo
+        mid, fase = _int(d.get('mapa')), str(d.get('fase') or '')
+        if mid not in _campo.mapas(cms.c) or fase not in ('inscripcion', 'combate', 'fin'):
+            raise Error(400, 'Unknown battlefield or phase.')
+        cp = _campo.de(cms.mundo, mid)
+        cp.forzado = True
+        mins = float(d.get('minutos') or (10 if fase == 'inscripcion' else 60))
+        _campo.pasar(cp, None if fase == 'fin' else fase, minutos=max(1, min(600, mins)))
+        cms.auditar(autor, 'battlefield', {'mapa': mid, 'fase': fase, 'minutos': mins})
+        return 200, {'fase': cp.fase}
+    if ruta == '/api/cms/ciudad' and post:           # quien tiene una ciudad de la guerra de ciudades (asedio.py)
+        import asedio as _as
+        import gremio as _gr
+        mid = _int(d.get('mapa'))
+        if not _as.es_mapa(mid):
+            raise Error(400, 'Not a city war map.')
+        nombre = str(d.get('gremio') or '').strip()
+        gs = getattr(cms.mundo, 'gremios', None) or _gr.Gremios(cms.mundo.partidas)
+        cms.mundo.gremios = gs
+        g = gs.por_nombre(nombre) if nombre else None
+        if nombre and not g:
+            raise Error(404, 'No guild with that name.')
+        _as._poner(cms.mundo, mid, 0, g['id'] if g else 0)
+        _as._poner(cms.mundo, mid, 1, int(d.get('defensas') or (1 if g else 0)))
+        cms.auditar(autor, 'city owner', {'mapa': mid, 'gremio': nombre})
+        return 200, {'ok': True}
     if ruta == '/api/cms/reglas':
         return 200, cms.reglas()
     if ruta == '/api/cms/regla' and post:
