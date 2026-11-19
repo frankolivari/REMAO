@@ -156,7 +156,7 @@ def main():
         ev = (r.get('evo_sec') or [{}])[-1]
         ok(ev.get('lista') and ev['lista'][0]['ok'] and ev['lista'][0]['a'] == 'Elf', f"3637: Goblin eggs -> Elf {ev.get('lista')}")
         r = paso({'t': 'evo_sec', 'k': donde(10962), 'destino': {'cont': 'bolsa', 'k': kp}, 'i': 0}, 0.8)
-        ok(any('evolved successfully' in t for t in avisos(r)) and donde(10962) is None, f'3636 y se gasta {avisos(r)}')
+        ok(any('evolved from' in t for t in avisos(r)) and donde(10962) is None, f'3636 y se gasta {avisos(r)}')
         # --- mantequilla 7097
         gm('/item 7097 1')
         r = paso({'t': 'manteca_lista', 'k': donde(7097), 'destino': {'cont': 'bolsa', 'k': kp}})

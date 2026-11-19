@@ -65,6 +65,8 @@ class CMS:
         self._db = sqlite3.connect(self.dir / 'cms.db', check_same_thread=False, isolation_level=None)
         self._db.execute('pragma journal_mode=wal')
         self._db.executescript(ESQUEMA)
+        import traducciones as _tr                  # las correcciones de textos de los GMs (tabla traducciones)
+        _tr.usar_cms(self.dir / 'cms.db')
         self._lock = threading.Lock()
         self.sesiones = {}                       # token -> (usuario, vence)
         self.inicio = time.time()

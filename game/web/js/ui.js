@@ -37,7 +37,7 @@ import { RobotWnd } from './robot.js';
 import { RefuerzoWnd, empezarRefuerzo, empezarCursor, clicRefuerzo, cancelarRefuerzo } from './refuerzo.js';
 import { MarcosEquipo, MenusEquipo, InvitacionEquipo, VentanaEquipo, PedidosEquipo, abrirEquipo } from './equipo.js';
 import { esModerno, aplicarTema, HudModerno, BolsaM, OpcionesM, EmergentesModernos, MapaGrande, seguirNpc } from './moderno.js';
-import { ACCIONES, tecla, nombreTecla } from './teclas.js';
+import { ACCIONES, tecla, nombreTecla, conTeclas } from './teclas.js';
 
 export const html = htm.bind(h);
 
@@ -69,7 +69,7 @@ export function Texto({ t }) {
   const partes = [];
   const re = /\/c(\$[0-9a-fA-F]|#[0-9a-fA-F]{6}|\*)/g;
   let color = null, i = 0, m;
-  const s = String(t || '').replace(/\\n/g, '\n');
+  const s = conTeclas(String(t || '').replace(/\\n/g, '\n'));
   while ((m = re.exec(s))) {
     if (m.index > i) partes.push([s.slice(i, m.index), color]);
     color = m[1] === '*' ? null : m[1][0] === '$' ? PALETA[m[1][1].toLowerCase()] || null : m[1];
@@ -138,7 +138,7 @@ const abierta = (id) => !!(E.ventanas[id] && E.ventanas[id].abierta);
 
 // ------------------------------------------------------------------ tooltip
 export function tip(ev, contenido) {
-  E.tip = contenido ? { x: ev.clientX, y: ev.clientY, contenido } : null;
+  E.tip = contenido ? { x: ev.clientX, y: ev.clientY, contenido: conTeclas(contenido) } : null;
   avisar();
 }
 function Tooltip() {

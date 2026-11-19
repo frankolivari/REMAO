@@ -47,7 +47,7 @@ export function alternarRobot() {
   if (!E.robot.corre) cargar();
   E.robot.corre = !E.robot.corre;
   if (E.robot.corre && A.autoataque) fijarCentro();
-  log(E.robot.corre ? 'Start hunting elves.' : 'The hunt for elves is suspended.');
+  log(E.robot.corre ? 'Angel Baby started.' : 'Angel Baby stopped.');
 }
 function fijarCentro() { const yo = E.ents.get(E.yo); if (yo) E.robot.centro = { x: yo.x, y: yo.y, mapa: E.mapa && E.mapa.id }; }
 
@@ -84,7 +84,7 @@ function tick() {
       return;
     }
     log(`Should return to the city (${motivo}) but there is no teleport item.`);
-    E.robot.corre = false; log('The hunt for elves is suspended.');
+    E.robot.corre = false; log('Angel Baby stopped.');
     return;
   }
   if (!motivo) volviendo = false;
@@ -186,7 +186,7 @@ function enCiudad(yo, ahora) {
   const c = ciudad;
   if (c.fase === 'viaje') {
     if (E.mapa && E.mapa.id !== c.desde) { c.fase = 'pedir'; mandar({ t: 'robot_servicios' }); proxAccion = ahora + 1000; return; }
-    if (ahora > c.hasta) { ciudad = null; E.robot.corre = false; log('The teleport did not work; the hunt is suspended.'); }
+    if (ahora > c.hasta) { ciudad = null; E.robot.corre = false; log('The teleport did not work: Angel Baby stopped.'); }
     return;
   }
   if (c.fase !== 'tareas') return;
@@ -205,7 +205,7 @@ function terminarCiudad() {
   const k = A.volverMarca ? bolsa().findIndex((x) => x && MARCA.includes(x.id)) : -1;
   if (k >= 0) { log('Supplies done. Back to the marked spot.'); usarItem(k); proxAccion = performance.now() + 3000; return; }
   E.robot.corre = false;
-  log(A.volverMarca ? 'Supplies done, but there is no Mark Teleport Scroll. The hunt is suspended.' : 'Supplies done. The hunt is suspended.');
+  log(A.volverMarca ? 'Supplies done, but there is no Mark Teleport Scroll: Angel Baby stopped.' : 'Supplies done. Angel Baby stopped.');
 }
 addEventListener('keydown', (ev) => {
   if (!ev.altKey || E.pantalla !== 'juego' || ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;

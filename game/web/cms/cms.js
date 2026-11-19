@@ -54,7 +54,9 @@ const MENU = [
   ['Players', [['jugadores', 'Accounts & characters']]],
   ['Game content', [['contenido', 'All tables'], ['contenido/items', 'Items'], ['contenido/monstruos', 'Monsters'], ['contenido/mall', 'Item Mall'],
     ['contenido/quests', 'Quests'], ['contenido/npcs', 'NPCs'], ['contenido/mapas', 'Maps'], ['contenido/tiendas', 'NPC shops'],
-    ['contenido/botin', 'Drop tables'], ['contenido/hechizos', 'Skills & spells'], ['contenido/textos', 'Texts'], ['reglas', 'Rules']]],
+    ['contenido/botin', 'Drop tables'], ['contenido/hechizos', 'Skills & spells'], ['contenido/textos', 'Texts (raw table)'], ['reglas', 'Rules']]],
+  ['Translation', [['textos/item', 'Item texts'], ['textos/hechizo', 'Skill texts'], ['textos/msg', 'Dialogs & messages'],
+    ['textos/string', 'System strings'], ['textos/wnd', 'Window texts'], ['textos/mapa', 'Map names'], ['textos/quest', 'Quest names']]],
   ['Website', [['noticias', 'News']]],
   ['Records', [['registro', 'Server log'], ['auditoria', 'Audit trail']]],
 ];
@@ -336,6 +338,37 @@ async function noticias(editar = null) {
   } else $$('[data-n]').forEach((r) => (r.onclick = () => (location.hash = 'noticia/' + r.dataset.n)));
 }
 
+// la capa de textos (game/server/traducciones.py): el original del cliente, lo que se ve en el juego (limpieza +
+// glosario + traducciones.json) y la correccion propia del CMS, que pisa todo
+const TIPOS_TX = { item: 'Item texts', hechizo: 'Skill texts', msg: 'Dialogs & messages', string: 'System strings', wnd: 'Window texts', mapa: 'Map names', quest: 'Quest names' };
+async function textosCms(tipo, q = '', pag = 0, solo = false) {
+  const r = await api(`/api/cms/textos?tipo=${tipo}&q=${encodeURIComponent(q)}&pag=${pag}${solo ? '&solo=editados' : ''}`);
+  const paginas = Math.ceil(r.total / 50);
+  armazon('textos/' + tipo, TIPOS_TX[tipo] || 'Texts', `<div class="panel"><p class="chico tenue" style="margin-top:0">What players see is the client's text
+      cleaned up and run through the glossary (<code>game/content/traducciones.json</code>). Write a correction to replace it; leave it empty to go back.
+      Keys like <code>Alt+M</code> are shown as each player's own key.</p>
+    <table class="grilla textos-cms"><thead><tr><th style="width:90px">Id</th><th>Original (client)</th><th>In game</th><th style="width:34%">Correction</th></tr></thead>
+    <tbody>${r.filas.map((f, k) => `<tr><td><b>${esc(f.id)}</b><div class="tenue chico">${esc(f.campo)}</div></td>
+      <td class="chico tenue" style="white-space:pre-wrap">${esc(f.original)}</td>
+      <td class="chico" style="white-space:pre-wrap">${esc(f.visto)}</td>
+      <td><textarea rows="3" data-k="${k}" placeholder="(use the text in game)">${esc(f.cms ?? '')}</textarea>
+        <div class="botonera" style="margin:4px 0 0"><button class="boton chico primario" data-g="${k}">Save</button>
+        ${f.cms != null ? `<button class="boton chico secundario" data-x="${k}">Reset</button>` : ''}</div></td></tr>`).join('')
+      || '<tr><td colspan="4" class="tenue">Nothing matches.</td></tr>'}</tbody></table>
+    <div class="botonera">${pag ? '<button class="boton chico secundario" id="ant">‹ Previous</button>' : ''}
+      <span class="tenue chico">${r.total} texts · page ${pag + 1} / ${Math.max(1, paginas)}</span>
+      ${pag + 1 < paginas ? '<button class="boton chico secundario" id="sig">Next ›</button>' : ''}</div></div>`,
+  `<form class="buscar-cms" id="fb"><input id="q" placeholder="Search text or id" value="${esc(q)}">
+    <label class="chico"><input type="checkbox" id="solo" ${solo ? 'checked' : ''}> Only corrected</label><button class="boton chico secundario">Search</button></form>`);
+  $('#fb').onsubmit = (ev) => { ev.preventDefault(); textosCms(tipo, $('#q').value, 0, $('#solo').checked); };
+  if ($('#ant')) $('#ant').onclick = () => textosCms(tipo, q, pag - 1, solo);
+  if ($('#sig')) $('#sig').onclick = () => textosCms(tipo, q, pag + 1, solo);
+  const guardar = (k, texto) => { const f = r.filas[k];
+    return hacer(() => api('/api/cms/texto', { tipo, id: f.id, campo: f.campo, texto }), texto ? 'Saved.' : 'Back to the default text.').then(() => textosCms(tipo, q, pag, solo)); };
+  $$('[data-g]').forEach((b) => (b.onclick = () => guardar(+b.dataset.g, $(`textarea[data-k="${b.dataset.g}"]`).value)));
+  $$('[data-x]').forEach((b) => (b.onclick = () => guardar(+b.dataset.x, null)));
+}
+
 async function registro() {
   const l = await api('/api/cms/logs');
   armazon('registro', 'Server log', `<div class="panel lista-log">${l.slice().reverse().map((x) =>
@@ -366,6 +399,7 @@ async function ruta() {
     else if (a === 'reglas') await reglas();
     else if (a === 'noticias') await noticias();
     else if (a === 'noticia') await noticias(b);
+    else if (a === 'textos') await textosCms(b || 'item');
     else if (a === 'registro') await registro();
     else if (a === 'auditoria') await auditoria();
     else await resumen();

@@ -20,6 +20,7 @@ El token va en  Authorization: Bearer <token>.
 """
 import json
 import re
+import time
 
 import items as _items
 import mall as _mall
@@ -196,6 +197,25 @@ def _cms(cms, metodo, ruta, g, d, autor):
     if m and post:
         cms.borrar(m.group(1), str(d.get('clave')), autor)
         return 200, {'ok': True}
+    if ruta == '/api/cms/textos':                    # la capa de textos (traducciones.py): buscar
+        return 200, textos(cms, g('tipo', 'item'), g('q'), _int(g('pag')), g('solo') == 'editados')
+    if ruta == '/api/cms/texto' and post:            # corregir un texto (None / '' vuelve al de la capa)
+        import traducciones as _tr
+        tipo, i, campo = str(d.get('tipo') or ''), str(d.get('id') or ''), str(d.get('campo') or 'texto')
+        if tipo not in TIPOS_TEXTO or not i:
+            raise Error(400, 'Unknown text.')
+        t = d.get('texto')
+        with cms._lock:
+            cms._db.execute('create table if not exists traducciones(tipo text, id text, campo text, texto text, '
+                            'autor text, fecha real, primary key(tipo, id, campo))')
+            if t is None or str(t) == '':
+                cms._db.execute('delete from traducciones where tipo=? and id=? and campo=?', (tipo, i, campo))
+            else:
+                cms._db.execute('insert or replace into traducciones values (?,?,?,?,?,?)', (tipo, i, campo, str(t)[:8000], autor, time.time()))
+        _tr.recargar()
+        cms.c._cache.clear()
+        cms.auditar(autor, 'text', {'tipo': tipo, 'id': i, 'campo': campo})
+        return 200, {'ok': True}
     if ruta == '/api/cms/campos':
         return 200, eventos(cms)
     if ruta == '/api/cms/campo' and post:            # fuerza la fase de un campo de batalla (campo.py)
@@ -323,3 +343,61 @@ def eventos(cms):
         out.append({'tipo': 'academia', 'nombre': 'True or False', 'horario': tf,
                     'proxima': min(x['proxima'] for x in tf if x['proxima']) if any(x['proxima'] for x in tf) else None})
     return {'ahora': ahora, 'eventos': out}
+
+
+
+# ---------------------------------------------------------------- la capa de textos (traducciones.py)
+TIPOS_TEXTO = {
+    'item': ('items', ('nombre', 'descripcion')), 'hechizo': ('hechizos', ('nombre', 'descripcion')),
+    'mapa': ('mapas', ('nombre',)), 'quest': ('quests', ('nombre',)), 'string': ('textos', ('texto',)),
+    'msg': ('textos', ('texto',)), 'wnd': (None, ('title', 'tooltext', 'text')),
+}
+
+
+def textos(cms, tipo, q='', pag=0, solo_editados=False):
+    """Las filas de un tipo con el original, lo que se ve (capa) y la correccion del CMS, 50 por pagina."""
+    import traducciones as _tr
+    import html as _html
+    c = cms.c
+    if tipo not in TIPOS_TEXTO:
+        raise Error(400, 'Unknown text type.')
+    q = str(q or '').strip().lower()
+    editados = (_tr._cms().get(tipo) or {})
+    filas = []
+    if tipo == 'wnd':
+        import assets
+        d = assets.ui() or {}
+        for i, x in (d.get('textos') or {}).items():
+            for k in ('title', 'tooltext', 'text'):
+                if isinstance(x.get(k), str) and x[k]:
+                    filas.append((i, k, x[k]))
+    elif tipo in ('string', 'msg'):
+        for r in c.q('select id, texto from textos where fuente=?', (tipo,)):
+            filas.append((str(r['id']), 'texto', _html.unescape((r['texto'] or '').replace('\\n', '\n'))))
+    else:
+        tabla, campos = TIPOS_TEXTO[tipo]
+        for r in c.q(f'select id, {", ".join(campos)} from {tabla}'):
+            for k in campos:
+                if r.get(k):
+                    filas.append((str(r['id']), k, r[k]))
+    out = []
+    for i, k, orig in filas:
+        ed = (editados.get(i) or {}).get(k)
+        if solo_editados and ed is None:
+            continue
+        if q and q not in str(orig).lower() and q != i and (ed is None or q not in ed.lower()):
+            continue
+        out.append((i, k, orig, ed))
+    total = len(out)
+    out = out[pag * 50:(pag + 1) * 50]
+    res = []
+    for i, k, orig, ed in out:
+        if tipo in ('string', 'msg'):
+            visto = _tr.texto(tipo, i, orig)
+        elif tipo == 'wnd':
+            p = _tr.puntual('wnd', i, k)
+            visto = _tr.glosario(orig) if p is None else p
+        else:
+            visto = _tr.campo(tipo, i, 'nombre' if k == 'nombre' else k, orig, desc=(k == 'descripcion'))
+        res.append({'id': i, 'campo': k, 'original': orig, 'visto': visto, 'cms': ed})
+    return {'total': total, 'pag': pag, 'filas': res}

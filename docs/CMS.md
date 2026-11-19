@@ -27,6 +27,7 @@ public server**. The CMS and the website share the same sign-in; the token is ke
 | **Battlefields** | The Holy Battlefield and the three city wars: their schedule and current phase; open sign-up, start or end a battle by hand for the minutes you choose (then the schedule takes over again); set which guild holds each city |
 | **Accounts & characters** | Search accounts and characters; add or remove Angel Gold and bonus points; grant or remove GM; edit a character's level, experience, silver, attribute points and position; give any item (searchable by name, with icons) |
 | **Game content** | Browse, search, edit, create and delete rows in **every table** of the content database: items, monsters, NPCs, maps, quests, the Item Mall, NPC shops, drop tables, skills and spells, texts, pets, recipes, achievements… JSON columns get a formatted editor with validation |
+| **Translation** | Every player-facing text (items, skills, dialogs and messages, system strings, window texts, map and quest names): the client's original, what players see after REMAO's cleanup and glossary, and your own correction, which replaces it in game right away. Search by text or id, list only the corrected ones |
 | **Rules** | Every value the server uses where the original client has no data (`(h)` hypotheses in the code: rates, prices, limits, the extra Item Mall entries, the broadcaster items…), with the note from the source and the default |
 | **News** | Write, preview (Markdown), publish or keep as draft the posts shown on the website |
 | **Server log** | The last lines of the server log |
@@ -37,6 +38,7 @@ public server**. The CMS and the website share the same sign-in; the token is ke
 | Change | Stored in | Notes |
 |---|---|---|
 | Content rows | `game/data/cms.db` (table `cambios`) **and** applied to `game/content/content.db` | Every edit is journaled. On start the server re-applies the journal, so edits survive re-importing the client data |
+| Text corrections | `game/data/cms.db` (table `traducciones`) | On top of the curated layer shipped in `game/content/traducciones.json` (glossary and rewritten tutorials) |
 | Rules | `game/data/reglas.json` | Only the rules you changed; the rest keep their defaults from `content.py` |
 | News, audit | `game/data/cms.db` | |
 | Accounts, characters, AG | `game/data/saves.db` | Online characters are edited live, offline ones in the database |

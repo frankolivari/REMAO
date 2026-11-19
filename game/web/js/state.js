@@ -1,6 +1,7 @@
 // Estado global del cliente. La UI (Preact) se suscribe con usarEstado();
 // la escena (canvas) lee directo de E.
 import { useEffect, useState } from 'preact/hooks';
+import { conTeclas } from './teclas.js';
 
 function inicialPersonaje() {
   return {
@@ -72,6 +73,7 @@ try {
 } catch { /* nada guardado */ }
 
 export function aviso(texto, tipo = 'sistema') {
+  texto = conTeclas(texto);
   E.avisos.push({ texto, tipo, t: performance.now() });
   if (E.avisos.length > 40) E.avisos.shift();
   E.chat.push({ canal: 'sistema', de: '', texto, tipo, t: Date.now() });

@@ -40,6 +40,20 @@ Audits: `auditar_mapas.py` (map consistency), `auditar_efectos.py` / `auditar_ha
 `recorrer_etapas.py` (clears every instance with a GM bot). Browser tests use Playwright (`prueba_mouse.py`,
 `capturas.py`).
 
+## Texts and translation
+
+The client's English is a machine translation. REMAO never edits `content.db` for that: `game/server/traducciones.py`
+puts a layer in front of every text the game shows.
+
+1. Item and skill descriptions are unwrapped (the client breaks lines by hand at about 40 characters).
+2. The glossary in `game/content/traducciones.json` fixes recurring wording everywhere ("physical strength" → HP,
+   "esoteric grid" → Mystery slot, the many spellings of the Diamond, "props" → items…).
+3. Per-text overrides by type and id: the curated ones in the same file (the beginner tutorial is rewritten there)
+   and the CMS corrections (`cms.db`, table `traducciones`), which win.
+
+Keys: texts name the original shortcuts (`Alt+B`, `(Insert)`); the client shows each player's own key from
+Options → Controls instead (`teclas.js`, `conTeclas`). Write new texts the same way.
+
 ## Adding a system
 
 1. Find the data: client tables (`content.db`), window layouts (`wnd*.xml`), the Lua that drives the window

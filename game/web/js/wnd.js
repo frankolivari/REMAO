@@ -17,6 +17,7 @@ import { useState, useRef, useEffect } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar, alFrente, guardarAjustes, CERRABLES } from './state.js';
 import { iconoUI } from './graphics.js';
+import { conTeclas } from './teclas.js';
 
 const html = htm.bind(h);
 
@@ -82,8 +83,8 @@ export function rango(v) {
   while (r.length < 4) r.push(0);
   return r;
 }
-export const texto = (id) => (UI.t[String(id)] || {}).title ?? (def(id) || {}).title ?? '';
-export const textoTip = (id) => (UI.t[String(id)] || {}).tooltext ?? (def(id) || {}).tooltext ?? '';
+export const texto = (id) => conTeclas((UI.t[String(id)] || {}).title ?? (def(id) || {}).title ?? '');
+export const textoTip = (id) => conTeclas((UI.t[String(id)] || {}).tooltext ?? (def(id) || {}).tooltext ?? '');
 export function color(cid, estado = 'normal') {
   const c = UI.c[String(cid)];
   if (!c) return '#fff';
@@ -154,6 +155,7 @@ function colorear(s) {
   return html`<span>${out}</span>`;
 }
 export function Letras({ t, col = '#fff', borde = '#000', tam: fs = 12, alinear = 'left', w, hh, multi, clase = '' }) {
+  t = conTeclas(t);
   // una linea que no entra en su ancho (los anchos del xml son para la fuente del cliente: "Hit the treasure" en un
   // boton de 50 px): se achica la letra hasta ~8 px y lo que sobre se corta, en vez de salirse del control
   if (!multi && w > 8 && typeof t === 'string') {

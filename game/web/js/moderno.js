@@ -219,7 +219,7 @@ function SeguirM() {
         return html`<div class="q">
           <div class="n" title="Open in the Angel Diary" onClick=${() => { E.questSel = q.id; E.questPag = 0; abrir('quests', true); }}>${q.nivel ? `[Lv.${q.nivel}] ` : ''}<${Texto} t=${q.nombre} /></div>
           ${p ? html`<div class="p" title=${p.npc ? `Click to walk to ${p.npc}${p.lugar ? ` (${p.lugar})` : ''}` : ''}
-            onClick=${() => p.npc && seguirNpc(p.npc, p.lugar)}>${k + 1}. <${Texto} t=${p.texto} />${p.npc ? html` <span class="ir">➜</span>` : ''}</div>` : ''}</div>`;
+            onClick=${() => p.npc && seguirNpc(p.npc, p.lugar)}>${/^\s*\d+\s*[.、]/.test(p.texto) ? '' : `${k + 1}. `}<${Texto} t=${p.texto} />${p.npc ? html` <span class="ir">➜</span>` : ''}</div>` : ''}</div>`;
       })}
   </div>`;
 }

@@ -10,6 +10,7 @@ import pathlib
 import re
 import sqlite3
 import threading
+import traducciones as _tr
 
 RUTA = pathlib.Path(os.environ.get('MAO_CONTENIDO') or pathlib.Path(__file__).resolve().parents[1] / 'content' / 'content.db')
 
@@ -155,7 +156,8 @@ class Contenido:
     def texto(self, i, fuente='msg'):
         def f():
             r = self.q1('select texto from textos where fuente=? and id=?', (fuente, int(i)))
-            return html.unescape((r['texto'] if r else '').replace('\\n', '\n')).replace('\r', '')
+            t = html.unescape((r['texto'] if r else '').replace('\\n', '\n')).replace('\r', '')
+            return _tr.texto(fuente, int(i), t)          # la capa de textos (traducciones.py)
         return self._c(('tx', fuente, int(i)), f)
 
     def msg(self, i, nombre=''):
@@ -178,8 +180,14 @@ class Contenido:
 
     # ---------------------------------------------------------------- tablas
     def item(self, i):
-        return self._c(('item', int(i)), lambda: self._json(self.q1('select * from items where id=?', (int(i),)),
-                                                             'stats', 'clases'))
+        def f():
+            it = self._json(self.q1('select * from items where id=?', (int(i),)), 'stats', 'clases')
+            if it:                                       # la capa de textos (traducciones.py)
+                it['nombre'] = _tr.campo('item', i, 'nombre', it.get('nombre') or '')
+                it['prefijo'] = _tr.campo('item', i, 'prefijo', it.get('prefijo') or '')
+                it['descripcion'] = _tr.campo('item', i, 'descripcion', it.get('descripcion') or '', desc=True)
+            return it
+        return self._c(('item', int(i)), f)
 
     def monstruo(self, i):
         return self._c(('mon', int(i)), lambda: self._json(self.q1(
@@ -293,14 +301,24 @@ class Contenido:
         return self._c(('npc', int(i)), lambda: self.q1('select id,nombre,sprite,nivel,faccion from npcs where id=?', (int(i),)))
 
     def hechizo(self, i):
-        return self._c(('hz', int(i)), lambda: self._json(self.q1('select * from hechizos where id=?', (int(i),)), 'clases'))
+        def f():
+            h = self._json(self.q1('select * from hechizos where id=?', (int(i),)), 'clases')
+            if h:                                        # la capa de textos (traducciones.py)
+                h['nombre'] = _tr.campo('hechizo', i, 'nombre', h.get('nombre') or '')
+                h['descripcion'] = _tr.campo('hechizo', i, 'descripcion', h.get('descripcion') or '', desc=True)
+            return h
+        return self._c(('hz', int(i)), f)
 
     def mapa(self, i):
         if i is None:
             return None
-        return self._c(('mapa', int(i)), lambda: self.q1(
-            'select m.id,m.nombre,m.archivo,m.radar,m.musica,m.tipo,m.ciudad,d.ancho,d.alto from mapas m '
-            'left join mapa_dim d on d.mapa=m.id where m.id=?', (int(i),)))
+        def f():
+            m = self.q1('select m.id,m.nombre,m.archivo,m.radar,m.musica,m.tipo,m.ciudad,d.ancho,d.alto from mapas m '
+                        'left join mapa_dim d on d.mapa=m.id where m.id=?', (int(i),))
+            if m:
+                m['nombre'] = _tr.campo('mapa', i, 'nombre', m.get('nombre') or '')
+            return m
+        return self._c(('mapa', int(i)), f)
 
     def datos_mapa(self, i):
         def f():
@@ -447,7 +465,13 @@ class Contenido:
         """La fila completa de magic.xml (columna datos) de un hechizo."""
         def f():
             r = self.q1('select datos from hechizos where id=?', (int(i),))
-            return json.loads(r['datos']) if r else None
+            d = json.loads(r['datos']) if r else None
+            if d:
+                if d.get('name'):
+                    d['name'] = _tr.campo('hechizo', i, 'nombre', d['name'])
+                if d.get('desc'):
+                    d['desc'] = _tr.campo('hechizo', i, 'descripcion', d['desc'].replace('\\n', '\n'), desc=True)
+            return d
         return self._c(('hzd', int(i)), f)
 
     def libros(self):
@@ -494,11 +518,13 @@ class Contenido:
             for k in range(1, 9):
                 t = d.get(f'步驟{k:02d}')
                 if t:
-                    pasos.append({'texto': limpiar(t), 'npc': d.get(f'承接{k:02d}', ''), 'lugar': d.get(f'地點{k:02d}', '')})
+                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t)), 'npc': d.get(f'承接{k:02d}', ''),
+                                  'lugar': d.get(f'地點{k:02d}', '')})
             premios = [(int(d[f'獎勵報酬{k}']), int(d.get(f'獎勵報酬{k}數量') or 1)) for k in range(1, 7)
                        if str(d.get(f'獎勵報酬{k}') or '').isdigit()]
             num = lambda v: int(float(v)) if str(v or '').replace('.', '').isdigit() else 0
-            return {'id': int(i), 'nombre': r['nombre'], 'pasos': pasos, 'intro': limpiar(d.get('任務前言', '')),
+            return {'id': int(i), 'nombre': _tr.campo('quest', i, 'nombre', r['nombre']),
+                    'pasos': pasos, 'intro': _tr.campo('quest', i, 'intro', limpiar(d.get('任務前言', ''))),
                     'oro': num(d.get('獎勵金錢')), 'exp': num(d.get('獎勵經驗')), 'premios': premios,
                     'elegir': d.get('獎勵方式') == '擇一', 'nivel': num(d.get('承接等級')),
                     'quitar': [(int(d[f'刪除道具{k:02d}']), int(d.get(f'刪除數量{k:02d}') or 1)) for k in range(1, 6)

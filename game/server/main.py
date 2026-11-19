@@ -238,7 +238,8 @@ class Servidor:
                 d = None
             if not d or not d.get('ventanas'):
                 return await self._resp(w, 404, b'sin ui')
-            return await self._json(w, d, cache=True)
+            import traducciones as _tr                  # la capa de textos (glosario y correcciones de los GMs)
+            return await self._json(w, await ex(_tr.ui, d), cache=False)
         m = re.fullmatch(r'/api/ui/icono/(\d+)/(normal|focus|down|disable)\.(png|json)', ruta)
         if m:
             return await self._png_json(w, assets.ui_icono, (int(m.group(1)), m.group(2)), m.group(3))

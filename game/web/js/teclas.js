@@ -71,6 +71,18 @@ export function nombreTecla(combo) {
   return combo.replace(/Key([A-Z])/, '$1').replace(/Digit(\d)/, '$1').replace('Minus', '-').replace('Equal', '=')
     .replace('Shift+', '⇧').replace('Space', 'Space');
 }
+// los textos del cliente nombran las teclas del original ("Achievements [Alt+H]", "open the world map (Alt+M)"): se
+// cambian por la que el jugador tiene puesta en Options > Controls para esa accion (si la tiene)
+const ORIGINAL = new Map(ACCIONES.filter((a) => a[3]).map((a) => [a[3], a[0]]));
+export function conTeclas(t) {
+  if (typeof t !== 'string' || !/alt\s*\+|insert/i.test(t)) return t;
+  t = t.replace(/([([])Insert([)\]])/g, (todo, a, b) => (tecla('sentarse') ? a + nombreTecla(tecla('sentarse')) + b : todo));
+  return t.replace(/\bAlt\s*\+\s*([A-Za-z0-9])\b/g, (todo, l) => {
+    const id = ORIGINAL.get(`Alt+${/\d/.test(l) ? 'Digit' : 'Key'}${l.toUpperCase()}`);
+    const k = id ? tecla(id) : null;
+    return k ? nombreTecla(k) : todo;
+  });
+}
 // las acciones que comparten tecla
 export function choques() {
   const por = {};
