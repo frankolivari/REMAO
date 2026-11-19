@@ -1609,3 +1609,34 @@ html.moderno .ce-x { width: 22px; height: 22px; min-height: 0; padding: 0; }
 .tr-dueno span, .tr-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tr-top { display: flex; flex-direction: column; font-size: 11px; min-width: 0; }
 .tr-top .yo { color: var(--acento-claro); }
+/* las runas (runas.js, la ventana 62000) */
+.rn { display: grid; grid-template-columns: 300px 1fr; gap: 12px; font-size: 12px; }
+.rn-izq, .rn-der { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rn-pest { display: flex; gap: 6px; }
+.rn-izq p { margin: 0; }
+.rn-lista { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; padding-right: 2px; }
+.rn-fila { display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 8px; background: rgba(0,0,0,.22); }
+.rn-fila img { width: 24px; height: 24px; }
+.rn-fila span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rn-fila small { color: var(--tenue, #aaa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.rn-fila.no { opacity: .55; }
+.rn-energia { display: flex; flex-direction: column; gap: 3px; }
+.rn-total h5, .rn-puestas h5 { margin: 0 0 4px; font: 700 11px var(--fuente, sans-serif); text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: 8px; }
+.rn-total h5 b, .rn-puestas h5 b { color: var(--acento, #f7a531); }
+.rn-total > div { display: flex; justify-content: space-between; padding: 1px 2px; }
+.rn-total > div b { color: #5dff5d; }
+.rn-niveles { display: flex; flex-wrap: wrap; gap: 3px; }
+.rn-niveles button { position: relative; min-width: 46px; }
+.rn-niveles small { position: absolute; top: -5px; right: -4px; font-size: 9px; background: var(--acento, #f7a531); color: #111; border-radius: 999px; padding: 0 4px; }
+.rn-rejilla { display: grid; grid-template-columns: repeat(5, 46px); gap: 6px; justify-content: center; margin: 6px 0; }
+.rn-casilla { position: relative; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; background: rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.1); cursor: default; }
+.rn-casilla img { width: 36px; height: 36px; filter: grayscale(1) brightness(.45); }
+.rn-casilla.tiene { cursor: pointer; }
+.rn-casilla.tiene img { filter: none; }
+.rn-casilla.rn-cal0 { border-color: #cfcfcf; } .rn-casilla.rn-cal1 { border-color: #6fb8ff; } .rn-casilla.rn-cal2 { border-color: #ffd23f; box-shadow: 0 0 8px rgba(255,210,63,.35); }
+.rn-casilla.puesta { background: rgba(93,255,93,.12); }
+.rn-casilla i { position: absolute; right: 2px; bottom: 0; font-style: normal; color: #5dff5d; font-weight: 800; text-shadow: 0 1px 2px #000; }
+b.rn-cal0 { color: #fff; } b.rn-cal1 { color: #6fb8ff; } b.rn-cal2 { color: #ffd23f; }
+.rn-fila.rn-cal1 span { color: #6fb8ff; } .rn-fila.rn-cal2 span { color: #ffd23f; }
+.rn-puestas { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow-y: auto; }

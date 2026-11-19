@@ -32,6 +32,7 @@ import { DescompWnd } from './descomp.js';
 import { RankingWnd } from './ranking.js';
 import { MarcadorCampo, FinCampo, EventosCampo } from './campo.js';
 import { AsedioWnd } from './asedio.js';
+import { RunasWnd } from './runas.js';
 import { RepararWnd } from './reparar.js';
 import { MascotasAvWnds } from './mascotas2.js';
 import { RobotWnd } from './robot.js';
@@ -963,7 +964,7 @@ export function Juego() {
     ${abierta('mall') ? html`<${Mall} />` : ''}
     ${abierta('herencia') ? html`<${HerenciaWnd} />` : ''}
     ${abierta('equipo') ? html`<${VentanaEquipo} Ventana=${Ventana} />` : ''}
-    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} /><${EventosCampo} /><${AsedioWnd} />
+    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} /><${EventosCampo} /><${AsedioWnd} /><${RunasWnd} />
     <${Dialogo} /><${Tienda} /><${MapSelect} /><${Peluqueria} /><${Muerte} /><${Cargando} />
     ${mod ? html`<${EmergentesModernos} />` : ''}
   </div>`;

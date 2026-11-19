@@ -47,6 +47,7 @@ import items as _items
 import campo as _campo
 import rojoblanco as _rb
 import asedio as _as
+import runas as _runas  # noqa: F401  (registra sus REGLAS antes de armar el Contenido)
 import usar as _usar
 import script as _guion
 from saves import NOMBRE_OK
@@ -2379,6 +2380,22 @@ class Sesion:
         import gremio_skills as _gsk
         _gsk.usar_presi(self, m.get('id', 0))
 
+    def c_runas(self, m):
+        """c2s 'runas': la ventana 62000 (script/rune.l). {a: 'ver' | 'crear' (k: casilla de la bolsa, el equipo) |
+        'energia' (k: el traje) | 'poner' (clave 'nivel:tipo'; otra vez la saca) | 'quitar' (clave o todas)}"""
+        import runas as _runas
+        a = m.get('a') or 'ver'
+        if a == 'ver':
+            return _runas.ventana(self)
+        if a == 'crear':
+            return _runas.crear(self, m.get('k'))
+        if a == 'energia':
+            return _runas.energia(self, m.get('k'))
+        if a == 'poner' and m.get('clave'):
+            return _runas.equipar(self, str(m['clave']))
+        if a == 'quitar':
+            return _runas.quitar(self, str(m['clave']) if m.get('clave') else None)
+
     def c_asedio(self, m):
         """c2s 'asedio': la ventana 46000 de la guerra de ciudades (netcommand2 68 abrir; 70 / 71 mejorar la formacion
         / un muro, 72 / 73 reparar, 74 construir). {a: 'ver' | 'mejorar' | 'reparar' | 'construir', que: 'f' | i, n, mapa}"""
@@ -2950,6 +2967,11 @@ class Sesion:
         elif cmd == 'item' and args:
             _items.agregar(self.c, self.p, int(args[0]), int(args[1]) if len(args) > 1 else 1)
             self.mandar(_items.vista(self.c, self.p))
+        elif cmd == 'ref' and len(args) >= 2:       # (pruebas) /ref k n: el +N del objeto de la casilla k de la bolsa
+            x = self.p['bolsa'][int(args[0])] if 0 <= int(args[0]) < len(self.p['bolsa']) else None
+            if x:
+                x['ref'] = max(0, min(10, int(args[1])))
+                self.mandar(_items.vista(self.c, self.p))
         elif cmd == 'hp' and args:                  # /hp n: la vida a n (para probar pociones)
             self.p['hp'] = max(1, min(self.j.d['hp_max'], int(args[0])))
             if len(args) > 1:
@@ -3157,7 +3179,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',
-         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'gremio_mist', 'territorios', 'asedio', 'mascota_sacar', 'mascota', 'mascota_nombre',
+         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'gremio_mist', 'territorios', 'asedio', 'runas', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
          'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'evo_sec', 'robot_servicios', 'robot_npc', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}

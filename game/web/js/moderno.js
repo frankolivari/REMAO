@@ -18,6 +18,7 @@ import { ponerEnDescomp } from './descomp.js';
 import { registrarChat, conEnlaces, enlazarItem, ConEnlaces } from './enlaces.js';
 import { ponerEnPuesto } from './puesto.js';
 import { ponerEnMascotasAv } from './mascotas2.js';
+import { abrirRunas } from './runas.js';
 import { plataBanco, guardarEnBanco } from './banco.js';
 import { abrirPuesto } from './puesto.js';
 import { clicRefuerzo, empezarRefuerzo, empezarCursor, cancelarRefuerzo } from './refuerzo.js';
@@ -303,21 +304,23 @@ function AccionesM() {
 // Guild, Pets, Expression; Angel Journal: Map, Monster Manual, Achievements, Academy; System: Angel Baby + Options).
 const GRUPOS = [
   [12600, [59105]],
-  [124, [117, 118, 45000, 45001, 70001]],
+  [124, [117, 118, 45000, 45001, 70001, 'runas']],
   [122, [120, 123, 45002, 121]],
   [119, [55902, 125, 45003, 60189, 61396]],
   [126, [45004]],
 ];
 // nombres cortos para el rotulo del grupo (el tooltip del cliente es largo: "Item decomposition and fusion")
 const CORTO = { 126: 'Options', 55902: 'Quests', 125: 'Map', 45001: 'Decompose', 45002: 'Pets', 45003: 'Monsters', 60189: 'Achievements',
-  61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Stars', 45004: 'Angel Baby', 12600: 'Item Mall', 119: 'Journal', 124: 'Equipment' };
+  61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Stars', 45004: 'Angel Baby', 12600: 'Item Mall', 119: 'Journal', 124: 'Equipment',
+  runas: 'Runestones' };
 const DOCK_ACC = { 122: 'equipo', 117: 'bolsa', 118: 'habilidades', 124: 'ficha', 55902: 'quests', 119: 'quests', 125: 'mapa', 120: 'amigos', 123: 'gremio',
   45002: 'mascotas', 121: 'emotes', 12600: 'mall', 59105: 'oro', 45003: 'jefes', 60189: 'logros', 45000: 'fabricar', 45001: 'descomp',
   70001: 'estrellas', 61396: 'academia', 45004: 'robot' };
 function IconoMenu({ id, accion, activo, parpadea, rotulo, sinTip }) {
-  const v = def(id) || {};
+  const v = (typeof id === 'number' && def(id)) || {};
   const ic = v.icon;
-  const t = textoTip(id) || '';
+  const icItem = id === 'runas' ? 71035 : null;      // las runas no tienen icono de menu en el cliente: el de Strength
+  const t = (typeof id === 'number' && textoTip(id)) || '';
   const nombre = CORTO[id] || t.replace(/\s*\[.+?\]/, '') || 'Menu';
   const acc = DOCK_ACC[id];                         // la tecla que tiene ahora (Options > Controls)
   const tecla = id === 126 ? 'Esc' : acc ? (tecla_(acc) ? nombreTecla(tecla_(acc)) : '') : ((t.match(/\[(.+?)\]/) || [])[1] || '').replace(/^Alt\+/, '');
@@ -325,7 +328,7 @@ function IconoMenu({ id, accion, activo, parpadea, rotulo, sinTip }) {
       onClick=${(ev) => { ev.stopPropagation(); tip(null); if (accion) accion(); else aviso('That is not available yet.', 'malo'); }}
       onMouseMove=${rotulo || sinTip ? null : (ev) => tip(ev, html`<div><b>${nombre}</b>${tecla ? html` <span class="tenue">${tecla}</span>` : ''}</div>`)}
       onMouseLeave=${() => tip(null)}>
-    ${ic ? html`<img src=${iconoUI(ic)} draggable="false" />` : ''}
+    ${ic ? html`<img src=${iconoUI(ic)} draggable="false" />` : icItem ? html`<img src=${iconoItem(icItem)} draggable="false" />` : ''}
     ${rotulo ? html`<span class="rotulo">${nombre}${tecla ? html`<small>${tecla}</small>` : ''}</span>` : ''}
   </div>`;
 }
@@ -403,10 +406,11 @@ function DockM() {
   acc[126] = () => abrir('opciones', 'alternar');
   acc[12600] = abrirMall;
   acc[125] = () => abrir('mapa', 'alternar');
+  acc.runas = abrirRunas;
   const m = usarMovil('dock', () => { const d = disposicion(); return [d.dockX, d.dockY]; }, [60, 280]);
   const g = E.dockGrupo;
   const activo = { 117: abiertaV('bolsa'), 118: abiertaV('habilidades'), 124: abiertaV('ficha'), 119: abiertaV('quests'), 55902: abiertaV('quests'),
-    122: abiertaV('equipo'), 12600: abiertaV('mall'), 126: abiertaV('opciones') };
+    122: abiertaV('equipo'), 12600: abiertaV('mall'), 126: abiertaV('opciones'), runas: !!E.runas };
   const aviso2 = { 70001: !!E.estAviso, 61396: !!(E.tf && E.tf.inscripcion), 120: E.noLeidos > 0 };
   const abrirG = (id) => { clearTimeout(cierreDock); if (E.dockGrupo !== id) { E.dockGrupo = id; tip(null); avisar(); } };
   const cerrarG = () => { clearTimeout(cierreDock); cierreDock = setTimeout(() => { E.dockGrupo = null; avisar(); }, 350); };

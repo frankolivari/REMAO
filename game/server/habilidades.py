@@ -687,6 +687,8 @@ def mods(c, p):
             _mods_de(d, out)
     import logros as _logros
     _logros.mods(c, p, out)           # los bonos 附加能力 de los logros cumplidos
+    import runas as _runas
+    _runas.mods(c, p, out)            # las runas puestas (符石)
     return out
 
 

@@ -116,6 +116,22 @@ same map gets the effect. A skill can be used again once its effect ends; the bu
 - *Love Call*: use it (2 MP and a *Diamond Fragment*) and your spouse is asked to teleport to you. It does not work in
   instanced maps or battlefields.
 
+## Runestones
+
+Open **Runestones** from the Equipment group of the menu dock. Sacrifice a piece of equipment enhanced to +3 or more
+to craft a runestone. The equipment is destroyed even when crafting fails. The runestone's level is the item's level
+rounded up to 20 (a level 30 sword gives a Lv40 runestone), and its quality comes from the enhancement: +3–5 Normal,
++6–8 Refined, +9–10 Perfect. The kind of equipment decides the type: swords, axes, hammers and spears give Strength,
+staves and orbs Wisdom, bows Intuition, daggers and fist blades Disintegrate, armour pieces their own types (one for
+Warriors and Hunters, another for Mages and Priests), cloaks Luck, accessories Birth, shields Suppression, mounts
+Harvest. Blue items succeed more often than white ones; set items always succeed and may give a rare two-ability
+runestone.
+
+Each level is a page of 25 types. You keep the best runestone of each level and type, and the 25th (Fate) appears by
+itself once you own the other 24 of that page. Click a runestone to equip it or take it off. How many you can equip
+depends on your rune energy: sacrifice permanent costumes in **Increase rune power** (body 3, feet 1, weapon 7,
+back 10, others 2 energy).
+
 ## Item Mall
 
 `I` opens the Mall. In the Modern interface it is searchable across every page, can be sorted by price or name, and
@@ -131,7 +147,8 @@ Available to GM accounts, or to everyone when the server runs with `--debug`:
 `/bp n`, `/muerte monster n`, `/banco`, `/canje g`, `/receta id`, `/logro id`, `/grupo g`, `/etapa`, `/etapas`,
 `/tienda id` (open an NPC shop), `/gnivel n [sp]` (guild level and skill points), `/accion code [args]` (run a script
 action), `/evento id trigger` (run a map event), `/campo map inscripcion|combate|fin [minutes]` (force a battlefield
-phase), `/matar_todo`, `/matar_elfo` (Guardian tests).
+phase), `/matar_todo`, `/matar_elfo` (Guardian tests), `/ref slot n` (set the +N of a bag item), `/regla name value`
+(change a rule until restart; `/regla al2tw_activo 1` shows the AL2 TW layer).
 
 ## City war
 
