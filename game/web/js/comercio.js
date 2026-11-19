@@ -7,7 +7,10 @@ import htm from 'htm';
 import { E, avisar, abrir } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
-import { tip, tipItem, IconoWnd } from './ui.js';
+import { tip, tipItem, IconoWnd, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
+import { iconoItem } from './graphics.js';
+import { useState } from 'preact/hooks';
 
 const html = htm.bind(h);
 const OTRO = Array.from({ length: 10 }, (_, i) => 51350 + i);
@@ -17,7 +20,14 @@ E.comercio = null;          // {yo: {nombre, items, oro, listo, sellado}, otro: 
 E.comercioPedido = null;    // {nombre, texto}
 al('comercio', (m) => { E.comercio = m; E.comercioPedido = null; const v = (E.ventanas.comercio ||= {}); v.abierta = true; abrir('bolsa', true); });
 al('comercio_fin', () => { E.comercio = null; E.comercioOro = null; });
-al('comercio_pedido', (m) => { E.comercioPedido = m; });
+al('comercio_pedido', (m) => {
+  if (esModerno()) {             // la interfaz moderna lo pregunta con su dialogo
+    E.confirmar = { titulo: 'Trade request', texto: m.texto || `${m.nombre} wants to trade with you.`, si: 'Trade',
+      hacer: () => mandar({ t: 'comercio_responder', ok: true }), no: () => mandar({ t: 'comercio_responder', ok: false }) };
+    return;
+  }
+  E.comercioPedido = m;
+});
 al('mapa', () => { E.comercio = null; E.comercioPedido = null; });
 
 export const comerciando = () => !!E.comercio;
@@ -42,7 +52,50 @@ function Plata() {
     }} />`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// Una ventana con las dos ofertas lado a lado: lo del otro (solo mirar) y lo propio (arrastrar desde la mochila o clic en
+// la mochila; clic en una casilla propia la saca), la plata de cada uno, y los dos pasos del original: Confirm (los dos)
+// y despues Trade (sellar). Un cartel dice en que paso esta cada uno.
+function Oferta({ lado, mia }) {
+  const [oro, setOro] = useState('');
+  const fmt = (n) => (n || 0).toLocaleString('en-US');
+  return html`<div class=${'tc-lado' + (lado.listo ? ' listo' : '')}>
+    <div class="tc-cab"><b>${mia ? 'You' : lado.nombre}</b>
+      <span class=${'tc-estado' + (lado.sellado ? ' sellado' : lado.listo ? ' ok' : '')}>${lado.sellado ? 'Sealed' : lado.listo ? 'Confirmed' : 'Choosing…'}</span></div>
+    <div class="tc-casillas">${Array.from({ length: 10 }, (_, i) => {
+      const it = lado.items[i];
+      return html`<div class="bm-casilla" key=${i} onDragOver=${mia ? (ev) => ev.preventDefault() : null}
+          onDrop=${mia ? (ev) => { ev.preventDefault(); const k = ev.dataTransfer.getData('text/x-slot'); if (k !== '') ponerEnComercio(+k); } : null}>
+        ${it ? html`<div class="m-item" onClick=${mia ? () => mandar({ t: 'comercio', accion: 'quitar', pos: i }) : null}
+            onMouseMove=${(ev) => tip(ev, html`<div>${tipItem({ ...it, venta: 0 })}${mia ? html`<div class="tenue">Click to take it back.</div>` : ''}</div>`)} onMouseLeave=${() => tip(null)}>
+          <img src=${iconoItem(it.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${it.cant > 1 ? html`<span class="cant">${it.cant}</span>` : ''}</div>` : ''}</div>`;
+    })}</div>
+    <div class="tc-oro"><span class="tm-oro"><i></i>${fmt(lado.oro)}</span>
+      ${mia && !lado.listo ? html`<input placeholder="Silver" value=${oro} onInput=${(ev) => setOro(ev.target.value.replace(/\D/g, ''))} onKeyDown=${(ev) => { ev.stopPropagation();
+          if (ev.key === 'Enter') { mandar({ t: 'comercio', accion: 'oro', n: Math.min(+oro || 0, E.barras.oro || 0) }); setOro(''); } }} />
+        <button class="secundario chico" disabled=${oro === ''} onClick=${() => { mandar({ t: 'comercio', accion: 'oro', n: Math.min(+oro || 0, E.barras.oro || 0) }); setOro(''); }}>Set</button>` : ''}</div>
+  </div>`;
+}
+function ComercioM() {
+  const c = E.comercio;
+  const ambos = c.yo.listo && c.otro.listo;
+  return html`<${Ventana} id="comercio" clase="trade" titulo=${`Trade with ${c.otro.nombre}`} ancho=${560} x0=${Math.max(10, innerWidth / 2 - 420)} y0=${110}
+      cerrar=${() => mandar({ t: 'comercio', accion: 'cerrar' })}>
+    <div class="tc">
+      <div class="tc-ofertas"><${Oferta} lado=${c.otro} /><${Oferta} lado=${c.yo} mia=${true} /></div>
+      <div class="tc-pasos"><span class=${c.yo.listo ? 'hecho' : 'ahora'}>1 · Put items and silver, then Confirm</span><span class=${ambos ? (c.yo.sellado ? 'hecho' : 'ahora') : ''}>2 · Both confirmed: Trade</span></div>
+      <div class="sm-pie"><span class="tenue chico-txt">Drag items from your backpack, or click them while trading.</span><span class="espacio"></span>
+        <button class="secundario" onClick=${() => mandar({ t: 'comercio', accion: 'cerrar' })}>Cancel</button>
+        ${!c.yo.listo ? html`<button class="chico" onClick=${() => mandar({ t: 'comercio', accion: 'listo' })}>Confirm</button>`
+          : html`<button class="principal" disabled=${!ambos || c.yo.sellado} onClick=${() => mandar({ t: 'comercio', accion: 'sellar' })}>${c.yo.sellado ? 'Waiting…' : 'Trade'}</button>`}</div>
+    </div>
+  </${Ventana}>`;
+}
+
 export function ComercioWnd() {
+  if (esModerno()) {
+    return E.comercio ? html`<${ComercioM} />` : null;
+  }
   if (!UI.listo) return null;
   const c = E.comercio;
   const p = E.comercioPedido;

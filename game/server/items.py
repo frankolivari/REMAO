@@ -253,6 +253,8 @@ def vista(c, p):
         if x.get('m'):                               # una mascota (mascotas.py): el tooltip 605
             import mascotas as _ms
             i['mascota'] = _ms.resumen(c, x)
+        elif ((c.item(x['item']) or {}).get('categoria') or '') == '寵物':     # una mascota que todavia no salio nunca (sin 'm')
+            i['mascota_nueva'] = True
         return i
     return {'t': 'bolsa', 'bolsa': [uno(x) for x in p['bolsa']],
             'equipo': {r: uno(e) for r, e in (p.get('equipo') or {}).items() if e}, 'oro': p['oro'],

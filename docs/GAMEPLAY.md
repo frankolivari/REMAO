@@ -61,7 +61,10 @@ Bindings are saved per browser with the rest of the settings.
   unlocks), the Character sheet (animated paper doll with equipment / fashion slots, grouped stats), NPC shops (search,
   buy / sell, *Max*), the Storehouse (private and guild warehouse, history, search), Social (friends, mail, love
   diary, blocked), the Guild (overview, ranks and permissions, members, donations, skills), Crafting (recipes by
-  category with search, materials you have, queue), Options with Controls,
+  category with search, materials you have, queue), Trade (both offers side by side, the two steps *Confirm* →
+  *Trade*, requests as a dialog), Pets (summoned and backpack pets, one-click summon, rename, behaviour, stats,
+  skill switches, EXP gem; the formation grid with learned formations, square types, EXP mode and Auto Pet Breeding;
+  portraits with a health ring under the character card), Options with Controls,
   enhancement inheritance; a loot feed and a level-up banner. The other windows use the original layouts inside the
   modern frame.
 - `Esc` closes the window on top (then the next one); with nothing open it opens Options.

@@ -14,6 +14,8 @@ import { iconoUI, iconoItem, iconoSkill } from './graphics.js';
 import { tip } from './ui.js';
 import { lanzar, grupoDeHechizo as gruposDe } from './skills.js';
 import { abrirSecretos } from './mascotas2.js';
+import { esModerno } from './moderno.js';
+import { MascotasM, MarcosM } from './mascotasM.js';
 
 const html = htm.bind(h);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
@@ -30,8 +32,12 @@ al('hp', (m) => { const e = E.ents.get(m.id); if (e) e.hp = m.hp; });
 al('nombre', (m) => { const e = E.ents.get(m.id); if (e) e.nombre = m.nombre; });
 al('mapa', () => { E.mascotaComida = null; E.mascotaRevivir = null; E.mascotaMenu = null; });
 
-const sel = () => E.mascotas.lista.find((x) => x.uid === E.mascotaSel) || E.mascotas.lista[0] || null;
-export function abrirFormacion() { E.formacion = !E.formacion; avisar(); }
+export const sel = () => E.mascotas.lista.find((x) => x.uid === E.mascotaSel) || E.mascotas.lista[0] || null;
+export function abrirFormacion() {
+  if (esModerno() && (E.formacion || E.mascotaDetalle)) { E.formacion = false; E.mascotaDetalle = false; }
+  else E.formacion = !E.formacion;
+  avisar();
+}
 // la mascota elegida (para la comida / intimidad que se usa sobre una mascota)
 export const mascotaElegida = () => (sel() ? sel().uid : null);
 
@@ -47,7 +53,7 @@ function Menu() {
 const menu = (uid, ev) => { E.mascotaMenu = { uid, x: ev.clientX, y: ev.clientY }; avisar(); };
 
 // ------------------------------------------------------------------ formaciones (pet_array.xml)
-const TIPO_PET = { 1: 'None', 2: 'Aggressive', 4: 'Defensive', 8: 'Perseverance', 16: 'Agile', 32: 'Furious', 64: 'Dexterous' };
+export const TIPO_PET = { 1: 'None', 2: 'Aggressive', 4: 'Defensive', 8: 'Perseverance', 16: 'Agile', 32: 'Furious', 64: 'Dexterous' };
 const MENU_TIPO = { 61525: 1, 61526: 2, 61527: 4, 61528: 8, 61529: 16, 61530: 32, 61531: 64 };
 al('formacion', (m) => { E.formacionPet = m; });
 function FormacionListaWnd() {
@@ -77,8 +83,8 @@ function FormacionMenu() {
 // ------------------------------------------------------------------ Auto-PB (configuracion local 0x1783)
 // FUN_00563e40: si la mascota guardada esta sacada, lanza sobre ella la "Pet Breeding" (magias 151-160) mas alta
 // aprendida que no este en enfriamiento. Es un lanzamiento normal; no hay paquete propio.
-const autoPB = () => { try { const v = localStorage.getItem('mao_autopb'); return v ? +v : null; } catch { return null; } };
-function ponerPB(uid) { try { if (uid == null) localStorage.removeItem('mao_autopb'); else localStorage.setItem('mao_autopb', String(uid)); } catch { /* */ } avisar(); }
+export const autoPB = () => { try { const v = localStorage.getItem('mao_autopb'); return v ? +v : null; } catch { return null; } };
+export function ponerPB(uid) { try { if (uid == null) localStorage.removeItem('mao_autopb'); else localStorage.setItem('mao_autopb', String(uid)); } catch { /* */ } avisar(); }
 setInterval(() => {
   const uid = autoPB();
   if (uid == null || E.pantalla !== 'juego' || !E.hab) return;
@@ -164,7 +170,7 @@ export function MarcosWnd() {
   for (let i = 0; i < 10; i++) {
     const x = l[i];
     b[41000 + i] = x ? { mostrar: true, html: html`<div class=${'mascota-marco' + (x.uid === E.mascotaSel ? ' sel' : '')}
-        onClick=${() => { if (E.cursorExp != null) return clicExpMascota(x.uid); E.mascotaSel = x.uid; E.mascotaDetalle = true; avisar(); }}
+        onClick=${() => { if (E.cursorExp != null) return clicExpMascota(x.uid); E.mascotaSel = x.uid; E.mascotaDetalle = true; E.mascotasPest = 'pets'; avisar(); }}
         onContextMenu=${(ev) => { ev.preventDefault(); E.mascotaSel = x.uid; menu(x.uid, ev); }}
         onMouseMove=${(ev) => tip(ev, html`<div><b>${x.nombre}</b> Lv ${x.nivel}<div>HP ${fmt(x.hp)} / ${fmt(x.hp_max)}</div>
           <div class="tenue">${x.rareza} ${x.etapa} · ${{ 15: 'Aggro', 0: 'Support', '-1': 'Safe' }[x.ia] || ''}</div><div class="tenue">Click: details · Right click: behavior</div></div>`)}
@@ -342,6 +348,7 @@ function RevivirWnd() {
 }
 
 export function MascotasWnds() {
+  if (esModerno()) return html`<${MarcosM} clicExp=${clicExpMascota} /><${MascotasM} /><${ComidaWnd} /><${RevivirWnd} /><${Menu} /><${ExpPropiaWnd} /><${SopaWnd} /><${MantecaWnd} />`;
   return html`<${MarcosWnd} /><${FormacionWnd} /><${DetalleWnd} /><${ComidaWnd} /><${RevivirWnd} /><${Menu} /><${ExpPropiaWnd} /><${SopaWnd} /><${MantecaWnd} /><${FormacionListaWnd} /><${FormacionMenu} />`;
 }
 

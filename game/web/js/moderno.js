@@ -727,11 +727,11 @@ function Confirmar() {
   useEffect(() => { if (c && c.numero != null) setN(c.numero); if (c && c.texto0 != null) setTxt(c.texto0); }, [c]);
   useEffect(() => {
     if (!c) return undefined;
-    const k = (ev) => { if (ev.key === 'Escape') { E.confirmar = null; avisar(); } else if (ev.key === 'Enter') si(); };
+    const k = (ev) => { if (ev.key === 'Escape') no(); else if (ev.key === 'Enter') si(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   });
   if (!c) return null;
-  const no = () => { E.confirmar = null; avisar(); };
+  function no() { E.confirmar = null; if (c.no) c.no(); avisar(); }
   function si() { E.confirmar = null; c.hacer(c.numero != null ? Math.max(1, Math.min(c.max, +n || 1)) : c.texto0 != null ? txt.trim() : undefined); avisar(); }
   return html`<div class="m-velo" onMouseDown=${no}></div>
     <div class="m-confirmar" style=${`left:${innerWidth / 2 - 150}px;top:${innerHeight / 2 - 90}px`}>
