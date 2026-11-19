@@ -28,11 +28,12 @@ def main(d):
     out, malos = {}, []
     for k, v in en.items():
         zh = fuentes.get(k, '')
+        zh_ph = re.sub(r'%(?=\d+\s*(?:sec|秒))', '% ', zh)     # "-15%10sec": porcentaje + duracion, no es marcador
         if not isinstance(v, str) or not v.strip() or CJK.search(v):
             malos.append((k, 'vacio o con chino'))
             continue
         if sorted(x.lower() for x in CO.findall(zh)) != sorted(x.lower() for x in CO.findall(v)) or \
-                PH.findall(zh) != PH.findall(v):
+                PH.findall(zh_ph) != PH.findall(v):
             malos.append((k, 'codigos'))
             continue
         for tabla, i, campo in refs.get(k, []):

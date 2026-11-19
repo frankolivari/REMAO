@@ -1491,9 +1491,12 @@ class Jugador(Ent):
             maxn = max(1, _hab._n(d.get('影響數量'), 1))
             if obj == '自己':
                 centro = (self.x, self.y)
-            blancos = [t] if isinstance(t, Monstruo) and not t.muerto else []
+            blancos = [t] if (isinstance(t, Monstruo) or hostiles(self, t)) and not t.muerto else []
             if area > 0:
-                otros = [e for e in mapa.ents.values() if isinstance(e, Monstruo) and not e.muerto and e is not t
+                # los monstruos (no las invocaciones ni los aliados de un campo de batalla) y los jugadores enemigos
+                otros = [e for e in mapa.ents.values() if not e.muerto and e is not t
+                         and ((isinstance(e, Monstruo) and not isinstance(e, Invocacion) and es_blanco(self, e))
+                              or hostiles(self, e))
                          and max(abs(e.x - centro[0]), abs(e.y - centro[1])) <= area + 0.5]
                 otros.sort(key=lambda e: abs(e.x - centro[0]) + abs(e.y - centro[1]))
                 blancos += otros[:max(0, maxn - len(blancos))]
@@ -1722,7 +1725,8 @@ def alrededor(src, hz, d, mapa, prof):
     """Un hechizo de ataque con 對象 自己 y 範圍: pega a los monstruos alrededor
     del lanzador (Fury Attack 3961, Deadly Claw 11261)."""
     area = _hab._n(d.get('範圍'))
-    cerca = [e for e in mapa.ents.values() if (type(e) is Monstruo or hostiles(src, e)) and not e.muerto
+    cerca = [e for e in mapa.ents.values() if ((isinstance(e, Monstruo) and not isinstance(e, Invocacion) and es_blanco(src, e))
+                                                or hostiles(src, e)) and not e.muerto
              and max(abs(e.x - src.x), abs(e.y - src.y)) <= area + 0.5]
     cerca.sort(key=lambda e: dist(src, e))
     hecho = False
