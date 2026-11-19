@@ -239,8 +239,10 @@ def vista(c, p):
             i['gemas'] = [(info(c, g) or {}).get('nombre', '') for g in x['gemas']]
             i['huecos'] = _gem.huecos(c, x)
             i['gemas_bono'] = _gem.bono(c, x)
+        import refuerzo as _ref
+        if _ref.reforzable(c, x):
+            i['reforzable'] = True                   # (la herencia de refuerzo, herencia.py, elige entre estos)
         if x.get('ref'):                             # el +N (refuerzo.py) y lo que suma
-            import refuerzo as _ref
             i['ref'] = x['ref']
             i['ref_bono'] = _ref.bono(c, x)
             i['nombre'] = f"{i['nombre']} +{x['ref']}"

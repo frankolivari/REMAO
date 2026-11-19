@@ -678,3 +678,23 @@ html.moderno .mm-pag.abierta > .mm-pag-b { background: linear-gradient(90deg, rg
   20% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
 @keyframes m-girar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .m-subio, .m-subio .rayos, .m-gana { animation: none; } }
+
+/* la herencia de refuerzo (herencia.js; tambien en la interfaz clasica) */
+.hz { display: flex; flex-direction: column; gap: 10px; }
+.hz-grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 10px; border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 200, 90, .12), transparent 70%), rgba(0, 0, 0, .18); }
+.hz-casilla-caja { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.hz-nombre { font-size: 11.5px; color: var(--tenue, #9fc9d1); text-align: center; }
+.hz-casilla { width: 52px !important; height: 52px !important; cursor: pointer; }
+.hz-casilla.llena { border-color: var(--acento, #f7a531); box-shadow: 0 0 0 3px rgba(247, 165, 49, .18); }
+.hz-mas { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; color: var(--tenue, #9fc9d1); opacity: .6; }
+.hz-ref { position: absolute; right: 2px; top: 0; font: 800 11px var(--fuente, sans-serif); color: #ffe066; text-shadow: 0 1px 2px #000; }
+.hz-elegir { position: absolute; top: 74px; z-index: 5; width: 220px; max-height: 220px; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 2px; }
+.hz-elegir button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 8px; font-size: 12px; background: transparent; border: 0; color: inherit; }
+.hz-elegir button:hover { background: rgba(255, 255, 255, .08); }
+.hz-elegir img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+.hz-flecha { text-align: center; font-size: 12.5px; }
+.hz-flecha b { color: #ffe066; }
+.hz-conf { padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); font-size: 12.5px; white-space: pre-line; }
+.hz-ayuda { font-size: 11.5px; line-height: 1.45; margin: 0; }
+.hz .seg { display: flex; gap: 6px; } .hz .seg button { flex: 1; }

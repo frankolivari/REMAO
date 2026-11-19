@@ -145,6 +145,37 @@ def main():
         a.drenar(0.6)
         ok(any('pets' in x['texto'] for x in a.todos('aviso')), 'la Strength Potion queda para todas las mascotas')
 
+        print('herencia de refuerzo')
+        for it in (25578, 25586, 28, 28):
+            gm(a, f'/item {it} 1')
+        bo = bolsa(a)
+        armas = [i for i, x in enumerate(bo) if x and x['id'] == 28]
+        kl = next(i for i, x in enumerate(bo) if x and x['id'] == 25578)
+        ka = next(i for i, x in enumerate(bo) if x and x['id'] == 25586)
+        ok(len(armas) == 2 and bo[armas[0]].get('reforzable'), 'dos armas reforzables')
+        a.recibidos.clear()
+        a.mandar({'t': 'usar', 'k': kl})
+        ok(a.esperar('herencia', timeout=5).get('abrir'), 'usar la carta abre la ventana 71830')
+        pedido = {'libro': {'cont': 'bolsa', 'k': kl}, 'aux': {'cont': 'bolsa', 'k': ka},
+                  'origen': {'cont': 'bolsa', 'k': armas[0]}, 'destino': {'cont': 'bolsa', 'k': armas[1]}}
+        a.recibidos.clear()
+        a.mandar({'t': 'herencia_ver', **pedido})
+        r = a.esperar('herencia', timeout=5)
+        ok(not r['conf'] and '+3' in r['texto'], 'un original +0 no sirve (3979)')
+        gm(a, f'/ref {armas[0]} 8')
+        a.drenar(0.5)
+        a.recibidos.clear()
+        a.mandar({'t': 'herencia_ver', **pedido})
+        r = a.esperar('herencia', timeout=5)
+        ok(r['conf'] and r['pct'] == 80, f"con +8: la confirmacion, 50 % de la Rare + 30 % del auxiliar ({r.get('pct')})")
+        a.recibidos.clear()
+        a.mandar({'t': 'herencia', **pedido})
+        h = a.esperar('herencia', cond=lambda m: m.get('hecho'), timeout=5)
+        bo = bolsa(a)
+        ok(not bo[armas[0]].get('ref') and (bo[armas[1]].get('ref') or 0) == h['nivel'] and 3 <= h['nivel'] <= 8,
+           f"el original vuelve a +0 y el destino queda en +{h['nivel']}")
+        ok(not any(x and x['id'] in (25578, 25586) for x in bo), 'se gastaron la carta y el auxiliar')
+
         print('sitio y CMS')
         st, e = http(puerto, '/api/site/estado')
         ok(st == 200 and e['en_linea'] >= 2, f'estado del sitio ({e.get("en_linea")} en linea)')

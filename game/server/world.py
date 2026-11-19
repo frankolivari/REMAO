@@ -2174,12 +2174,16 @@ class Mapa:
         if grupo in parches.CONTADORES.get(self.id, ()):
             return self._contador(grupo)
         n = 0
+        otro = (self.__dict__.get('gen_set') or {}).get(grupo)       # SET_GENERATOR (32): que y cuantos
         for s in self.mundo.c.spawns(self.id):
             d = s.get('datos') or {}
+            if otro and d.get('grupo') == grupo and s['tipo'] == 'monstruo':
+                s = dict(s, ref=otro['ref'] if self.mundo.c.monstruo(otro['ref']) else s['ref'],
+                         cantidad=otro['cantidad'] if otro['cantidad'] > 0 else s['cantidad'])
             if grupo and s['tipo'] == 'monstruo' and not d.get('por_evento') and d.get('grupo') == grupo:
                 # GENERATE sobre un generador fijo ya muerto lo vuelve a sacar (Dark cave: al morir el
                 # 136 vuelven las olas 118-122, despues 115-117; tambien 149 y 176)
-                if not any(isinstance(e, Monstruo) and not e.muerto and e.s is s for e in self.ents.values()):
+                if not any(isinstance(e, Monstruo) and not e.muerto and (e.s or {}).get('id') == s['id'] for e in self.ents.values()):
                     for _ in range(max(1, s['cantidad'] or 1)):
                         self.reaparecer(s, donde=donde)
                         n += 1
@@ -2197,7 +2201,7 @@ class Mapa:
                 continue
             if s['tipo'] != 'monstruo' or not d.get('por_evento') or (grupo and d.get('grupo') != grupo):
                 continue
-            if any(isinstance(e, Monstruo) and not e.muerto and e.s is s for e in self.ents.values()):
+            if any(isinstance(e, Monstruo) and not e.muerto and (e.s or {}).get('id') == s['id'] for e in self.ents.values()):
                 continue
             for _ in range(max(1, s['cantidad'] or 1)):
                 self.reaparecer(s, donde=donde)

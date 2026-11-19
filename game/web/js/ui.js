@@ -12,6 +12,7 @@ import { UI, Piezas, DLG1, DLG1_ARRIBA, Letras, Cerrar, Wnd, PALETA } from './wn
 import { FichaWnd, RadarWnd, BarraWnd, ChatWnd, ComandosWnd, EquipoWnd, SeguimientoWnd, PocionesWnd, hudListo } from './hud.js';
 import { MallWnd, abrirMall } from './mall.js';
 import { MallM } from './mallm.js';
+import { HerenciaWnd } from './herencia.js';
 import { ComercioWnd, invitarComercio, ponerEnComercio } from './comercio.js';
 import { BancoWnd, plataBanco, guardarEnBanco } from './banco.js';
 import { CanjeWnd } from './canje.js';
@@ -896,6 +897,7 @@ export function Juego() {
     ${abierta('opciones') ? html`<${OpcionesM} />` : ''}
     ${abierta('mapa') ? html`<${MapaGrande} />` : ''}
     ${abierta('mall') ? html`<${Mall} />` : ''}
+    ${abierta('herencia') ? html`<${HerenciaWnd} />` : ''}
     ${abierta('equipo') ? html`<${VentanaEquipo} Ventana=${Ventana} />` : ''}
     <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} />
     <${Dialogo} /><${Tienda} /><${MapSelect} /><${Peluqueria} /><${Muerte} /><${Cargando} />

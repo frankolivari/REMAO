@@ -74,6 +74,9 @@ REGLAS = {
     'mascota_ini_hambre': 1,                     # (h) intimidad que pierde una mascota sacada con hambre (saciedad 0), cada tic de saciedad
     'mascota_amuleto_items': [5402, 6523],      # Pet Amulet: se gasta solo y la mascota que muere vuelve con la vida llena
     'mascota_proteccion_hz': [4625],             # (h) los buffs de Pet Protection Scroll: la mascota muere sin perder intimidad
+    # herencia de refuerzo (herencia.py): dif. de 物品等級 maxima (3980), +N minimo del original (3979); las cartas y
+    # auxiliares estan en herencia.LIBROS / AUX (las que no tienen descripcion son (h))
+    'herencia_dif_nivel': 20, 'herencia_min': 3,
     'mall_vencidos': 1,                          # (h) 1 = lo de 限時 con el 下架時間 pasado se sigue vendiendo como normal
     # REMAO: lo que el mall original no vendia y aca si (Options del CMS). Las ampliaciones del primer tramo (hasta
     # 50 casillas de mochila / el primer tramo del deposito) salian de quests y drops; precio (h) siguiendo la escala

@@ -26,6 +26,7 @@ import recolectar as _recolectar
 import emotes as _emotes
 import oro as _oro
 import gremio as _gremio
+import herencia as _herencia
 import mascotas as _mascotas
 import jefes as _jefes
 import estrellas as _estrellas
@@ -807,6 +808,10 @@ class Sesion:
             elif cod == 58:                                # MARRY [婚禮動作]: 0 / 1 boda, 2 divorcio, 3 repetir (amor.py)
                 self.mandar({'t': 'dialogo_fin'})
                 _amor.accion(self, a[0] if a else 0)
+                return True
+            elif cod == 131:                               # OPEN_REINFORCEMENT_INHERIT: la ventana 71830 (herencia.py)
+                self.mandar({'t': 'dialogo_fin'})
+                self.mandar({'t': 'herencia', 'abrir': True})
                 return True
             elif cod == 28:                                # OPEN_REPAIR: la ventana 2900 (durabilidad.py; 修理費用 1 = gratis)
                 self.mandar({'t': 'dialogo_fin'})
@@ -2409,6 +2414,15 @@ class Sesion:
         if m.get('donde') in ('equipo', 'bolsa'):
             _dur.reparar(self, [(m['donde'], m.get('k'))])
 
+    def c_herencia_ver(self, m):
+        """c2s 'herencia_ver': {libro, aux?, origen, destino} (cada uno {cont, k} o {cont: 'equipo', r}) -> la confirmacion."""
+        ok, texto, d = _herencia.revisar(self, m)
+        self.mandar({'t': 'herencia', 'conf': ok, 'texto': texto, **({'pct': d['pct']} if d else {})})
+
+    def c_herencia(self, m):
+        """c2s 'herencia': lo mismo, confirmado (OnOpenConfirmWndAndCheck -> heredar)."""
+        _herencia.heredar(self, m)
+
     def c_mender(self, m):
         """c2s 'mender': {k: el mender, destino} (durabilidad.mender)."""
         _dur.mender(self, m.get('k'), m.get('destino'))
@@ -2664,6 +2678,11 @@ class Sesion:
             self.p['hp'], self.p['mp'] = self.j.d['hp_max'], self.j.d['mp_max']
             self.habilidad_cambio()
             _logros.revisar(self, [_logros.NIVEL])
+        elif cmd == 'ref' and len(args) >= 2:          # /ref k n: el +N del objeto de la casilla k (pruebas)
+            k = int(args[0])
+            if 0 <= k < len(self.p['bolsa']) and self.p['bolsa'][k]:
+                self.p['bolsa'][k]['ref'] = max(0, min(30, int(args[1])))
+                self.mandar(_items.vista(self.c, self.p))
         elif cmd == 'item' and args:
             _items.agregar(self.c, self.p, int(args[0]), int(args[1]) if len(args) > 1 else 1)
             self.mandar(_items.vista(self.c, self.p))
@@ -2854,7 +2873,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'gremio_donar', 'gremio_skill', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
-         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'mender', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
+         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'mender', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
 
 
 def _items_ruta_mapas(grafo, desde, hasta):

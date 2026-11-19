@@ -69,7 +69,7 @@ def _sin_sistema(it, d):
         return 'Click the equipment.'                          # (cursor de gema, modo 12 / quitar gema, modo 35)
     if cat == '強化道具' and f != '37':
         return 'Click the equipment you want to enhance.'      # (el cliente pasa al cursor de refuerzo, modo 14)
-    if cat in ('寶石', '強化道具', '重鑄道具', '武器精靈', '強化繼承書', '強化繼承輔助道具') or obj == '道具':
+    if cat in ('寶石', '強化道具', '重鑄道具', '武器精靈') or obj == '道具':
         return 'Equipment enhancement is not available yet.'
     if cat == 'DOTA道具' or f in ('48', '35'):
         return 'That item belongs to a game mode that is not available yet.'
@@ -96,6 +96,10 @@ def usar(s, m):
         return
     if it.get('ranura'):
         return s.c_equipar({'k': k})
+    if (it.get('categoria') or '') in ('強化繼承書', '強化繼承輔助道具'):
+        # (h) la ventana 71830 la abre el "Strengthen inheritance merchants" (npc 8829, accion 131), que este cliente
+        # no pone en ningun mapa: aca la abre tambien la carta (o el auxiliar)
+        return s.mandar({'t': 'herencia', 'abrir': True, 'k': k if it.get('categoria') == '強化繼承書' else None})
     if not it.get('usable'):
         return s.aviso('That item cannot be used.', 'malo')
     if f == '10' and not j.muerto:

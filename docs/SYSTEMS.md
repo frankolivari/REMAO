@@ -43,6 +43,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 | Decomposition and fusion | Done | |
 | Bank | Done | 150 slots, keys, silver |
 | Trade and personal stalls | Done | |
+| Enhancement inheritance | Done | Window 71830: letter, auxiliary, original (+3 or more) and target (item levels within 20); the letters' perfect chance and regression ranges from their descriptions, `(h)` for the letters without one; opened by the letter itself because this client never places the merchant NPC |
 | Item Mall | Done | All 1,584 entries of `mall.xml` on their pages, plus the first-tier bag and bank expansions (`mall_extra`, which the original only gave through quests); box contents with odds, search, bonus points, gifts, favourites, fitting room, expiry, *Take all* |
 | Gold exchange | Done | Silver ↔ Angel Gold between players |
 
@@ -62,7 +63,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 
 ## Not yet implemented
 
-Enhancement inheritance, guild bank and territories, scheduled battlefield events (city war, red/white war) and heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
+Guild bank and territories, scheduled battlefield events (city war, red/white war) and heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
 menus that were built server-side, the diamond engraving and couple summon. Progress: [ROADMAP.md](ROADMAP.md).
 
 ## Hypotheses

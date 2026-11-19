@@ -22,6 +22,8 @@ de MAO, <DEFINE EVENT_ACT_*> / <DEFINE EVENT_COND_*>), las que usan las etapas:
   96 MAKE_REVENGE_MONSTER [monstruo, evento, odio, vida, TAG]: un monstruo ya enojado con el jugador.
  101 FORCE_ALLPLAYER_TO_MAP [s, mapa, TAG, mapa origen, solo poner]: a los s, todos al mapa.
  102 REMOVE_NPC_AT_MAP_BY_TAG [mapa, TAG]: saca el NPC parado en ese TAG.
+  32 SET_GENERATOR [grupo, objeto, tiempo, cantidad, ...]: cambia que y cuantos saca el proximo GENERATE de ese grupo;
+     la condicion 70 WEEKDAY [dia] (0 domingo .. 6 sabado).
  108/119 SETACHIEVEMENT, 105 VALENTINE_FIRE, 59 HITPARADE: no hay logros ni ranking: nada.
 
 Lo que no esta en la data va marcado (h).
@@ -139,6 +141,8 @@ def cond(s, cod, a):
     mapa = s.j.mapa
     if cod == 15:                                 # GENERATOR_ENABLE [TAG, comparar, 0/1]
         return CMP.get(a[1], CMP[0])(1 if gen_prendido(mapa, a[0]) else 0, a[2])
+    if cod == 70 and a:                           # WEEKDAY [dia]: 0 domingo .. 6 sabado (como 星期幾舉辦 de los horarios)
+        return (time.localtime().tm_wday + 1) % 7 == a[0]
     if cod in (30, 31):                           # TIMER_ENABLE / TIMER_COUNTER [TAG, comparar, n]
         r = estado(mapa)['relojes'].get(a[0])
         v = (1 if r and r['on'] else 0) if cod == 30 else (r['cuenta'] if r else 0)
@@ -264,6 +268,11 @@ def accion(s, cod, a, o):
             for jj in list(mapa.jugadores()):
                 jj.sesion.viajar(dest, tag)
         mapa.mundo.programar(max(0, a[0]), echar)
+        return False
+    if cod == 32 and len(a) >= 4:                 # SET_GENERATOR [grupo, objeto, tiempo, cantidad, posicion, evento, ruta, dialogo]
+        # el proximo GENERATE (31) de ese grupo saca `cantidad` de `objeto` (Temple of memory: 7 / 6 / 5 Memory
+        # apostles segun el dia, WEEKDAY 70); tiempo, posicion, evento, ruta y dialogo quedan los del generador (h)
+        mapa.__dict__.setdefault('gen_set', {})[a[0]] = {'ref': a[1], 'cantidad': a[3]}
         return False
     if cod == 102 and len(a) >= 2:                # REMOVE_NPC_AT_MAP_BY_TAG [mapa, TAG]
         pts = set(c.punto(mapa.id, a[1]))
