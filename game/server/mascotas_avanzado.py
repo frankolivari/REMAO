@@ -16,8 +16,9 @@ Del cliente:
 Lo que decide el servidor original y no se conoce (reglas (h)):
   - las validaciones de la jalea: etapa 頂階V段 (3851), nivel (3850), rareza 精英 o mas ("middle level", 3852), potencial
     >= 轉生需求潛能 (2290), maximo 10 (2291); la energia +1 por hora hasta 100 (texto de la jalea);
-  - la tirada de la pocion (la misma tabla del cliente) y la reencarnacion: vuelve a nivel 1 con la misma forma, sin
-    plus verdes, y conserva renacer_pot % del potencial (+ la mitad de la energia que pasa de 100);
+  - la reencarnacion sigue la guia oficial (al2.uj.com.tw, 寵物轉生): empieza en el nivel 10 x reencarnaciones, conserva
+    del potencial y de los verdes el % de CONSERVA segun la energia (+5 % de verdes por reencarnacion previa); (h) que
+    siga con la misma forma (la guia dice que vuelve a la original y a la rareza inicial);
   - la regla de casilla 3863: la casilla (1..10) >= 所屬階層 de la magia; los secretos pasivos (對象 自己) se los pone la
     mascota en pelea, los de ataque los lanza como sus skills;
   - el tiempo de conversion: crianza_seg_por_punto segundos por punto (h), la energia se suma al terminar y la mascota
@@ -28,6 +29,9 @@ import random
 import time
 
 ESCALON = [(100, 100), (120, 80), (140, 60), (160, 40), (180, 20), (190, 10)]
+# lo que conserva al reencarnar segun la energia (al2.uj.com.tw, 寵物轉生): (tope, % de los verdes, % del potencial);
+# los verdes ademas +5 % por cada reencarnacion que ya tenia
+CONSERVA = [(100, 5, 25), (120, 10, 30), (140, 15, 35), (160, 20, 40), (180, 30, 50), (190, 40, 60), (200, 50, 70)]
 RAREZA_MIN = ('精英', '英雄', '傳說', '史詩', '太古')
 REGLAS = {'renacer_pot': 50, 'crianza_seg_por_punto': 60}
 
@@ -175,17 +179,24 @@ def reencarnar(s, k):
     e = int(m.get('renac_e') or 0)
     if e < 100:
         return s.aviso(c.s(2301, defecto='Reincarnation is possible when the energy reaches 100.'), 'malo')
-    pct = min(100, int(_r(c, 'renacer_pot')) + (e - 100) // 2)
-    m['renac'] = int(m.get('renac') or 0) + 1
+    antes = int(m.get('renac') or 0)
+    _, verde_pct, pot_pct = next((x for x in CONSERVA if e <= x[0]), CONSERVA[-1])
+    verde_pct += 5 * antes
+    m['renac'] = antes + 1
     m['renac_en'], m['renac_e'] = False, 0
-    m['nivel'], m['exp'] = 1, 0
-    m['pot'] = int(m['pot']) * pct // 100
+    # "Reincarnations 0 through 10 start at levels 1, 10, 20 … 100"
+    m['nivel'] = 10 * m['renac']
+    m['exp'] = ms.exp_nivel(c, m['nivel'])
+    m['pot'] = int(m['pot']) * pot_pct // 100
+    viejo = dict(m.get('plus') or {})
     m['plus'] = ms._tirar_plus(ms.forma(c, m['pid']) or {})
+    for kk, v in viejo.items():                   # conserva parte de los verdes que tenia
+        m['plus'][kk] = int(m['plus'].get(kk, 0)) + int(v) * verde_pct // 100
     st = ms.stats(c, m)
     m['hp'], m['mp'] = st['hp_max'], st['mp_max']
     nombre = (ms.forma(c, m['pid']) or {}).get('name', m['nombre'])
     s.aviso(c.s(2289, nombre, defecto=f'The pet is reincarnated as {nombre}!'), 'nivel')
-    s.aviso(c.s(3854, defecto='The pet was reincarnated successfully and opened a new secret.'), 'sistema')
+    s.aviso(c.s(3854, nombre, defecto='%s was reincarnated successfully and opened a new secret.'), 'sistema')
     s.mandar(_items().vista(c, p))
     s.mandar({'t': 'renacer', 'k': k, 'cerrar': True})
 

@@ -1857,6 +1857,7 @@ class Mapa:
             self.alto = self.info.get('alto') or 500
             self.paso = None
         self.ents = {}
+        self._jugadores = {}                     # los Jugador de ents (jugadores() se llama por monstruo y por tic)
         self.vacio_desde = None
         self.portales = []
         for p in c.portales(self.id):
@@ -2049,11 +2050,14 @@ class Mapa:
     def poner(self, e, avisar=True):
         self.ents[e.id] = e
         if isinstance(e, Jugador):
+            self._jugadores[e.id] = e
             e.llego = time.monotonic()              # ia.py: aggro_gracia_s mientras carga el mapa
         if avisar:
             self.difundir({'t': 'aparece', 'e': e.vista()}, excepto=e)
 
     def quitar(self, e):
+        if self._jugadores.get(e.id) is e:
+            del self._jugadores[e.id]
         if self.ents.pop(e.id, None):
             self.difundir({'t': 'desaparece', 'id': e.id})
             if isinstance(e, Jugador) and not self.jugadores():
@@ -2229,7 +2233,7 @@ class Mapa:
                    and ((getattr(e, 's', None) or {}).get('datos') or {}).get('grupo') == grupo)
 
     def jugadores(self):
-        return [e for e in self.ents.values() if isinstance(e, Jugador)]
+        return list(self._jugadores.values())
 
     def difundir(self, msg, excepto=None):
         for j in self.jugadores():

@@ -47,3 +47,19 @@ Audits: `auditar_mapas.py` (map consistency), `auditar_efectos.py` / `auditar_ha
 2. Server module in `game/server/`, messages registered in `session.JUEGO`.
 3. Window in `game/web/js/` (Modern and Classic).
 4. A `prueba_<system>.py` test, and a line in [SYSTEMS.md](SYSTEMS.md).
+
+## Performance
+
+Measured in the cloud test machine (headless Chromium without a GPU, Python 3.13):
+
+- **Server**: with 12 players standing on a monster map for 70 s, the server spends ~80 % of the time idle in
+  `epoll`. The hot path was `Mapa.jugadores()`, called by every monster's aggro check on every tick and scanning all
+  entities (5.6 % of the CPU, 18 M `isinstance` calls); it now returns a set kept up to date by `poner` / `quitar`.
+- **Client**: JavaScript is under 1 % of a frame (`cuadro`, `pintar`, Preact). The rest is the browser rasterising the
+  2D canvas, plus ~4 % uploading the frame to WebGL for the HD-2D filter. The canvas renders at 1x by default
+  (*Options → HiDPI* for Retina), the glass blur is opt-in, and the HD-2D filter switches itself off when it costs more
+  than 24 ms per frame.
+
+To profile the server: `MAO_DEBUG=1 python3 tools/perfil_servidor.py 70` runs it under `cProfile` for 70 seconds and
+prints the hottest functions; meanwhile `python3 tools/carga.py 8095 12 40` connects 12 test players for 40 seconds. To profile the client: Chrome's
+Performance panel, or `Profiler.start` / `Profiler.stop` over the DevTools protocol from Playwright.

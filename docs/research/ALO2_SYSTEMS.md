@@ -58,8 +58,11 @@ below 40 intimacy was already there (`(h)` for the chance).
   141–160 → 20 / 40; 161–180 → 30 / 50; 181–190 → 40 / 60; 191–200 → 50 / 70; **+5 % green per reincarnation**.
 - Starting level after reincarnation n: 1, 10, 20 … 100. **奧義** (mysteries): 10 slots, one per reincarnation.
 
-**REMAO**: implemented in `mascotas_avanzado.py` (eggs, energy, tears). The tables above are the reference for its
-`(h)` values — see the roadmap item to cross-check them.
+**REMAO**: implemented in `mascotas_avanzado.py`. The potion success table was already the client's and matches.
+After this research the reincarnation itself follows the guide: the pet restarts at **level 10 × reincarnations**
+and keeps the potential and green percentages of the table (+5 % green per previous reincarnation). Still `(h)`: it
+keeps its current form instead of returning to the original one. Fusion limits (3 / 6 / 10) come from the client's
+own table and match.
 
 ### Hundred Beasts (百獸合體 — phantom beast eggs) ✅
 

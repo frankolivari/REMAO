@@ -214,7 +214,7 @@ def main():
         ok(rv.get('energia') == 100, f"10 pociones de +10 al 100 % (escalon <= 100): {rv.get('energia')}")
         r = paso({'t': 'renacer', 'k': kr, 'reencarnar': True}, 0.8)
         mm = ult['bolsa']['bolsa'][kr]['mascota']
-        ok(mm['renac'] == 1 and mm['nivel'] == 1 and not mm['renac_en'], f"reencarna: 1/10, nivel 1 {avisos(r)}")
+        ok(mm['renac'] == 1 and mm['nivel'] == 10 and not mm['renac_en'], f"reencarna: 1/10, nivel 10 (guia oficial) {avisos(r)}")
         # --- secretos: 18011 (601) se aprende y va en la casilla 0 (abierta con 1 reencarnacion)
         r = paso({'t': 'mascota_sacar', 'k': kr, 'pos': 7}, 0.8)
         ur = lista()[0]['uid']
