@@ -121,7 +121,10 @@ def buscar(mo, ahora):
         return None
     from world import dist
     cerca = sorted((dist(mo, j), j.id, j) for j in mo.mapa.jugadores() if not j.muerto and dist(mo, j) <= r)
+    import bandos as _bandos
     for _, _, j in cerca:
+        if _bandos.aliados(mo, j):                   # los soldados de un campo de batalla no atacan a los suyos
+            continue
         if puede_atacar_primero(mo, j, ahora):
             return j
     return None

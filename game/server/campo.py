@@ -20,7 +20,12 @@ log = logging.getLogger('campo')
 
 REGLAS = {
     # mapa -> [[dia (0 domingo .. 6 sabado), abre la inscripcion, empieza, termina], ...] (h: las horas de los textos)
-    'campo_horarios': {'65': [[5, '19:45', '20:00', '21:00'], [0, '19:45', '20:00', '21:00']]},
+    # (h) el 65 de los textos 40050 / 40062; los de la guerra de ciudades de 40794 (miercoles y sabados de 20 a 22,
+    # la inscripcion "dentro de las dos horas antes")
+    'campo_horarios': {'65': [[5, '19:45', '20:00', '21:00'], [0, '19:45', '20:00', '21:00']],
+                       '66': [[3, '18:00', '20:00', '22:00'], [6, '18:00', '20:00', '22:00']],
+                       '67': [[3, '18:00', '20:00', '22:00'], [6, '18:00', '20:00', '22:00']],
+                       '68': [[3, '18:00', '20:00', '22:00'], [6, '18:00', '20:00', '22:00']]},
     'campo_cupo': 300,                 # (h) EVENT_COND_MAP_PLAYER_NUM_FULL: jugadores por campo
     'campo_salida_s': 30,              # (h) "you will be teleported away in %s seconds" (2627)
 }
@@ -152,6 +157,8 @@ def _cuenta(cp, ahora):
         return
     resta = cp.hasta - ahora
     c = cp.mundo.c
+    if cp.id != 65:
+        return
     if cp.fase == 'inscripcion':
         for seg, sid in ((180, 2623), (60, 2622), (30, 2624)):
             if resta <= seg and (cp.fase, sid) not in cp.avisado:
@@ -169,6 +176,7 @@ def _cuenta(cp, ahora):
 def pasar(cp, fase, hasta=None, minutos=None):
     """Cambia la fase y avisa; el juego de cada mapa (rojoblanco) hace lo suyo."""
     import rojoblanco as _rb
+    import asedio as _as
     c = cp.mundo.c
     antes = cp.fase
     cp.fase = fase
@@ -177,6 +185,12 @@ def pasar(cp, fase, hasta=None, minutos=None):
         cp.hasta = time.time() + minutos * 60
     elif hasta:
         cp.hasta = hasta
+    if _as.es_mapa(cp.id):                         # la guerra de ciudades (asedio.py) avisa lo suyo
+        if fase is None and antes == 'inscripcion':
+            cp.fase = 'fin'
+        _as.fase(cp, antes, fase)
+        log.info('campo %s: %s -> %s', cp.id, antes, fase)
+        return
     if fase == 'inscripcion':
         cp.equipos, cp.niveles, cp.puntos = {}, {}, {}
         cp.a_todos(c.s(2603))

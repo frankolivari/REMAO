@@ -117,6 +117,27 @@ def main():
         r = gm(uno, '/accion 89 1', 1.5)
         mk = [x for x in r.get('campo_marcador', [])]
         ok(mk and mk[-1]['puertas']['1:1']['viva'], f'la puerta 1 queda en pie (2621) {avisos(r)[:1]}')
+        guardias = [x['e'] for x in r.get('aparece', []) if x['e'].get('tipo') == 'monstruo']
+        ok(len(guardias) == 2, f'salen sus dos guardias ({[g.get("nombre") for g in guardias]})')
+        if guardias:
+            r = gm(dos, f"/matar {guardias[0]['id']}", 1)
+            mk = [x for x in r.get('campo_marcador', [])]
+            ok(mk and not mk[-1]['puertas']['1:1']['viva'] and mk[-1]['puertas']['1:1']['falta'] == 20,
+               f'un guardia muerto tira la puerta (2619) {avisos(r)[:1]}')
+        # jugador contra jugador: las dos legiones se pegan en el combate
+        gm(dos, '/ir 65 230 116', 2)
+        dos.recibidos.clear()
+        gm(uno, '/ir 65 228 115', 2)
+        dos.drenar(1)
+        ents = [x.get('e') or x for x in dos.recibidos if x['t'] in ('aparece', 'entidad')]
+        e_uno = [e for e in ents if e.get('tipo') == 'jugador' and e.get('bando') == 1]
+        ok(e_uno, 'los jugadores del 65 traen su legion (bando)')
+        hp0 = None
+        if e_uno:
+            gm(dos, '/nivel 80')
+            r = paso(dos, {'t': 'atacar', 'id': e_uno[-1]['id']}, 4)
+            golpes = [x for x in r.get('golpe', []) if x.get('tgt') == e_uno[-1]['id']]
+            ok(golpes, f'la legion 2 le pega a la 1 ({len(golpes)} golpes)')
         # el fin: gana nadie (1-1) -> empate, EXP y creditos
         r = gm(a, '/campo 65 fin', 1.5)
         fin = r.get('campo_fin', [{}])[-1]

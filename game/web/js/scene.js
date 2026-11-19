@@ -227,10 +227,13 @@ const esMonstruo = (e) => e && e.tipo === 'monstruo';
 // r38f: PvP (pvp.py). En zona de faccion se pega a los de otra faccion; en 'libre'
 // a todos; en 'liga' (League War) a los de otra liga. El servidor lo vuelve a controlar.
 al('pvp', (m) => { E.pvp = m; avisar(); });
+al('jugador_bando', (m) => { const e = E.ents.get(m.id); if (e) e.bando = m.bando; });
 const esEnemigo = (e) => {
   const z = E.pvp && E.pvp.zona;
   if (!z || !e || e.tipo !== 'jugador' || e.id === E.yo || e.muerto) return false;
   if (z === 'libre') return true;
+  if (z === 'asedio') return [3, 4, 999].includes(e.bando) && [3, 4, 999].includes(E.pvp.bando) && e.bando !== E.pvp.bando;   // guerra de ciudades
+  if (z === 'campo') return (e.bando === 1 || e.bando === 2) && (E.pvp.bando === 1 || E.pvp.bando === 2) && e.bando !== E.pvp.bando;   // Holy Battlefield
   if (z === 'liga') return !!(e.liga_id && E.pvp.liga && e.liga_id !== E.pvp.liga);
   return e.nacion >= 1 && e.nacion <= 4 && E.pvp.nacion >= 1 && E.pvp.nacion <= 4 && e.nacion !== E.pvp.nacion;
 };

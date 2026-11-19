@@ -185,6 +185,36 @@ class Contenido:
             'vel_mov,rango_mov,vel_atk,rango_atk,exp,exp_skill,botin,agresivo,hechizos from monstruos where id=?',
             (int(i),)), 'hechizos'))
 
+    def monstruo_npc(self, i):
+        """Un NPC de npc.xml que pelea (bandos.py: los soldados de los campos de batalla) con las columnas de monstruo
+        (npc.xml trae la misma fila que monster.xml)."""
+        def f():
+            r = self.q1('select datos, faccion from npcs where id=?', (int(i),))
+            if not r:
+                return None
+            d = json.loads(r['datos'] or '{}')
+
+            def n(v, de=0):
+                try:
+                    return int(float(v))
+                except (TypeError, ValueError):
+                    return de
+            hz = [n(v) for k, v in d.items() if (k.startswith('攻擊法術') or k.startswith('物攻法術')) and n(v)]
+            return {'id': int(i), 'nombre': d.get('name', ''), 'sprite': n(d.get('sprite_id')), 'nivel': n(d.get('level'), 1),
+                    'elemento': d.get('element', ''), 'hp': max(1, n(d.get('hp'), 1)), 'atk': n(d.get('atk_avg')),
+                    'atk_var': n(d.get('atk_var')), 'def': n(d.get('def')), 'matk': n(d.get('matk')), 'mdef': n(d.get('mdef')),
+                    'precision': n(d.get('命中') or d.get('accuracy')), 'bloqueo': n(d.get('格擋') or d.get('格檔')),
+                    'critico': n(d.get('crit_rate')), 'vel_mov': n(d.get('move_speed')), 'rango_mov': n(d.get('move_range'), 4),
+                    'vel_atk': n(d.get('atk_speed'), 100), 'rango_atk': max(1, n(d.get('atk_range'), 1)), 'exp': 0, 'exp_skill': 0,
+                    'botin': 0, 'agresivo': n(d.get('主動')), 'hechizos': hz, 'npc': True, 'faccion': r['faccion'] or ''}
+        return self._c(('monnpc', int(i)), f)
+
+    def npc_datos(self, i):
+        def f():
+            r = self.q1('select datos from npcs where id=?', (int(i),))
+            return json.loads(r['datos']) if r else {}
+        return self._c(('npcd', int(i)), f)
+
     def monstruo_datos(self, i):
         """La fila completa de monster.xml (inmunidades, elementos, 攻擊法術1...)."""
         def f():

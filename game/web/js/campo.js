@@ -29,9 +29,26 @@ function Puertas({ m, t }) {
   })}</div>`;
 }
 
+// la guerra de ciudades (asedio.py): los puntos del defensor y del atacante, el reloj, quien tiene la ciudad
+function MarcadorAsedio({ m }) {
+  const p = m.puntos || {};
+  const lado = (k, cls) => html`<div class=${'cb-lado ' + cls + (m.lado === +k ? ' mio' : '')}>
+    <div class="cb-nom">${m.lados[k]}${m.lado === +k ? html` <em>you</em>` : ''}</div>
+    <div class="cb-cuenta"><b>${p[k] || 0}</b><span>pts</span></div></div>`;
+  return html`<div class="cb">
+    ${lado('3', 'e1')}
+    <div class="cb-centro"><div class="cb-fase">${m.ciudad} · ${m.fase === 'combate' ? 'Siege' : m.fase === 'inscripcion' ? 'Sign-up' : 'Over'}</div>
+      ${m.hasta && m.fase !== 'fin' ? html`<div class="cb-reloj">${reloj(m.hasta)}</div>` : ''}
+      <div class="tenue chico-txt">${m.dueno ? `${m.dueno} holds the city (${m.defensas}×)` : 'Nobody holds the city'}</div>
+      ${m.lado === 999 ? html`<div class="tenue chico-txt">${m.lados['999']}: ${p['999'] || 0} pts</div>` : ''}</div>
+    ${lado('4', 'e2')}
+  </div>`;
+}
+
 export function MarcadorCampo() {
   const m = E.campo;
   if (!m || E.pantalla !== 'juego') return null;
+  if (m.tipo === 'asedio') return html`<${MarcadorAsedio} m=${m} />`;
   const mio = m.equipo;
   const lado = (t) => html`<div class=${'cb-lado e' + t + (mio === t ? ' mio' : '')}>
     <div class="cb-nom">${m.equipos[t]}${mio === t ? html` <em>you</em>` : ''}</div>

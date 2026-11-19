@@ -2,7 +2,7 @@
 
 [← Docs](../README.md) · [Systems](../SYSTEMS.md) · [Roadmap](../ROADMAP.md)
 
-A survey of every script, map event, NPC, monster and string the client ships for the two scheduled battlefields, made before implementing them. The Holy Battlefield is implemented in `game/server/campo.py` and `game/server/rojoblanco.py`; the city war is not yet (section D lists the plan). `(h)` in the code marks what this survey lists as missing from the data.
+A survey of every script, map event, NPC, monster and string the client ships for the two scheduled battlefields, made before implementing them. The Holy Battlefield is implemented in `game/server/campo.py` and `game/server/rojoblanco.py`, the city war in `game/server/asedio.py`, and the soldiers that fight for a side in `game/server/bandos.py`. `(h)` in the code marks what this survey lists as missing from the data.
 
 Sources: `game/content/content.db` (`guiones`, `eventos`, `spawns`, `mpc_objetos`, `puntos`, `npcs`, `hechizos`, `items`, `materiales`, `ordenes`, `canjes`, `textos`), client `setting/eventdef.xml`, `setting/big5/wnd01.xml`, `wnd06.xml`, `setting/msgdef.xml`, `setting/big5/monster.xml`, `script/battlefield.l` (Lua 5.1 bytecode, constants decoded), `server/battlefield6.xml`.
 Notation: `A<n>` = action, `C<n>` = condition, `NOT` = `反向`. A trigger with `<旗標 一項成立算成立>` is an OR of its conditions; otherwise its conditions are ANDed. `D<n>` = dialogue node (`對話 編號`), `E<n>` = map event (`事件 編號`). NPC "entry" is the dialogue root (`spawns.datos.entrada` = mpc `f[9]`). Object TAG = mpc `f[4]>>8`, object event = mpc `f[6]` (marks/objects) or `f[19]` (generators). Generator NPC = `f[11]`, count = `f[15]`.

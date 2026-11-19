@@ -337,6 +337,18 @@ class Interprete:
             elif cod == 58:                                  # BATTLE_TEAMID_MAP_OUTSIDE [mapa, comparar, equipo]
                 import campo as _campo
                 v = CMP.get(a[1], CMP[0])(_campo.de(self.s.mundo, a[0]).equipo(p['id']), a[2])
+            elif cod == 65:                                  # BF4_GULDSIGN [mapa, lado] (asedio.py)
+                import asedio as _as
+                v = _as.cond_firma(self.s, a[0], a[1])
+            elif cod == 66:                                  # BF4_ISMAPOWNER [mapa]
+                import asedio as _as
+                v = _as.cond_duenio(self.s, a[0])
+            elif cod == 63:                                  # BF4_SCORE [lado, comparar, puntos]
+                import asedio as _as
+                v = CMP.get(a[1], CMP[0])(_as.puntos(self.s, a[0]), a[2])
+            elif cod == 64:                                  # GUILDWINNUM [mapa, comparar, veces]
+                import asedio as _as
+                v = CMP.get(a[1], CMP[0])(_as.defensas(self.s.mundo, a[0]), a[2])
             elif cod == 53:                                  # BATTLE_CHECK_CRYSTAL [si / no] (rojoblanco.py)
                 import rojoblanco as _rb
                 v = _rb.tiene_cristal(self.s) == bool(a[0])

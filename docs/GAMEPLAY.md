@@ -109,6 +109,16 @@ Available to GM accounts, or to everyone when the server runs with `--debug`:
 action), `/evento id trigger` (run a map event), `/campo map inscripcion|combate|fin [minutes]` (force a battlefield
 phase), `/matar_todo`, `/matar_elfo` (Guardian tests).
 
+## City war
+
+Wednesdays and Saturdays 20:00–22:00 in the Battlefields of Athens, Glory City and Moonlit Land. From 18:00 a guild
+officer signs the guild up as attacker with **Lady Justice** in the capital; the guild that owns the city defends. During
+the war, members enter from Lady Justice and appear at their side's base. Killing the other side's soldiers, guards,
+golems and training masters gives points to your side, and the Guardian / Watcher sell reinforcements for points and
+Soldier's Badges. Soldiers and towers fight for their side and the two sides fight each other. When time is up the side
+with more points wins; a winning attacker guild takes the city, and its consul pays a daily salary that grows with
+every successful defence.
+
 ## Holy Battlefield
 
 Fridays and Sundays 20:00–21:00 (sign-up from 19:45) with **Lady Justice** in the Battlefront Area (reached from
@@ -117,5 +127,5 @@ or the **Legion of Prometheus** (east), whichever has fewer players. Steal the e
 general; the first legion to 20 (or the one with more when time runs out) wins. Carrying a crystal makes you weaker,
 and the crystal goes back to its camp if you die or leave. Build your legion's six gates with *Building Materials* at
 your Resource Manager: a standing gate has two guards and lets your legion (and spectators) through; killing a guard
-breaks it. Dying costs nothing: you revive at your base after three seconds. At the end everyone gets experience and
+breaks it. The two legions fight each other (names of the other legion show in red; click them to attack). Dying costs nothing: you revive at your base after three seconds. At the end everyone gets experience and
 war credits (spent with Quartermaster Val) by personal points; a scoreboard at the top shows crystals, time and gates.

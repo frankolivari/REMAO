@@ -46,10 +46,11 @@ import durabilidad as _dur
 import items as _items
 import campo as _campo
 import rojoblanco as _rb
+import asedio as _as
 import usar as _usar
 import script as _guion
 from saves import NOMBRE_OK
-from world import Jugador, Monstruo, Npc, dist
+from world import Jugador, Monstruo, Npc, dist, hostiles, es_blanco
 
 log = logging.getLogger('sesion')
 
@@ -372,8 +373,11 @@ class Sesion:
         _gm.al_entrar(self)
         if mapa.id == _rb.MAPA:
             _rb.al_entrar(self)
+        elif _as.es_mapa(mapa.id):
+            _as.al_entrar(self)
         else:
             self.mandar({'t': 'campo_marcador', 'nada': True})
+            self.mandar({'t': 'pvp', 'zona': None})
         return True
 
     def _eventos_de_tipo(self, tipo):
@@ -486,7 +490,13 @@ class Sesion:
     def c_atacar(self, m):
         j = self.j
         o = j.mapa.ents.get(int(m.get('id', 0)))
-        if j.muerto or not isinstance(o, Monstruo) or o.muerto or getattr(o, 'dueno', None) is not None:
+        if j.muerto or o is None or o.muerto:
+            return
+        if isinstance(o, Jugador):                    # PvP: solo en el campo de batalla, contra la otra legion
+            if hostiles(j, o):
+                j.objetivo, j.pendiente = o, None
+            return
+        if not isinstance(o, Monstruo) or getattr(o, 'dueno', None) is not None or not es_blanco(j, o):
             return
         if j.sentado:
             j.sentado = False
@@ -500,6 +510,19 @@ class Sesion:
     def al_morir(self):
         if self.j.mapa.etapa:
             self.j.mapa.etapa.caida(self.j)
+        if _as.es_mapa(self.j.mapa.id):              # guerra de ciudades: (h) revive en la base de su lado a los 5 s
+            _as.al_morir(self)
+            j = self.j
+
+            def volver():
+                if self.j is j and j.muerto:
+                    pts = _as.entrada(self, j.mapa.id)
+                    self.p['hp'], self.p['mp'] = j.d['hp_max'], j.d['mp_max']
+                    x, y = random.choice(pts) if pts else (None, None)
+                    self.entrar_mapa(j.mapa.id, x, y)
+                    self.mandar({'t': 'revivio'})
+            self.mundo.programar(5, volver)
+            return self.mandar({'t': 'muerte', 'texto': 'You fall back to your camp in a few seconds.', 'auto': True})
         if self.j.mapa.id == _rb.MAPA:               # Holy Battlefield: "...resurrecting after three seconds" (2626)
             _rb.al_morir(self)
             return self.mandar({'t': 'muerte', 'texto': self.c.s(2626), 'auto': True})
@@ -738,6 +761,10 @@ class Sesion:
                 return _campo.ir(self, a[0], a[1], a[2])
             elif cod == 97 and len(a) >= 3:                # GOTO_BATTLEFIELD_AUTO_TEAMID [mapa, TAG 1, TAG 2]
                 return _campo.ir_auto(self, a[0], a[1], a[2])
+            elif cod == 103 and len(a) >= 2:               # BATTLEFIELD4_SIGN_GUILD [mapa, lado] (asedio.py)
+                _as.firmar(self, a[0], a[1])
+            elif cod == 104 and len(a) >= 2:               # BATTLEFIELD4_ADD_SCORE [lado, puntos]
+                _as.sumar(self, a[0], a[1])
             elif cod == 90:                                # BATTLE_GOT_CRYSTAL (rojoblanco.py)
                 _rb.tomo_cristal(self)
             elif cod == 86:                                # BATTLE_GIVE_CRYSTAL
@@ -1170,6 +1197,8 @@ class Sesion:
             self.aviso('That area is not available yet.', 'malo')
             return True
         cas = self.c.punto(mid, punto) if punto else []
+        if not cas and _as.es_mapa(mid):
+            cas = _as.entrada(self, mid)               # la guerra de ciudades: cada lado a su base (el TAG 2 no esta)
         x, y = random.choice(cas) if cas else (None, None)
         self.mandar({'t': 'dialogo_fin'})
         self.entrar_mapa(mid, x, y, dificultad=dificultad)
@@ -2814,6 +2843,10 @@ class Sesion:
                 elif cmd == 'matar_todo' and not elfo and not e.inmovil:
                     e.hp = 0
                     e.morir(self.j)
+        elif cmd == 'matar' and args:                # (pruebas) /matar id: mata a ese monstruo como si lo derribara el GM
+            e = self.j.mapa.ents.get(int(args[0]))
+            if isinstance(e, Monstruo) and not e.muerto:
+                e.recibir(self.j, e.hp)
         elif cmd == 'campo' and args:                # /campo mapa inscripcion|combate|fin [minutos]: fuerza la fase (pruebas)
             cp = _campo.de(self.mundo, int(args[0]))
             fase = args[1] if len(args) > 1 else 'combate'
@@ -3009,7 +3042,7 @@ KIT_INICIAL = [(1002, 10), (1012, 5)]
 SIN_SISTEMA = {18: 'Crafting',
                107: 'The message board', 115: 'The DOTA lobby', 122: 'Equipment sacrifice',
                126: 'Clothes decomposition', 131: 'Reinforcement inheritance',
-               103: 'Battlefield registration'}
+               }
 ARMA_INICIAL = {1: [5], 2: [12], 3: [8], 4: [6], 13: [9871], 16: [3]}
 # La ropa de principiante: Plain Uniform (17) y Cloth Shoes (18), nivel 1 y sin
 # clase. Los otros dos de la serie (16 Round Hat, 19 Gloves) los da el premio

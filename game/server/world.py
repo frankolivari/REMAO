@@ -32,6 +32,8 @@ import guion_mapa as _gm
 import gremio_skills as _gsk
 import guardian as _guard
 import rojoblanco as _rb
+import bandos as _bandos
+import asedio as _as
 
 log = logging.getLogger('mundo')
 BLOQUEA = 1 | 2          # bit 1 obstaculo, bit 2 fuera del mapa (como AO)
@@ -213,7 +215,8 @@ class Monstruo(Ent):
         self.vel_base = self.vel
         self.estados = {}            # estados de hechizos: clave -> {hz, hasta, mods, dot, bits}
         self.prox_estados = 0
-        self.md = c.monstruo_datos(m['id'])      # la fila entera: inmunidades, elementos
+        self.md = c.npc_datos(m['id']) if m.get('npc') else c.monstruo_datos(m['id'])   # la fila entera: inmunidades, elementos
+        self.bando = s.get('bando')              # los soldados de los campos de batalla (bandos.py)
         dif = getattr(mapa, 'dif', 0)
         self.mult_atk = _etapas.mult(c, 'dif_ataque', dif) if dif else 1.0
         if dif:
@@ -863,7 +866,8 @@ class Jugador(Ent):
                     reclutando=getattr(self.sesion, 'reclutando', None), titulo=self.p.get('titulo') or '',
                     puesto=__import__('puesto').cartel(self.sesion),
                     snd=getattr(self, 'snd', None), genero=self.p.get('genero'),
-                    liga=_gremio_nombre(self))          # la linea 13009 Guild de la placa (scene.js e.liga)
+                    liga=_gremio_nombre(self),          # la linea 13009 Guild de la placa (scene.js e.liga)
+                    bando=_bandos.lado_jugador(self))   # el lado en un campo de batalla (PvP, campo.js)
 
     def stat(self, k):
         return self.d.get(k, 0)
@@ -979,6 +983,7 @@ class Jugador(Ent):
     def recibir(self, atacante, dano):
         self.ultimo_combate = time.monotonic()
         self.asesino = atacante.nombre if atacante else ''
+        self.asesino_j = atacante if isinstance(atacante, Jugador) else None
         self.asesino_mid = atacante.m.get('id') if isinstance(atacante, Monstruo) else None
         if atacante is not None and not self.muerto:
             self.sumar_sp(self.c.regla('sp_al_recibir'))
@@ -1160,7 +1165,7 @@ class Jugador(Ent):
         if obj == '角色':
             o = self.mapa.ents.get(int(tgt)) if tgt else None
             if ataque:
-                o = o if isinstance(o, Monstruo) else (self.objetivo if isinstance(self.objetivo, Monstruo) else None)
+                o = o if es_blanco(self, o) else (self.objetivo if es_blanco(self, self.objetivo) else None)
                 if not o or o.muerto:
                     return 'Select a target first.'
                 t = o
@@ -1236,7 +1241,7 @@ class Jugador(Ent):
         if obj == '角色':
             o = self.mapa.ents.get(int(tgt)) if tgt else None
             if ataque:
-                o = o if isinstance(o, Monstruo) else (self.objetivo if isinstance(self.objetivo, Monstruo) else None)
+                o = o if es_blanco(self, o) else (self.objetivo if es_blanco(self, self.objetivo) else None)
                 if not o or o.muerto:
                     return 'Select a target first.'
                 t = o
@@ -1483,6 +1488,19 @@ def bono_jefe(a, b, dano):
     return dano
 
 
+def hostiles(a, b):
+    """Jugador contra jugador: solo en los campos de batalla, entre bandos distintos (rojoblanco.py)."""
+    return (isinstance(a, Jugador) and isinstance(b, Jugador) and a is not b and a.mapa is b.mapa
+            and not b.muerto and (_rb.enemigos(a, b) or _as.enemigos(a, b)))
+
+
+def es_blanco(a, o):
+    """A quien se le puede pegar: monstruos (no los protegidos) y los jugadores enemigos del campo de batalla."""
+    if isinstance(o, Monstruo):
+        return not getattr(o, 'protegido', False) and not (isinstance(a, Jugador) and _bandos.aliados(o, a))
+    return hostiles(a, o)
+
+
 def golpe(a, b):
     """Un golpe normal. (h) La formula del original no se conoce: tirada de
     ataque +- variacion menos la mitad de la defensa, acierto por precision
@@ -1587,7 +1605,7 @@ def alrededor(src, hz, d, mapa, prof):
     """Un hechizo de ataque con 對象 自己 y 範圍: pega a los monstruos alrededor
     del lanzador (Fury Attack 3961, Deadly Claw 11261)."""
     area = _hab._n(d.get('範圍'))
-    cerca = [e for e in mapa.ents.values() if type(e) is Monstruo and not e.muerto
+    cerca = [e for e in mapa.ents.values() if (type(e) is Monstruo or hostiles(src, e)) and not e.muerto
              and max(abs(e.x - src.x), abs(e.y - src.y)) <= area + 0.5]
     cerca.sort(key=lambda e: dist(src, e))
     hecho = False
@@ -1693,7 +1711,7 @@ def aplicar(src, b, hz, mapa, prof=0, principal=False):
                 b.x, b.y = x, y
                 mapa.difundir({'t': 'pos', 'id': b.id, 'x': b.x, 'y': b.y})
             hecho = True
-    elif isinstance(b, Jugador) and ataque and isinstance(src, Monstruo):
+    elif isinstance(b, Jugador) and ataque and (isinstance(src, Monstruo) or hostiles(src, b)):
         # el hechizo de ataque de un monstruo (攻擊法術 / simpleai 使用攻擊法術): dano y lo que deja puesto
         if b.muerto:
             return False
@@ -1887,6 +1905,11 @@ class Mapa:
             d = s.get('datos') or {}
             if s['tipo'] == 'npc':
                 if d.get('por_evento'):
+                    continue
+                b = _bandos.de_spawn(self, s)
+                if b is not None:                       # un soldado del campo de batalla: pelea (bandos.py)
+                    for _ in range(_bandos.cuantos(self, s)):
+                        self.reaparecer(_bandos.como_monstruo(s, b), avisar=False)
                     continue
                 for _ in range(max(1, s['cantidad'] or 1) if s['origen'] == 'mpc:gen' else 1):
                     self.poner(Npc(self, s), avisar=False)
@@ -2084,7 +2107,7 @@ class Mapa:
     def reaparecer(self, s, avisar=True, donde=None):
         """Saca un monstruo del generador `s`: alrededor del TAG 位置 del generador (u16[17]) si lo
         tiene, si no alrededor del generador (`donde` lo fuerza: GENERATE en el objeto que dispara)."""
-        m = self.mundo.c.monstruo(s['ref'])
+        m = self.mundo.c.monstruo_npc(s['ref']) if s.get('npc') else self.mundo.c.monstruo(s['ref'])
         if not m or self.mundo.mapas.get(self.clave) is not self and avisar:
             return
         if donde is None and self._bandera(s, m, avisar):
@@ -2204,6 +2227,14 @@ class Mapa:
                 if not any(isinstance(e, Monstruo) and not e.muerto and (e.s or {}).get('id') == s['id'] for e in self.ents.values()):
                     for _ in range(max(1, s['cantidad'] or 1)):
                         self.reaparecer(s, donde=donde)
+                        n += 1
+                continue
+            if s['tipo'] == 'npc' and s.get('origen') == 'mpc:gen' and d.get('por_evento') and grupo and d.get('grupo') == grupo \
+                    and _bandos.de_spawn(self, s) is not None:
+                sm = _bandos.como_monstruo(s, _bandos.de_spawn(self, s))
+                if not any(isinstance(e, Monstruo) and not e.muerto and e.s is sm for e in self.ents.values()):
+                    for _ in range(_bandos.cuantos(self, s)):
+                        self.reaparecer(sm, donde=donde)
                         n += 1
                 continue
             if s['tipo'] == 'npc' and s.get('origen') == 'mpc:gen' and d.get('por_evento') and grupo and d.get('grupo') == grupo:

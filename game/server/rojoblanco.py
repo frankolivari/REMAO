@@ -46,6 +46,7 @@ REGLAS = {
     'rb_exp_pierde': 400,                   # (h) EXP x nivel para la otra (2609) y en el empate
     'rb_creditos_por_punto': 1,             # (h) creditos de guerra (功勳, el canje 功勳兌換) por punto personal
     'rb_creditos_participar': 10,           # (h) a todos los que terminan adentro
+    'rb_puntos_muerte': 2,                  # (h) por derribar a un jugador de la otra legion
     'rb_revivir_s': 3,                      # 2626: tres segundos
     'rb_intendentes_al_reves': 1,           # (h) los Resource Managers atienden a la legion de su lado
 }
@@ -90,6 +91,7 @@ def empezar(cp):
     st['fin'] = False
     st['t0'] = time.time()
     marcador(cp)
+    _todos_pvp(cp)
 
 
 def terminar(cp, ganador=None):
@@ -130,6 +132,7 @@ def terminar(cp, ganador=None):
                   'ranking': filas[:30], 'equipos': {'1': _nombre(c, 1), '2': _nombre(c, 2)}})
     cp.fase, cp.forzado = 'fin', False
     marcador(cp)
+    _todos_pvp(cp)
     _campo.echar(cp)
 
 
@@ -330,6 +333,7 @@ def al_entrar(s):
     cp = _cp(s.mundo)
     if s.j and s.j.mapa.id == MAPA:
         marcador(cp, s.j)
+    pvp(s)
 
 
 def al_salir(s):
@@ -337,9 +341,13 @@ def al_salir(s):
 
 
 def al_morir(s):
-    """2626: a los tres segundos revive en la base de su legion; sin castigo."""
+    """2626: a los tres segundos revive en la base de su legion; sin castigo. El que lo derribo suma puntos."""
     solto(s, 'murio')
     cp = _cp(s.mundo)
+    k = getattr(s.j, 'asesino_j', None)
+    if k is not None and getattr(k, 'sesion', None) is not None and cp.fase == 'combate' and enemigos(k, s.j):
+        _sumar(cp, k.sesion, 'rb_puntos_muerte')
+        marcador(cp, k)
     t = cp.equipo(s.p['id'])
     j = s.j
 
@@ -369,3 +377,40 @@ def al_despertar(mapa):
     if len(npcs) == 2:
         a, b = npcs[INTENDENTES[0]], npcs[INTENDENTES[1]]
         a.entrada, b.entrada = b.entrada, a.entrada
+
+
+# ---- jugador contra jugador (world.hostiles)
+def bando(j):
+    """La legion del jugador si esta en el Holy Battlefield (para el nombre de color y el PvP del cliente)."""
+    if j.mapa.id != MAPA:
+        return None
+    cp = j.mapa.mundo.__dict__.get('campos', {}).get(MAPA)
+    return cp.equipo(j.sesion.p['id']) if cp else None
+
+
+def enemigos(a, b):
+    """Solo en el 65, con el combate andando y de legiones distintas (los espectadores, 0, no pelean)."""
+    if a.mapa.id != MAPA:
+        return False
+    cp = a.mapa.mundo.__dict__.get('campos', {}).get(MAPA)
+    if not cp or cp.fase != 'combate':
+        return False
+    ta, tb = cp.equipo(a.sesion.p['id']), cp.equipo(b.sesion.p['id'])
+    return ta in (1, 2) and tb in (1, 2) and ta != tb
+
+
+def pvp(s):
+    """Al cliente: en que zona esta (el esEnemigo de scene.js)."""
+    if s.j and s.j.mapa.id == MAPA:
+        cp = _cp(s.mundo)
+        if cp.fase == 'combate':
+            return s.mandar({'t': 'pvp', 'zona': 'campo', 'bando': cp.equipo(s.p['id'])})
+    s.mandar({'t': 'pvp', 'zona': None})
+
+
+def _todos_pvp(cp):
+    m = _mapa(cp)
+    for j in (m.jugadores() if m else []):
+        pvp(j.sesion)
+        j.objetivo = None if isinstance(j.objetivo, type(j)) else j.objetivo
+        j.mapa.difundir({'t': 'jugador_bando', 'id': j.id, 'bando': bando(j)})
