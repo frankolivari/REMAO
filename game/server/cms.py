@@ -153,6 +153,10 @@ class CMS:
         filas = self.c.q(f'select {sel} from {tabla} {donde} order by {orden} limit ? offset ?',
                          args + [POR_PAGINA, max(0, int(pagina)) * POR_PAGINA])
         editadas = {r[0] for r in self._q('select distinct clave from cambios where tabla=?', (tabla,))}
+        if 'item' in cols:                          # las tablas que apuntan a un objeto (mall...): su nombre al lado
+            cols = cols[:cols.index('item') + 1] + ['item_nombre'] + cols[cols.index('item') + 1:]
+            for f in filas:
+                f['item_nombre'] = (self.c.item(f['item']) or {}).get('nombre', '') if f.get('item') else ''
         for f in filas:
             f['_clave'] = self._clave_de(pk, f)
             f['_editada'] = f['_clave'] in editadas

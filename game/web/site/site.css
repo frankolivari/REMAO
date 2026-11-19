@@ -358,3 +358,24 @@ body.con-cielo .cabecera:not(.bajo) { background: transparent; border-color: tra
 .card > *:not(.deco) { position: relative; z-index: 1; }
 .card .deco { z-index: 0; }
 .card.grande .deco { right: -50px; bottom: -60px; }
+
+/* telefonos */
+.campo { min-width: 0; }
+.campo input { width: 100%; }
+@media (max-width: 620px) {
+  .tabla th:nth-child(3), .tabla td:nth-child(3) { display: none; }
+  .tabla th, .tabla td { padding: 11px 12px; }
+  .resultados { grid-template-columns: 1fr; }
+  .cabecera-fila { gap: 12px; }
+  .acciones-cab { gap: 8px; }
+  .noticia-entera { padding: 24px; }
+  .caja-form { padding: 26px; }
+  .numeros div { padding: 18px; }
+}
+@media (max-width: 820px) {
+  #islas { display: none; }
+  #nubes-cerca { opacity: .55; }
+  .cielo-contenido { padding: 90px 0 120px; }
+  .cielo .sol { width: 120px; height: 120px; right: 4%; top: 12%; }
+  .cielo .acciones .boton.grande { min-height: 46px; padding: 0 22px; }
+}

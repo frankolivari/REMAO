@@ -69,7 +69,8 @@ function armazon(actual, titulo, cuerpo, acciones = '') {
 
 // ------------------------------------------------------------------ secciones
 async function resumen() {
-  const r = await api('/api/cms/resumen');
+  const [r, aud, onl] = await Promise.all([api('/api/cms/resumen'), api('/api/cms/auditoria'), api('/api/cms/en_linea')]);
+  const atajo = (h, t, x) => `<a class="atajo" href="#${h}"><b>${t}</b><span>${x}</span></a>`;
   armazon('resumen', 'Overview', `<div class="kpis">
       <div class="kpi"><b>${fmt(r.en_linea)}</b><span>players online</span></div>
       <div class="kpi"><b>${fmt(r.cuentas)}</b><span>accounts</span></div>
@@ -77,10 +78,27 @@ async function resumen() {
       <div class="kpi"><b>${fmt(r.mapas_despiertos)}</b><span>maps with players</span></div>
       <div class="kpi"><b>${fmt(r.ediciones)}</b><span>content edits</span></div>
       <div class="kpi"><b>${fmt(r.noticias)}</b><span>news posts</span></div></div>
+    <div class="atajos">
+      ${atajo('en-linea', 'Announce', 'A banner for everyone online')}
+      ${atajo('jugadores', 'Players', 'Angel Gold, items, GM, levels')}
+      ${atajo('contenido/mall', 'Item Mall', 'Prices, pages, offers')}
+      ${atajo('contenido/items', 'Items', 'Every item of the game')}
+      ${atajo('reglas', 'Rules', 'Rates, limits, hypotheses')}
+      ${atajo('noticia/nueva', 'Write news', 'Shown on the website')}
+    </div>
+    <div class="dos">
+      <div class="panel"><h2>Playing now</h2>${onl.length ? `<table class="grilla"><tbody>${onl.slice(0, 12).map((x) =>
+        `<tr data-pj="${x.id}"><td><b>${esc(x.nombre)}</b></td><td class="tenue">Lv ${x.nivel}</td><td class="tenue">${esc(x.mapa_nombre)}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="tenue chico" style="margin:0">Nobody is online.</p>'}</div>
+      <div class="panel"><h2>Recent changes</h2>${aud.length ? `<table class="grilla"><tbody>${aud.slice(0, 10).map((x) =>
+        `<tr><td class="tenue" style="white-space:nowrap">${horaLarga(x.fecha)}</td><td>${esc(x.autor)}</td><td><span class="pildora">${esc(x.accion)}</span></td></tr>`).join('')}</tbody></table>`
+        : '<p class="tenue chico" style="margin:0">No changes yet.</p>'}</div>
+    </div>
     <div class="panel"><h2>Server</h2><p class="chico">Up since <b>${horaLarga(r.arriba_desde)}</b>.
       ${r.debug ? '<span class="pildora cambiada">debug mode: every account is a GM</span>' : ''}</p>
       <p class="chico tenue" style="margin:0">Content edits are stored in <code>data/cms.db</code> and re-applied on start, so they survive re-importing the client.
       Rule changes go to <code>data/reglas.json</code>.</p></div>`);
+  $$('[data-pj]').forEach((r2) => (r2.onclick = () => (location.hash = 'personaje/' + r2.dataset.pj)));
 }
 
 async function enLinea() {
@@ -241,7 +259,7 @@ async function reglas(q = '') {
       const campo = obj ? `<textarea data-k="${r.k}" rows="${Math.min(12, 2 + JSON.stringify(r.v).length / 80)}">${esc(JSON.stringify(r.v, null, 1))}</textarea>`
         : typeof r.v === 'boolean' ? `<select data-k="${r.k}"><option value="true"${r.v ? ' selected' : ''}>true</option><option value="false"${r.v ? '' : ' selected'}>false</option></select>`
           : `<input data-k="${r.k}" value="${esc(r.v)}">`;
-      return `<div class="form-fila"><label>${esc(r.k)}${r.cambiada ? ' <span class="pildora cambiada">changed</span>' : ''}<small>${r.nota ? esc(r.nota) + '<br>' : ''}default ${esc(JSON.stringify(r.defecto)).slice(0, 60)}</small></label>
+      return `<div class="form-fila"><label>${esc(r.k)}${r.cambiada ? ' <span class="pildora cambiada">changed</span>' : ''}<small>${r.nota ? esc(r.nota) + '<br>' : ''}default ${esc(JSON.stringify(r.defecto).slice(0, 60))}</small></label>
         <div style="display:flex;gap:8px;align-items:start">${campo}<button class="boton chico secundario" data-g="${r.k}">Save</button>
         ${r.cambiada ? `<button class="boton chico secundario" data-r="${r.k}">Reset</button>` : ''}</div></div>`;
     }).join('')}</div>`,
