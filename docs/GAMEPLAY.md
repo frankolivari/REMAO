@@ -106,4 +106,16 @@ Available to GM accounts, or to everyone when the server runs with `--debug`:
 `/ir <map> [x y]`, `/nivel N`, `/item id [n]`, `/oro n`, `/ag n`, `/bonus n`, `/clase k`, `/hab spell`, `/sp n`,
 `/bp n`, `/muerte monster n`, `/banco`, `/canje g`, `/receta id`, `/logro id`, `/grupo g`, `/etapa`, `/etapas`,
 `/tienda id` (open an NPC shop), `/gnivel n [sp]` (guild level and skill points), `/accion code [args]` (run a script
-action), `/matar_todo`, `/matar_elfo` (Guardian tests).
+action), `/evento id trigger` (run a map event), `/campo map inscripcion|combate|fin [minutes]` (force a battlefield
+phase), `/matar_todo`, `/matar_elfo` (Guardian tests).
+
+## Holy Battlefield
+
+Fridays and Sundays 20:00–21:00 (sign-up from 19:45) with **Lady Justice** in the Battlefront Area (reached from
+Lady Justice in any capital). Joining uses a *Mark of Hope*; the game puts you in the **Legion of Epimetheus** (west)
+or the **Legion of Prometheus** (east), whichever has fewer players. Steal the enemy crystal and bring it to your own
+general; the first legion to 20 (or the one with more when time runs out) wins. Carrying a crystal makes you weaker,
+and the crystal goes back to its camp if you die or leave. Build your legion's six gates with *Building Materials* at
+your Resource Manager: a standing gate has two guards and lets your legion (and spectators) through; killing a guard
+breaks it. Dying costs nothing: you revive at your base after three seconds. At the end everyone gets experience and
+war credits (spent with Quartermaster Val) by personal points; a scoreboard at the top shows crystals, time and gates.

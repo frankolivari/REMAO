@@ -44,6 +44,8 @@ import mascotas_avanzado as _mav
 import amor as _amor
 import durabilidad as _dur
 import items as _items
+import campo as _campo
+import rojoblanco as _rb
 import usar as _usar
 import script as _guion
 from saves import NOMBRE_OK
@@ -94,6 +96,8 @@ class Sesion:
 
     def cerrar(self):
         _almacen.soltar(self)
+        if self.j and self.j.mapa.id == _rb.MAPA:
+            _rb.al_salir(self)
         _comercio.salir(self)
         _puesto.cerrar(self, avisar=False)
         _preg.al_salir(self)
@@ -313,6 +317,8 @@ class Sesion:
             if not self.llave_etapa(mid):
                 return False
         if self.j:
+            if self.j.mapa.id == _rb.MAPA and int(mid) != _rb.MAPA:
+                _rb.al_salir(self)                  # el cristal que llevaba vuelve a su campamento
             self.j.mapa.quitar(self.j)
         if etapa:
             if dificultad is None:
@@ -364,6 +370,10 @@ class Sesion:
         # 進入地圖 (14): eventos al entrar al mapa
         self._eventos_de_tipo(14)
         _gm.al_entrar(self)
+        if mapa.id == _rb.MAPA:
+            _rb.al_entrar(self)
+        else:
+            self.mandar({'t': 'campo_marcador', 'nada': True})
         return True
 
     def _eventos_de_tipo(self, tipo):
@@ -490,6 +500,9 @@ class Sesion:
     def al_morir(self):
         if self.j.mapa.etapa:
             self.j.mapa.etapa.caida(self.j)
+        if self.j.mapa.id == _rb.MAPA:               # Holy Battlefield: "...resurrecting after three seconds" (2626)
+            _rb.al_morir(self)
+            return self.mandar({'t': 'muerte', 'texto': self.c.s(2626), 'auto': True})
         if self.j.mapa.id == _guard.MAPA:            # Guardian: "automatically resurrected here after 5 seconds" (57627)
             j = self.j
             def volver():
@@ -721,6 +734,17 @@ class Sesion:
                     self.entrar_mapa(r['mapa'], r.get('x'), r.get('y'))
                     return True
                 return self.viajar(c.regla('mapa_revivir'), c.regla('punto_revivir'))
+            elif cod == 84 and len(a) >= 3:                # GOTO_BATTLEFIELD [mapa, TAG, equipo] (campo.py)
+                return _campo.ir(self, a[0], a[1], a[2])
+            elif cod == 97 and len(a) >= 3:                # GOTO_BATTLEFIELD_AUTO_TEAMID [mapa, TAG 1, TAG 2]
+                return _campo.ir_auto(self, a[0], a[1], a[2])
+            elif cod == 90:                                # BATTLE_GOT_CRYSTAL (rojoblanco.py)
+                _rb.tomo_cristal(self)
+            elif cod == 86:                                # BATTLE_GIVE_CRYSTAL
+                _rb.entrego_cristal(self)
+            elif cod == 89 and a:                          # BATTLE_INFUSION_MAT_WALL [puerta]
+                _rb.poner_material(self, a[0])
+                inv = True
             elif cod == 4 and len(a) >= 2:                 # SET_STEP [mision, paso]
                 self.quest_paso(a[0], a[1])
                 misiones = True
@@ -732,6 +756,8 @@ class Sesion:
                     self.j.curar(hp=a[1])
                 elif a[0] == 2:
                     self.j.curar(mp=a[1])
+                elif a[0] == 49:                           # 功勳: los creditos de guerra (el canje 功勳兌換, canje.py)
+                    p['creditos'] = max(0, int(p.get('creditos') or 0) + a[1])
             elif cod in (9, 98):                           # REMOVE_ITEM [item, n] x5
                 for item, n in pares:
                     _items.quitar(c, p, item, n)
@@ -2788,6 +2814,13 @@ class Sesion:
                 elif cmd == 'matar_todo' and not elfo and not e.inmovil:
                     e.hp = 0
                     e.morir(self.j)
+        elif cmd == 'campo' and args:                # /campo mapa inscripcion|combate|fin [minutos]: fuerza la fase (pruebas)
+            cp = _campo.de(self.mundo, int(args[0]))
+            fase = args[1] if len(args) > 1 else 'combate'
+            mins = float(args[2]) if len(args) > 2 else (5 if fase == 'inscripcion' else 60)
+            cp.forzado = True
+            _campo.pasar(cp, None if fase == 'fin' else fase, minutos=mins)
+            self.aviso(f'Battlefield {cp.id}: {cp.fase}', 'sistema')
         elif cmd == 'gnivel' and args:               # /gnivel n [sp]: el nivel (y los SP) del gremio (para probar)
             g = _gremio.de(self)
             if g:
@@ -2879,6 +2912,9 @@ class Sesion:
                 nv = int(args[2]) if len(args) > 2 else int((self.c.item(bol[k]['item']) or {}).get('nivel') or 1)
                 bol[k]['verdes'] = _verdes.tirar(self.c, bol[k]['item'], nv, int(args[1]) if len(args) > 1 else 1)
                 self.mandar(_items.vista(self.c, self.p))
+        elif cmd == 'evento' and len(args) >= 2:    # (pruebas) /evento id tipo: corre un evento del mapa (con su objeto si hay)
+            o = next((x for x in self.j.mapa.objetos_ev if x.get('evento_orig', x.get('evento')) == int(args[0])), None)
+            self.evento(int(args[0]), int(args[1]), o)
         elif cmd == 'accion' and args:              # corre una accion de guion (pruebas): /accion 77 / /accion 99 500
             self.acciones(None, [(int(args[0]), [int(x) for x in args[1:]])])
         elif cmd == 'banco':                        # abre el deposito sin el NPC (pruebas)
@@ -2973,7 +3009,7 @@ KIT_INICIAL = [(1002, 10), (1012, 5)]
 SIN_SISTEMA = {18: 'Crafting',
                107: 'The message board', 115: 'The DOTA lobby', 122: 'Equipment sacrifice',
                126: 'Clothes decomposition', 131: 'Reinforcement inheritance',
-               84: 'The battlefield', 97: 'The battlefield', 103: 'Battlefield registration'}
+               103: 'Battlefield registration'}
 ARMA_INICIAL = {1: [5], 2: [12], 3: [8], 4: [6], 13: [9871], 16: [3]}
 # La ropa de principiante: Plain Uniform (17) y Cloth Shoes (18), nivel 1 y sin
 # clase. Los otros dos de la serie (16 Round Hat, 19 Gloves) los da el premio

@@ -1,0 +1,68 @@
+// Los campos de batalla (campo.py / rojoblanco.py): el marcador de arriba del Holy Battlefield (los cristales de cada
+// legion hasta 20, el reloj, quien lleva un cristal, las seis puertas de cada lado con lo que les falta) y la tabla del
+// final (quien gano, los puntos personales, la EXP y los creditos de guerra). Es lo que hacian las ventanas 45301
+// (WND_CRYSTAL_SCORE_BOARD), 45311 (WND_RESOURCE_SCORE_BOARD) y 45400 (el ranking de la batalla).
+import { h } from 'preact';
+import htm from 'htm';
+import { E, avisar } from './state.js';
+import { al } from './network.js';
+import { Ventana } from './ui.js';
+
+const html = htm.bind(h);
+E.campo = null;
+E.campoFin = null;
+al('campo_marcador', (m) => { E.campo = m.nada ? null : m; });
+al('campo_fin', (m) => { E.campoFin = m; });
+setInterval(() => { if (E.campo && E.campo.hasta) avisar(); }, 1000);
+
+const reloj = (hasta) => {
+  const s = Math.max(0, Math.round(hasta - Date.now() / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+function Puertas({ m, t }) {
+  return html`<div class=${'cb-puertas e' + t}>${[1, 2, 3, 4, 5, 6].map((n) => {
+    const d = m.puertas[`${t}:${n}`] || {};
+    const pct = d.costo ? Math.round((100 * (d.costo - d.falta)) / d.costo) : 0;
+    return html`<span class=${'cb-puerta' + (d.viva ? ' viva' : '')} title=${d.viva ? `Gate #${n}: standing` : `Gate #${n}: ${d.falta} / ${d.costo} building materials missing`}
+      style=${d.viva ? '' : `--p:${pct}%`}>${n}</span>`;
+  })}</div>`;
+}
+
+export function MarcadorCampo() {
+  const m = E.campo;
+  if (!m || E.pantalla !== 'juego') return null;
+  const mio = m.equipo;
+  const lado = (t) => html`<div class=${'cb-lado e' + t + (mio === t ? ' mio' : '')}>
+    <div class="cb-nom">${m.equipos[t]}${mio === t ? html` <em>you</em>` : ''}</div>
+    <div class="cb-cuenta"><b>${m.cristales[t]}</b><span>/ ${m.meta}</span></div>
+    <div class="cb-barra"><i style=${`width:${Math.min(100, (100 * m.cristales[t]) / m.meta)}%`}></i></div>
+    <${Puertas} m=${m} t=${+t} /></div>`;
+  return html`<div class="cb">
+    ${lado('1')}
+    <div class="cb-centro"><div class="cb-fase">${m.fase === 'combate' ? 'Battle' : m.fase === 'inscripcion' ? 'Starting soon' : 'Over'}</div>
+      ${m.hasta && m.fase !== 'fin' ? html`<div class="cb-reloj">${reloj(m.hasta)}</div>` : ''}
+      ${mio === 0 ? html`<div class="tenue chico-txt">Spectator</div>` : html`<div class="tenue chico-txt">${m.puntos || 0} pts</div>`}</div>
+    ${lado('2')}
+    ${m.portadores && m.portadores.length ? html`<div class="cb-portadores">${m.portadores.map(([n, t]) => html`<span class=${'e' + t}>💎 ${n}</span>`)}</div>` : ''}
+  </div>`;
+}
+
+export function FinCampo() {
+  const f = E.campoFin;
+  if (!f) return null;
+  const cerrar = () => { E.campoFin = null; avisar(); };
+  const yo = (E.ents.get(E.yo) || {}).nombre;
+  return html`<${Ventana} id="campo_fin" clase="bfresult" titulo="Holy Battlefield · results" ancho=${440} x0=${Math.max(10, innerWidth / 2 - 220)} y0=${110} cerrar=${cerrar}>
+    <div class="dc">
+      <div class="cbf-gana">${f.ganador ? html`<span class=${'e' + f.ganador}>${f.equipos[f.ganador]}</span> wins!` : 'Draw'}</div>
+      <div class="cbf-marcador"><span class="e1">${f.equipos['1']} <b>${f.cristales['1']}</b></span><span class="e2"><b>${f.cristales['2']}</b> ${f.equipos['2']}</span></div>
+      <div class="rk-lista">${f.ranking.map((r, i) => html`<div class=${'rk-fila' + (r.nombre === yo ? ' yo' : '')}>
+        <span class="rk-pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>
+        <span class="rk-nom"><i class=${'cbf-punto e' + r.equipo}></i>${r.nombre}<small> · Lv ${r.nivel}</small></span>
+        <b>${r.puntos} pts · +${r.creditos} credits</b></div>`)}
+        ${!f.ranking.length ? html`<div class="tenue pm-vacio">Nobody fought this time.</div>` : ''}</div>
+      <div class="tenue chico-txt">Credits are spent at Quartermaster Val in the Battlefront Area.</div>
+    </div>
+  </${Ventana}>`;
+}

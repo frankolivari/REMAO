@@ -25,6 +25,7 @@
 |---|---|
 | [research/ALO2_SYSTEMS.md](research/ALO2_SYSTEMS.md) | The official Angels Love Online 2 system guide, with its numbers, compared with REMAO |
 | [research/AL2_TW_CLIENT.md](research/AL2_TW_CLIENT.md) | The Taiwanese 8.1.2.1 client compared with MAO: formats, new content, import plan |
+| [research/BATTLEFIELDS.md](research/BATTLEFIELDS.md) | The city war and Holy Battlefield in the client data: every script, event, NPC and string, and what is missing |
 
 Working notes in Spanish: [SISTEMAS.md](SISTEMAS.md) (systems, with client references),
 [01_CLIENTE_Y_PROTOCOLO.md](01_CLIENTE_Y_PROTOCOLO.md) (client and protocol), [ESTADO.md](ESTADO.md) (former README).

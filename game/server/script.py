@@ -279,7 +279,8 @@ class Interprete:
                 e = estado(p, a[0])
                 v = bool(e and not e.get('hecha') and e.get('paso') == a[1])
             elif cod == 3:                                   # PROPERTY [29 nivel, comparar, valor]
-                actual = {29: p.get('nivel', 1), 32: p.get('exp', 0)}.get(a[0])
+                actual = {29: p.get('nivel', 1), 32: p.get('exp', 0), 49: int(p.get('creditos') or 0),
+                          51: int(p.get('rango_militar') or 0)}.get(a[0])     # 49 功勳 (creditos), 51 軍階
                 v = None if actual is None else CMP.get(a[1], CMP[0])(actual, a[2])
             elif cod in (5, 41):                             # EQUIPITEM / DOLLITEM
                 puesto = sum(1 for e in (p.get('equipo') or {}).values() if (e or {}).get('item') == a[0])
@@ -324,6 +325,31 @@ class Interprete:
                 v = any((getattr(e, 'ref', None) == a[1] or (getattr(e, 'm', None) or {}).get('id') == a[1])
                         and not getattr(e, 'muerto', False) and any(abs(e.x - x) <= 2.5 and abs(e.y - y) <= 2.5 for x, y in pts)
                         for e in self.s.j.mapa.ents.values())
+            elif cod == 50:                                  # BATTLEFIELD_STATE [mapa, 0 inscripcion / 1 combate] (campo.py)
+                import campo as _campo
+                v = _campo.de(self.s.mundo, a[0]).estado(a[1])
+            elif cod == 61:                                  # MAP_PLAYER_NUM_FULL [mapa]
+                import campo as _campo
+                v = _campo.de(self.s.mundo, a[0]).lleno()
+            elif cod == 52:                                  # TEAMID [comparar, equipo]: en el campo donde esta
+                import campo as _campo
+                v = CMP.get(a[0], CMP[0])(_campo.equipo_aqui(self.s), a[1])
+            elif cod == 58:                                  # BATTLE_TEAMID_MAP_OUTSIDE [mapa, comparar, equipo]
+                import campo as _campo
+                v = CMP.get(a[1], CMP[0])(_campo.de(self.s.mundo, a[0]).equipo(p['id']), a[2])
+            elif cod == 53:                                  # BATTLE_CHECK_CRYSTAL [si / no] (rojoblanco.py)
+                import rojoblanco as _rb
+                v = _rb.tiene_cristal(self.s) == bool(a[0])
+            elif cod == 55:                                  # BATTLE_WALL_ALIVE [equipo de la puerta, puerta, si / no]
+                import rojoblanco as _rb
+                v = _rb.viva(self.s, a[0], a[1]) == bool(a[2])
+            elif cod == 59:                                  # BATTLE_WALL_ALIVE_SELF [puerta, si / no]
+                import campo as _campo
+                import rojoblanco as _rb
+                v = _rb.viva(self.s, _campo.equipo_aqui(self.s), a[0]) == bool(a[1])
+            elif cod == 57:                                  # BATTLE_CHECK_WALL_MATERIAL [puerta, comparar, n]
+                import rojoblanco as _rb
+                v = CMP.get(a[1], CMP[0])(_rb.falta(self.s, a[0]), a[2])
             elif cod == 77:                                  # BF5_COND [1 en curso / 2 quedan / 3 ola, comparar, valor]
                 import guardian as _guard
                 g = _guard.de(self.s.j.mapa) if self.s.j else None
@@ -351,7 +377,13 @@ class Interprete:
             elif cod == 38:                                  # HAVE_MAGIC_STATE [estado (高權位 o hechizo), ignorar 高權位]
                 import time as _t
                 ahora = _t.time()
-                v = any(b.get('hasta', 0) > ahora and (b.get('hz') == a[0] or b.get('clave') == a[0])
+                # el mismo 高權位 cuenta como el mismo estado (los portadores de cristal del Holy Battlefield: el 5792
+                # del equipo 2 y el 5727 que pide la entrega son los dos 372); con el 2do parametro, solo el hechizo
+                cl = None
+                if not (len(a) > 1 and a[1]):
+                    import habilidades as _hab
+                    cl = _hab._n((self.s.c.hechizo_datos(a[0]) or {}).get('高權位')) or None
+                v = any(b.get('hasta', 0) > ahora and (b.get('hz') == a[0] or b.get('clave') == a[0] or (cl and b.get('clave') == cl))
                         for b in p.get('buffs') or [])
             elif cod == 68:                                  # MAX_LOVER_RANK [comparar, nivel] (el amante de nivel mas alto)
                 import amor as _amor

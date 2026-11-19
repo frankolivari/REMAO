@@ -30,6 +30,7 @@ import { PuestoWnd, PuestoVerWnd, CarritoWnd, abrirPuesto } from './puesto.js';
 import { AcademiaWnds } from './preguntas.js';
 import { DescompWnd } from './descomp.js';
 import { RankingWnd } from './ranking.js';
+import { MarcadorCampo, FinCampo } from './campo.js';
 import { RepararWnd } from './reparar.js';
 import { MascotasAvWnds } from './mascotas2.js';
 import { RobotWnd } from './robot.js';
@@ -928,6 +929,7 @@ function Muerte() {
   // los objetos de revivir donde se cayo (使用公式 10: Phoenix Feathers, Revival Scroll)
   const bolsa = (E.bolsa && E.bolsa.bolsa) || [];
   const k = bolsa.findIndex((it) => it && it.revive);
+  if (E.muerte.auto) return html`<div class="muerte"><div class="caja"><p>${E.muerte.texto}</p></div></div>`;
   return html`<div class="muerte"><div class="caja"><p>${E.muerte.texto}</p>
     <button onClick=${() => mandar({ t: 'revivir' })}>Revive</button>
     ${k >= 0 ? html` <button onClick=${() => mandar({ t: 'usar', k })}>Revive here (${bolsa[k].nombre})</button>` : ''}</div></div>`;
@@ -958,7 +960,7 @@ export function Juego() {
     ${abierta('mall') ? html`<${Mall} />` : ''}
     ${abierta('herencia') ? html`<${HerenciaWnd} />` : ''}
     ${abierta('equipo') ? html`<${VentanaEquipo} Ventana=${Ventana} />` : ''}
-    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} />
+    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} />
     <${Dialogo} /><${Tienda} /><${MapSelect} /><${Peluqueria} /><${Muerte} /><${Cargando} />
     ${mod ? html`<${EmergentesModernos} />` : ''}
   </div>`;

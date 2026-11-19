@@ -31,6 +31,7 @@ import ia as _ia
 import guion_mapa as _gm
 import gremio_skills as _gsk
 import guardian as _guard
+import rojoblanco as _rb
 
 log = logging.getLogger('mundo')
 BLOQUEA = 1 | 2          # bit 1 obstaculo, bit 2 fuera del mapa (como AO)
@@ -515,6 +516,8 @@ class Monstruo(Ent):
         mapa = self.mapa
         _ia.guion(self).evento('自己死亡', time.monotonic())
         mapa.difundir({'t': 'muere', 'id': self.id})
+        if mapa.id == _rb.MAPA:
+            _rb.murio_monstruo(mapa, self, asesino)      # los guardias de las puertas del Holy Battlefield
         if isinstance(asesino, Jugador):
             d = self.s.get('datos') or {}
             if mapa.etapa:
@@ -1895,6 +1898,8 @@ class Mapa:
         if dueno is not None and _etapas.es_etapa(c, self.id):
             self.etapa = _etapas.Corrida(self, dueno, self.dif)
         self._vida_objetos()
+        if self.id == _rb.MAPA:
+            _rb.al_despertar(self)
         log.info('mapa %s (%s) despierto: %d entidades, %d portales', self.clave, self.info.get('nombre'), len(self.ents),
                  len(self.portales))
 
@@ -2304,6 +2309,8 @@ class Mundo:
         _eq.instalar(self)                        # equipos de jugadores (party)
         import preguntas as _preg
         _preg.instalar(self)                      # el horario del Verdadero / Falso (server__questioncontrol)
+        import campo as _campo
+        _campo.instalar(self)                     # los campos de batalla con horario (campo.py, rojoblanco.py)
 
     # variables de mapa (EVENT_COND_MAPVAR 29, EVENT_ACT_SET_MAPVAR 56 / ADD_MAPVAR 57)
     # la clave es la del mapa (o la de la copia de la etapa: '142#17'), asi cada corrida cuenta desde 0

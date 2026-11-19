@@ -1483,3 +1483,34 @@ html.moderno .gc-emb.sel { border-color: var(--acento); box-shadow: 0 0 0 2px rg
 .rk-pos { text-align: center; font-weight: 700; color: var(--tenue); }
 .rk-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-enlace { color: #7dd3fc; font-weight: 600; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
+
+/* ---- campos de batalla */
+.cb { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 8; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start;
+  padding: 8px 12px; border-radius: 16px; background: linear-gradient(rgba(var(--rgb-hondo), .86), rgba(var(--rgb-hondo2), .86)); border: 1px solid var(--borde-suave);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35); backdrop-filter: blur(6px); min-width: 460px; pointer-events: auto; }
+.cb .e1, .cbf-gana .e1 { --c: #7dd3fc; } .cb .e2, .cbf-gana .e2 { --c: #fca5a5; }
+.e1 { --c: #7dd3fc; } .e2 { --c: #fca5a5; }
+.cb-lado { display: flex; flex-direction: column; gap: 3px; }
+.cb-lado.e2 { align-items: flex-end; text-align: right; }
+.cb-nom { font: 700 11px var(--fuente); color: var(--c); text-transform: uppercase; letter-spacing: .04em; }
+.cb-nom em { font-style: normal; font-size: 9px; padding: 1px 5px; border-radius: 999px; background: var(--c); color: #0b1d22; margin-left: 4px; }
+.cb-cuenta b { font: 800 26px var(--fuente); color: var(--c); }
+.cb-cuenta span { font-size: 12px; color: var(--tenue); margin-left: 3px; }
+.cb-barra { width: 100%; height: 5px; border-radius: 999px; background: rgba(0,0,0,.4); overflow: hidden; }
+.cb-barra i { display: block; height: 100%; background: var(--c); }
+.cb-lado.e2 .cb-barra { transform: scaleX(-1); }
+.cb-lado.mio { filter: drop-shadow(0 0 6px var(--c)); }
+.cb-centro { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.cb-fase { font: 700 10px var(--fuente); text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); }
+.cb-reloj { font: 800 20px ui-monospace, monospace; color: #ffe066; }
+.cb-puertas { display: flex; gap: 3px; margin-top: 2px; }
+.cb-puerta { width: 16px; height: 16px; border-radius: 4px; font: 700 9px/16px var(--fuente); text-align: center; color: rgba(255,255,255,.75);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--c) 45%, transparent) var(--p, 0%), rgba(0,0,0,.35) var(--p, 0%)); border: 1px solid rgba(255,255,255,.15); }
+.cb-puerta.viva { background: var(--c); color: #0b1d22; border-color: transparent; }
+.cb-portadores { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: center; font-size: 11px; }
+.cb-portadores span { color: var(--c); }
+.cbf-gana { text-align: center; font: 800 20px var(--fuente); }
+.cbf-gana span { color: var(--c); }
+.cbf-marcador { display: flex; justify-content: center; gap: 24px; font-size: 13px; }
+.cbf-marcador span { color: var(--c); } .cbf-marcador b { font-size: 18px; }
+.cbf-punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }

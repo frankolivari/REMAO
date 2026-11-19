@@ -58,13 +58,14 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 | Guilds | Done | Ranks, permissions, donations, levels; guild warehouse (from guild level 3, one member at a time, *Bank* / *Silver* rank permissions, history log, Bank Expansion I/II); passive guild skills: Experience Sharing, Guild Prestige, Skills and Experience, Weight Sharing, Group Insurance, Misc. Expenses Subsidy, Exclusive Benefits `(h)` ratios. Not yet: territories, salary slips, the president's active skills |
 | Marriage | Done | Love diary, wedding, lover channel |
 | Guardian of the Green Vine Ruins | Done | Map 155 run from the client's `server/battlefield5.xml`: one copy of the map per guild, the Green Vine Elf to protect, 55 waves (10 bosses with their minion waves) walking the map's three roads, fall back to the last defeated boss when the elf dies, win / lose messages, no death penalty and automatic revival after 5 s; script hooks `EVENT_ACT_BF5_ACTION` 114 and `EVENT_COND_BF5_COND` 77. `(h)`: wave delays in seconds, progress kept until the server restarts. Not yet: the crossbows, mechas and cannons built with energy crystals |
+| Holy Battlefield (red / white) | Done | Map 65 from its own scripts and events ([survey](research/BATTLEFIELDS.md)): schedule (Fri / Sun 20:00–21:00, sign-up 15 min before), Mark of Hope, automatic legions (`EVENT_ACT_GOTO_BATTLEFIELD_AUTO_TEAMID`), crystal theft and delivery to 20, the carrier state, gates with building materials and their guards, revive after 3 s, scoreboard and results; conditions 50 / 52 / 53 / 55 / 57 / 58 / 59 / 61, actions 84 / 86 / 89 / 90 / 97. `(h)`: crystal returns when the carrier dies, one guard breaks a gate, personal points and rewards, the two Resource Managers' dialogues are swapped back. Not yet: player-versus-player combat, the statues (no data) |
 | Pets | Done | Formations, evolution, fusion, rebirth, breeding, gems, soups |
 | Angel Baby | Done | The original auto-play helper |
 | Cherubian Academy | Done | Quiz events |
 
 ## Not yet implemented
 
-Guild territories and salary, the president's guild skills, scheduled battlefield events (city war, red/white war) and heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
+Guild territories and salary, the president's guild skills, the city war (see [the survey](research/BATTLEFIELDS.md)), player-versus-player combat on battlefields, heroes (DOTA mode), runes, second-job exclusive passives, fusion-pet evolution
 menus that were built server-side, the diamond engraving and couple summon. Progress: [ROADMAP.md](ROADMAP.md).
 
 ## Hypotheses
