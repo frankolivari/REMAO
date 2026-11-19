@@ -12,6 +12,8 @@ a modern interface, smooth rendering, sensible controls and tooling around it (w
 > of the original client that you own, converted once into a local resource store that stays on your machine
 > (see [docs/ASSETS.md](docs/ASSETS.md)). Nothing derived from the client is ever committed.
 
+![The REMAO website](docs/img/website.png)
+
 ---
 
 ## Quick start
@@ -63,6 +65,7 @@ The detailed, system-by-system status lives in **[docs/SYSTEMS.md](docs/SYSTEMS.
 | [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md) | Client formats and protocol notes |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is being worked on and what is next |
 | [docs/research/ALO2_SYSTEMS.md](docs/research/ALO2_SYSTEMS.md) | Research: the official Angels Love Online 2 systems, compared with REMAO |
+| [docs/research/AL2_TW_CLIENT.md](docs/research/AL2_TW_CLIENT.md) | Research: the Taiwanese 8.1.2.1 client compared with MAO, and how to import its content |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 
 ## Project status

@@ -384,7 +384,7 @@ def _stage_row(stage: int):
 
 
 def info_mapa(stage: int) -> dict:
-    f = CACHE / 'map' / f'{int(stage)}{_sufijo_mapa(stage)}.json'
+    f = CACHE / 'map' / f'{int(stage)}{_sufijo_mapa(stage)}_v2.json'     # v2: el radar de los 281+
     d = _json_cache(f)
     if d is not None:
         return d
@@ -413,7 +413,7 @@ def _info_mapa(stage: int) -> dict:
         if d[:4] == b'MAP\x00':
             out['ancho'], out['alto'] = struct.unpack_from('<II', d, 4)
             out['casilla'] = struct.unpack_from('<I', d, 16)[0] or 32
-    radar = (row.get('雷達圖') or f'smap\\{stage:03d}').replace('\\', '/')
+    radar = (row.get('雷達圖') or f'smap\\{stage:03d}').replace('\\', '/').strip('/')        # los 281+ vienen como '\\smap\\281'
     candidatos = [f'shape/{radar}m.shp', f'shape/{radar}.shp']
     for c in candidatos:
         if existe(c):

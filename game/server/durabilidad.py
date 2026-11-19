@@ -118,6 +118,8 @@ def al_morir(s):
     pct = _r(c, 'dur_muerte_pct')
     if not pct or _guardian(c, p):
         return
+    if s.j is not None and s.j.mapa.id == 155:  # Green Vine Ruins: "there is no penalty for dying here" (57627)
+        return
     import gremio_skills as _gsk
     if _gsk.seguro(s):                           # Group Insurance del gremio
         s.aviso('Guild skill Group Insurance: no death penalty this time.', 'sistema')

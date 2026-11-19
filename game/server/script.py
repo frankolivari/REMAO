@@ -317,6 +317,10 @@ class Interprete:
             elif cod in (44, 45, 46):                        # GUILD_CANLEVELUP_EXP / _MONEY / _ITEM
                 import gremio as _gr
                 v = _gr.puede_subir(self.s, cod)
+            elif cod == 77:                                  # BF5_COND [1 en curso / 2 quedan / 3 ola, comparar, valor]
+                import guardian as _guard
+                g = _guard.de(self.s.j.mapa) if self.s.j else None
+                v = g is not None and CMP.get(a[1], CMP[0])(g.estado(a[0]), a[2])
             elif cod == 29:                                  # MAPVAR [mapa, variable, comparar, valor]
                 v = CMP.get(a[2], CMP[0])(self.s.mundo.var_mapa(self.s.mundo.clave_var(self.s.j.mapa, a[0]), a[1]), a[3])
             elif cod == 35:                                  # MARRY

@@ -19,6 +19,7 @@ import mall as _mall
 import comercio as _comercio
 import banco as _banco
 import almacen_gremio as _almacen
+import guardian as _guard
 import canje as _canje
 import logros as _logros
 import amigos as _amigos
@@ -223,7 +224,8 @@ class Sesion:
             mid = _etapas._n(d.get('副本入口')) or self.c.regla('mapa_inicial')
             pts = self.c.punto(mid, _etapas._n(d.get('副本入口tag'))) or self.c.punto(mid, 1)
             x, y = pts[0] if pts else (None, None)
-        self.entrar_mapa(mid, x, y, llave=False, copia=copia if volver else None)
+        if not self.entrar_mapa(mid, x, y, llave=False, copia=copia if volver else None) and self.j is None:
+            self.entrar_mapa(self.c.regla('mapa_revivir') or self.c.regla('mapa_inicial'), None, None, llave=False)
         self.mandar({'t': 'ficha', **_pj.ficha(self.c, self.p, self.j.d)})
         self.mandar(_items.vista(self.c, self.p))
         self.mandar(_hab.vista(self.c, self.p))
@@ -296,6 +298,13 @@ class Sesion:
             if otra is not None and len(otra.jugadores()) >= _equipo.MAX_MIEMBROS and self.j not in otra.jugadores():
                 self.aviso(self.c.s(2448, defecto='Unable to enter the dungeon, the team is full.'), 'malo')
                 return False
+        gremio_copia = None
+        if int(mid) == _guard.MAPA:                 # el Guardian: cada gremio en su copia (msg 57659)
+            g = _gremio.de(self)
+            if not g:
+                self.aviso(self.c.msg(57659) or 'You need a guild to enter.', 'malo')
+                return False
+            gremio_copia = g['id']
         nueva = etapa and otra is None and self.mundo.copia_viva(mid, self.p.get('id')) is None
         if nueva and llave and self.j:
             if _etapas.entradas_recientes(self.c, self.p, mid) >= self.c.regla('inst_entradas_max'):
@@ -316,6 +325,8 @@ class Sesion:
                     mapa.equipo = eq.id                    # los companeros que entren van a esta
                 if nueva and llave:
                     _etapas.contar_entrada(self.c, self.p, mid)
+        elif gremio_copia is not None:
+            mapa = self.mundo.copia_gremio(mid, gremio_copia)
         else:
             mapa = self.mundo.mapa(mid)
         if (x is None or y is None) and mapa.etapa:
@@ -479,6 +490,12 @@ class Sesion:
     def al_morir(self):
         if self.j.mapa.etapa:
             self.j.mapa.etapa.caida(self.j)
+        if self.j.mapa.id == _guard.MAPA:            # Guardian: "automatically resurrected here after 5 seconds" (57627)
+            j = self.j
+            def volver():
+                if self.j is j and j.muerto:
+                    self.revivir_aqui(50)
+            self.mundo.programar(5, volver)
         self.mandar({'t': 'muerte', 'texto': 'You have fallen. Return to the revival point?'})
 
     def c_revivir(self, m):
@@ -857,6 +874,10 @@ class Sesion:
                 g = _gremio.de(self)
                 if g:
                     _gremio.sumar_rep(self, g, int(a[0]), self)
+            elif cod == 114 and a:                         # BF5_ACTION [1 continuar / 2 de nuevo]: el Guardian
+                g = _guard.de(self.j.mapa)
+                if g is not None:
+                    g.accion(a[0])
             elif cod == 100 and a:                         # CAST_TO_GUILDMEMBER [hechizo]: a los del gremio en el mapa
                 g = _gremio.de(self)
                 if g:
@@ -2715,6 +2736,17 @@ class Sesion:
             if 0 <= k < len(self.p['bolsa']) and self.p['bolsa'][k]:
                 self.p['bolsa'][k]['ref'] = max(0, min(30, int(args[1])))
                 self.mandar(_items.vista(self.c, self.p))
+        elif cmd in ('matar_todo', 'matar_elfo'):   # pruebas: mata los monstruos del mapa (o el elfo del Guardian)
+            for e in list(self.j.mapa.ents.values()):
+                if getattr(e, 'tipo', '') != 'monstruo' or e.muerto or getattr(e, 'bandera', False):
+                    continue
+                elfo = getattr(e, 'guardia_elfo', False)
+                if cmd == 'matar_elfo' and elfo:
+                    e.hp = 0
+                    e.morir(None)
+                elif cmd == 'matar_todo' and not elfo and not e.inmovil:
+                    e.hp = 0
+                    e.morir(self.j)
         elif cmd == 'gnivel' and args:               # /gnivel n [sp]: el nivel (y los SP) del gremio (para probar)
             g = _gremio.de(self)
             if g:

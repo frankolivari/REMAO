@@ -30,6 +30,7 @@ import etapas as _etapas
 import ia as _ia
 import guion_mapa as _gm
 import gremio_skills as _gsk
+import guardian as _guard
 
 log = logging.getLogger('mundo')
 BLOQUEA = 1 | 2          # bit 1 obstaculo, bit 2 fuera del mapa (como AO)
@@ -351,7 +352,12 @@ class Monstruo(Ent):
             return
         if _hab.B_ATADO in bs:
             self.ruta = []
+        if getattr(self, 'guardia_elfo', False):          # el Green Vine Elf (guardian.py): solo esta
+            return
         llego = self.avanzar(dt)
+        gd = getattr(self, 'guardia', None)
+        if gd is not None and gd.mover(self, ahora):      # las olas del Guardian: su ruta, despues el elfo
+            return
         mapa, c = self.mapa, self.mapa.mundo.c
         g = _ia.guion(self)
         o = self.objetivo
@@ -488,6 +494,8 @@ class Monstruo(Ent):
         self.ir(ruta or [[self.ox, self.oy]])
 
     def recibir(self, atacante, dano):
+        if getattr(self, 'protegido', False) and (isinstance(atacante, Jugador) or getattr(atacante, 'dueno', None) is not None):
+            return                                          # el Green Vine Elf: los jugadores no le pegan
         self.hp = max(0, self.hp - dano)
         if isinstance(atacante, Invocacion) and atacante.md.get('不被怪物攻擊') == _hab.SI:
             atacante = atacante.dueno                       # 不被怪物攻擊: el monstruo se la agarra con el dueno
@@ -914,7 +922,7 @@ class Jugador(Ent):
         if o is not None and not self.hab_pend:
             if o.muerto or o.mapa is not self.mapa:
                 self.objetivo = None
-            elif dist(self, o) <= self.d['rango'] + 0.6:
+            elif dist(self, o) <= self.d['rango'] + 0.5:          # el cliente: distancia euclidea <= alcance + 0.5 (docs/re/MAO_CLIENT_BINARY.md)
                 if self.ruta:
                     self.parar()
                 if ahora >= self.prox_golpe:
@@ -1180,7 +1188,7 @@ class Jugador(Ent):
         rango = _hab._n(d.get('射程'))
         movil = obj.startswith('地面') and _hab._n(d.get('公式')) in (7, 24)       # Rush, Swiftness: se mueve hasta ahi
         if t is not None and t is not self:
-            lejos = dist(self, t) > max(1, rango) + 0.6
+            lejos = dist(self, t) > max(1, rango) + 0.5
         elif punto and not movil:
             lejos = max(abs(punto[0] - self.x), abs(punto[1] - self.y)) > max(1, rango) + 0.6
         else:
@@ -1236,7 +1244,7 @@ class Jugador(Ent):
         else:
             t = self
         rango = max(1, _hab._n(d.get('射程')))
-        if t is not None and t is not self and dist(self, t) > rango + 0.6:
+        if t is not None and t is not self and dist(self, t) > rango + 0.5:
             return 'Too far away.'
         self.cds[clave] = ahora + max(c.regla('hab_cd_min_ms'), _hab._n(d.get('後置時間'))) / 1000
         self._ejecutar(clave, hz, d, t, punto, mp, ahora, cd_cliente=False)
@@ -2251,6 +2259,13 @@ class Mapa:
 
     def tick(self, ahora, dt):
         _gm.tick(self, ahora)                    # relojes 計時器 y tiempo limite
+        if self.id == _guard.MAPA and getattr(self, 'gremio', None):
+            g = _guard.de(self)
+            if g is not None:
+                try:
+                    g.tick(ahora)
+                except Exception:
+                    log.exception('guardian')
         for e in list(self.ents.values()):
             if isinstance(e, (Monstruo, Jugador)):
                 try:
@@ -2322,6 +2337,15 @@ class Mundo:
             self.olvidar_vars(clave)
             m = self.mapas[clave] = Mapa(self, mid, clave=clave, dueno=dueno, dificultad=dificultad or 0)
             m.publica, m.dueno_nombre = bool(publica), nombre      # ventana 31500: Public instance Yes / No
+        return m
+
+    def copia_gremio(self, mid, gid):
+        """La copia del mapa `mid` del gremio `gid` (el Guardian, mapa 155: cada gremio con su progreso)."""
+        clave = f'{int(mid)}#g{int(gid)}'
+        m = self.mapas.get(clave)
+        if m is None:
+            m = self.mapas[clave] = Mapa(self, mid, clave=clave)
+            m.gremio = int(gid)
         return m
 
     def copia_viva(self, mid, dueno):

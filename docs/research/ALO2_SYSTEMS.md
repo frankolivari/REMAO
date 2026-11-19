@@ -134,7 +134,7 @@ and the DOTA map (154) exist in the data; the mode is not implemented.
 
 | System | Rules from the official page | REMAO |
 |---|---|---|
-| **Guardian** (守護, 綠蔓遺跡, map 155) | Guild instance; reset at weekly maintenance after a full clear; no markers; **no durability loss on death**; joining a new guild before the reset locks you out | 🟡 map and script exist; the guild-instance rules are to check |
+| **Guardian** (守護, 綠蔓遺跡, map 155) | Guild instance; reset at weekly maintenance after a full clear; no markers; **no durability loss on death**; joining a new guild before the reset locks you out | ✅ waves from `server/battlefield5.xml`, one copy per guild, no durability loss, revival after 5 s (`guardian.py`) |
 | **Hall of Valor** (英靈神殿, map 188) | Solo, unlimited entries; **dying elsewhere can send you there**; no markers; no durability loss and no EXP there | ✅ dying now has a chance (`estatua_valor_pct`, `(h)`) to give the *Statue Of Susheng Goddess* (msg 31964), which teleports there |
 | **Temple of Memory** (記憶神殿, maps 151 / 174) | Gate needs a **記憶之鑰** dropped by bosses of 8 maps; outer ring of 12 stages (I–XII) with crystals, inner ring of 8 portals | 🟡 maps and scripts exist |
 | **Gods Challenge** (諸神挑戰賽, maps 206–210) | One **entry ticket per day** (24 h) from the administrator at 戰備前線; modes: kill N, **survive 3 minutes**, kill a boss; 神之晶 for crafting scrolls | 🟡 maps exist |

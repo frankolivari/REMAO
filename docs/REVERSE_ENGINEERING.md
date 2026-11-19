@@ -13,6 +13,8 @@ the decoders and much of the knowledge of the RE:Angels Online project apply dir
 | Maps `.mpc` (objects, events, generators, scripts) | `server/assets.py`, `game/content/import_mao.py`, `tools/guion.py` |
 | UI windows `wnd*.xml` + Lua | `tools/wnd_dump.py`, `tools/wnd_render.py`, `tools/decompilar_luas.py` |
 | Skill effects `magic.so` / `effect.so` | `server/fx.py`, `game/web/js/script_fx.js` |
+| The game binary (`bao.dat`): loader, tick rate, movement units, ranges, hit results, server message table, and what it says about REMAO's `(h)` rules | [re/MAO_CLIENT_BINARY.md](re/MAO_CLIENT_BINARY.md) |
+| The Taiwanese 8.1.2.1 client: installer format, new content, import plan | [research/AL2_TW_CLIENT.md](research/AL2_TW_CLIENT.md) |
 
 Highlights:
 

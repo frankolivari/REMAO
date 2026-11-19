@@ -57,6 +57,7 @@ The detailed working notes (Spanish, with every client reference) are in [SISTEM
 | Friends, blacklist, mail | Done | |
 | Guilds | Done | Ranks, permissions, donations, levels; guild warehouse (from guild level 3, one member at a time, *Bank* / *Silver* rank permissions, history log, Bank Expansion I/II); passive guild skills: Experience Sharing, Guild Prestige, Skills and Experience, Weight Sharing, Group Insurance, Misc. Expenses Subsidy, Exclusive Benefits `(h)` ratios. Not yet: territories, salary slips, the president's active skills |
 | Marriage | Done | Love diary, wedding, lover channel |
+| Guardian of the Green Vine Ruins | Done | Map 155 run from the client's `server/battlefield5.xml`: one copy of the map per guild, the Green Vine Elf to protect, 55 waves (10 bosses with their minion waves) walking the map's three roads, fall back to the last defeated boss when the elf dies, win / lose messages, no death penalty and automatic revival after 5 s; script hooks `EVENT_ACT_BF5_ACTION` 114 and `EVENT_COND_BF5_COND` 77. `(h)`: wave delays in seconds, progress kept until the server restarts. Not yet: the crossbows, mechas and cannons built with energy crystals |
 | Pets | Done | Formations, evolution, fusion, rebirth, breeding, gems, soups |
 | Angel Baby | Done | The original auto-play helper |
 | Cherubian Academy | Done | Quiz events |

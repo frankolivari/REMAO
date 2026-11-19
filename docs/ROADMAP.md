@@ -13,9 +13,10 @@ Working plan, updated as items land. ✅ done · 🔨 in progress · ⏳ next
 | 5 | Modern windows for the diary, character, shop, Mall and achievements; combat and loot feedback | 🔨 |
 | 6 | Website: landing page with parallax hanging-cloud signs, accounts, news, rankings, game database | ✅ |
 | 7 | CMS: edit every table and rule, players, announcements, logs | ✅ |
-| 8 | Missing systems: enhancement inheritance ✅, menders ✅, pet items ✅, love items ✅, Temple of Memory generators (SET_GENERATOR, WEEKDAY) ✅; guild warehouse ✅, passive guild skills ✅; territories, battlefields, heroes ⏳ | 🔨 |
+| 8 | Missing systems: enhancement inheritance ✅, menders ✅, pet items ✅, love items ✅, Temple of Memory generators (SET_GENERATOR, WEEKDAY) ✅; guild warehouse ✅, passive guild skills ✅, Guardian of the Green Vine Ruins ✅; territories, battlefields, heroes ⏳ | 🔨 |
 | 9 | Research: Angels Love Online 2 systems compared with REMAO | ✅ |
 | 10 | Performance: client rendering, UI re-renders, server tick (measured; see [DEVELOPMENT.md](DEVELOPMENT.md#performance)) | ✅ |
 | 11 | Scheduled events from the official guide: city war (Wed/Sat 20–22), red/white war, Gods Challenge daily ticket | ⏳ |
 | 12 | Second-job exclusive passives, runes, DOTA mode | ⏳ |
 | 13 | Cross-check pet reincarnation and fusion `(h)` values with [research/ALO2_SYSTEMS.md](research/ALO2_SYSTEMS.md) | ✅ |
+| 14 | Import the AL2 TW 8.1.2.1 content as extra layers (37 maps, 225 monsters, 279 quests, 3,315 items), see [research/AL2_TW_CLIENT.md](research/AL2_TW_CLIENT.md) | ⏳ |
