@@ -5,12 +5,14 @@
 //   quitar gema: la ventana 59801 para elegir la gema (◀ ▶) -> C->S 0x2E con el indice.
 // Ver game/server/refuerzo.py y game/server/gemas.py.
 import { h } from 'preact';
+import { useEffect } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar, aviso } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoItem } from './graphics.js';
 import { tip, tipItem } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 E.objCursor = null;           // {k, tipo: 'refuerzo' | 'gema' | 'quitar_gema'}
@@ -97,7 +99,86 @@ function QuitarVerde() {
     <div style="position:fixed;inset:0;z-index:69" onClick=${cerrar}></div>`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// Los mismos cuatro dialogos como tarjetas: la piedra (o gema) y el objeto, el +N que sigue, la probabilidad en una barra
+// y el costo; quitar una gema es elegirla de una fila; el martillo muestra la tabla de rangos; quitar un verde, la lista.
+const limpio = (t) => String(t || '').replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '').replace(/\\n/g, '\n');
+const objeto = (d) => (!d ? null : d.cont === 'equipo' ? (E.bolsa.equipo || {})[d.r] : (E.bolsa.bolsa || [])[d.k]);
+const fmt = (n) => Math.round(Number(n || 0)).toLocaleString('en-US');
+function Icono({ it, extra }) {
+  if (!it) return html`<div class="rf-icono vacio"></div>`;
+  return html`<div class="rf-icono" onMouseMove=${(ev) => tip(ev, tipItem(it))} onMouseLeave=${() => tip(null)}>
+    <img src=${iconoItem(it.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${extra ? html`<span>${extra}</span>` : ''}</div>`;
+}
+function Modal({ titulo, children, cerrar, ancho = 340 }) {
+  useEffect(() => {
+    const k = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); cerrar(); } };
+    addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true);
+  });
+  return html`<div class="m-velo" onMouseDown=${cerrar}></div>
+    <div class="m-confirmar rf" style=${`width:${ancho}px;left:${innerWidth / 2 - ancho / 2}px;top:${Math.max(20, innerHeight / 2 - 170)}px`}>
+      <div class="t">${titulo}</div>${children}</div>`;
+}
+function ConfirmaM() {
+  const m = E.objConf;
+  if (!m) return null;
+  const cerrar = () => { E.objConf = null; avisar(); };
+  const ok = () => { mandar({ t: m.tipo === 'gema' ? 'gema' : 'refuerzo', k: m.k, destino: m.destino }); cerrar(); };
+  const piedra = (E.bolsa.bolsa || [])[m.k], obj = objeto(m.destino);
+  const ref = m.tipo === 'refuerzo';
+  // la probabilidad: la del refuerzo viene sola; la de la gema esta en el texto 735 ("... %d%%")
+  const pct = ref ? m.tasa : +((limpio(m.texto).match(/(\d+)\s*%/) || [])[1] ?? NaN);
+  const col = pct >= 70 ? '#4ade80' : pct >= 40 ? '#facc15' : '#f87171';
+  return html`<${Modal} titulo=${ref ? 'Enhance' : 'Set gem'} cerrar=${cerrar}>
+    <div class="rf-fila"><${Icono} it=${piedra} /><span class="rf-flecha">→</span><${Icono} it=${obj} extra=${obj && obj.ref ? `+${obj.ref}` : ''} />
+      ${ref ? html`<span class="rf-flecha">⇒</span><div class="rf-nivel">+${m.nivel}</div>` : ''}</div>
+    <div class="rf-nombre">${obj ? obj.nombre : ''}</div>
+    ${!Number.isNaN(pct) ? html`<div class="rf-tasa"><div class="rf-tasa-barra"><i style=${`width:${pct}%;background:${col}`}></i></div>
+      <b style=${`color:${col}`}>${pct}%</b><span class="tenue">chance</span></div>` : ''}
+    ${ref && m.costo ? html`<div class="rf-costo"><span class="tm-oro"><i></i>${fmt(m.costo)}</span><span class="tenue">silver</span></div>` : ''}
+    ${ref ? (pct < 100 ? html`<div class="rf-aviso">⚠ If it fails, the item is destroyed.</div>` : html`<div class="tenue chico-txt" style="text-align:center">This step cannot fail.</div>`) : html`<div class="rf-texto">${limpio(m.texto)}</div>`}
+    <div class="botones"><button class="secundario" onClick=${cerrar}>Cancel</button>
+      <button class=${ref ? 'peligro' : 'principal'} autofocus onClick=${ok}>${ref ? `Enhance to +${m.nivel}` : 'Set it'}</button></div>
+  </${Modal}>`;
+}
+function QuitarGemaM() {
+  const q = E.gemasQuitar;
+  if (!q || !q.gemas.length) return null;
+  const cerrar = () => { E.gemasQuitar = null; avisar(); };
+  return html`<${Modal} titulo="Remove a gem" cerrar=${cerrar}>
+    <div class="tenue">Pick the gem to take out of ${(objeto(q.destino) || {}).nombre || 'the item'}.</div>
+    <div class="rf-gemas">${q.gemas.map((g, i) => html`<button class=${'rf-gema' + (i === q.i ? ' sel' : '')} onClick=${() => { q.i = i; avisar(); }}
+        onMouseMove=${(ev) => tip(ev, tipItem(g))} onMouseLeave=${() => tip(null)}><img src=${iconoItem(g.icono)} /><span>${g.nombre}</span></button>`)}</div>
+    <div class="botones"><button class="secundario" onClick=${cerrar}>Cancel</button>
+      <button class="principal" onClick=${() => { mandar({ t: 'gema_quitar', k: q.k, destino: q.destino, i: q.i % q.gemas.length }); cerrar(); }}>Remove</button></div>
+  </${Modal}>`;
+}
+function RecastM() {
+  const m = E.recastConf;
+  if (!m) return null;
+  const cerrar = () => { E.recastConf = null; avisar(); };
+  return html`<${Modal} titulo="Recast green attributes" cerrar=${cerrar} ancho=${380}>
+    <div class="rf-fila"><${Icono} it=${(E.bolsa.bolsa || [])[m.k]} /><span class="rf-flecha">→</span><${Icono} it=${objeto(m.destino)} /></div>
+    <table class="rf-tabla"><thead><tr><th>Attribute</th><th>Now</th><th>Range</th></tr></thead>
+      <tbody>${m.filas.map((x) => html`<tr><td>${x.nombre}</td><td class=${x.actual ? 'verde' : 'tenue'}>${x.actual || 0}</td><td class="verde">0 – ${x.max}</td></tr>`)}</tbody></table>
+    <div class="tenue chico-txt">Each hammer rolls the values again. The window stays open so you can keep hammering.</div>
+    <div class="botones"><button class="secundario" onClick=${cerrar}>Close</button>
+      <button class="principal" onClick=${() => { mandar({ t: 'recast', k: m.k, destino: m.destino }); setTimeout(() => mandar({ t: 'recast_conf', k: m.k, destino: m.destino }), 400); }}>Hammer</button></div>
+  </${Modal}>`;
+}
+function QuitarVerdeM() {
+  const m = E.verdesQuitar;
+  if (!m) return null;
+  const cerrar = () => { E.verdesQuitar = null; avisar(); };
+  return html`<${Modal} titulo="Remove a green attribute" cerrar=${cerrar}>
+    <div class="rf-verdes">${m.verdes.map((v, i) => html`<button class="secundario" onClick=${() => { mandar({ t: 'verde_quitar', k: m.k, destino: m.destino, i }); cerrar(); }}>
+      ${v.nombre} <b class="verde">+${v.valor}</b></button>`)}</div>
+    <div class="botones"><button class="secundario" onClick=${cerrar}>Cancel</button></div>
+  </${Modal}>`;
+}
+
 export function RefuerzoWnd() {
+  if (esModerno()) return html`<${ConfirmaM} /><${QuitarGemaM} /><${RecastM} /><${QuitarVerdeM} />`;
   if (!UI.listo) return null;
   return html`<${Confirma} /><${QuitarGema} /><${Recast} /><${QuitarVerde} />`;
 }

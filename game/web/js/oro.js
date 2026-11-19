@@ -12,7 +12,8 @@ import htm from 'htm';
 import { E, avisar } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI, Letras, color } from './wnd.js';
-import { tip } from './ui.js';
+import { tip, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 const FILAS = { 1: [59043, 59044, 59045, 59046, 59047, 59048, 59049, 59050, 59051, 59052],
@@ -94,8 +95,102 @@ function Confirma({ o }) {
   return html`<${Wnd} id=${ids[0]} clave="oro_confirma" x=${(v.x ?? 100) + 200} y=${(v.y ?? 50) + 160} z=${(v.z ?? 10) + 3} arrastrable=${true} b=${b} />`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// Las mismas cuatro paginas en una ventana con pestañas: Market (las ofertas de plata, ordenables, con paginas; Buy en
+// cada fila), Sell (poner plata a la venta por AG y mis ofertas con Cancel), Safe (lo que espera para sacar) y How it
+// works. Abajo, la plata y el AG. Las confirmaciones son una barra en la misma ventana.
+const PEST = [[1, 'Market'], [2, 'Sell silver'], [4, 'Safe'], [3, 'How it works']];
+function Saldo() {
+  return html`<div class="ox-saldo"><span class="tm-oro"><i></i>${fmt(E.barras.oro ?? (E.bolsa && E.bolsa.oro))}</span>
+    <span class="ox-ag"><i></i>${fmt(E.ag)} AG</span></div>`;
+}
+function Cab({ o, cols, orden, alClic }) {
+  return html`<div class="ox-fila cab">${cols.map((c, i) => html`<button class=${'ox-col' + (orden && orden[0] === i + 1 ? ' activa' : '')}
+    onClick=${alClic ? () => alClic(i + 1) : null}>${c}${orden && orden[0] === i + 1 ? (orden[1] ? ' ▲' : ' ▼') : ''}</button>`)}<span></span></div>`;
+}
+function ConfirmaM({ o }) {
+  const c = o.confirma;
+  if (!c) return null;
+  const cerrar = () => { o.confirma = null; avisar(); };
+  const txt = c.tipo === 'comprar' ? llenar(o.textos[3184] || 'Use %s Angel Gold to buy %s silver?', fmt(c.ag), fmt(c.plata))
+    : c.tipo === 'vender' ? `Put ${fmt(c.plata)} silver up for ${fmt(c.ag)} AG? The silver leaves your backpack until it sells or you cancel.`
+    : 'Cancel this offer? The silver goes to your Safe.';
+  return html`<div class="dc-conf"><span>${txt}</span><button class="secundario chico" onClick=${cerrar}>No</button>
+    <button class="principal chico" onClick=${() => { c.si(); cerrar(); }}>Yes</button></div>`;
+}
+function OroM() {
+  const o = st(), tx = o.textos;
+  const cerrar = () => { E.oro = null; avisar(); };
+  let cuerpo;
+  if (o.pag === 1) {
+    const m = o.mercado || { lista: [], total: 0, pagina: 0 };
+    const pags = Math.max(1, Math.min(20, Math.ceil((m.total || 0) / 20)));
+    cuerpo = html`<div class="ox-tabla"><${Cab} o=${o} cols=${['Silver', 'Angel Gold', 'Silver per AG']} orden=${[o.orden, o.asc]}
+        alClic=${(i) => { if (o.orden === i) o.asc = !o.asc; else { o.orden = i; o.asc = false; } pedirMercado(o, 0); }} />
+      <div class="ox-filas">${m.lista.map((x) => html`<div key=${x.id} class=${'ox-fila' + (x.mio ? ' mia' : '') + (o.elegida === x.id ? ' sel' : '')}
+          onClick=${() => { o.elegida = x.id; avisar(); }}>
+        <span>${fmt(x.plata)}</span><span>${fmt(x.ag)}</span><span>${relacion(x.plata, x.ag)}</span>
+        <span>${x.mio ? html`<em class="tenue">yours</em>` : html`<button class="chico" onClick=${(ev) => { ev.stopPropagation();
+          o.confirma = { tipo: 'comprar', ag: x.ag, plata: x.plata, si: () => mandar({ t: 'oro', a: 10, b: x.id }) }; avisar(); }}>Buy</button>`}</span></div>`)}
+        ${!m.lista.length ? html`<div class="tenue pm-vacio">Nobody is selling silver right now.</div>` : ''}</div>
+      <div class="ox-pie"><button class="secundario chico" disabled=${o.pagina <= 0} onClick=${() => pedirMercado(o, o.pagina - 1)}>‹</button>
+        <span>${(m.pagina || 0) + 1} / ${pags}</span>
+        <button class="secundario chico" disabled=${o.pagina + 1 >= pags} onClick=${() => pedirMercado(o, o.pagina + 1)}>›</button>
+        <button class="secundario chico" onClick=${() => pedirMercado(o)} title="Reload">⟳</button>
+        <span class="espacio"></span><span class="tenue chico-txt">You can make ${o.libres ?? 0} more purchases</span></div></div>`;
+  } else if (o.pag === 2) {
+    let mias = (o.mias || []).slice();
+    if (o.ordenMias) {
+      const [k, asc] = o.ordenMias;
+      const val = (x) => (k === 1 ? x.plata : k === 2 ? x.ag : x.plata / Math.max(1, x.ag));
+      mias.sort((p, q) => (asc ? val(p) - val(q) : val(q) - val(p)));
+    }
+    const num = (v, max) => String(Math.min(max, parseInt(String(v).replace(/\D/g, '').slice(0, 9), 10) || 0) || '');
+    const pl = +o.plata || 0, ag = +o.ag || 0;
+    const bien = pl >= 100000 && pl <= 100000000 && ag >= 50 && ag <= 10000;
+    cuerpo = html`<div class="ox-vender">
+        <label><span>Silver to sell</span><input value=${o.plata} placeholder="100,000 – 100,000,000"
+          onInput=${(ev) => { o.plata = num(ev.target.value, 100000000); avisar(); }} onKeyDown=${(ev) => ev.stopPropagation()} /></label>
+        <label><span>Price in Angel Gold</span><input value=${o.ag} placeholder="50 – 10,000"
+          onInput=${(ev) => { o.ag = num(ev.target.value, 10000); avisar(); }} onKeyDown=${(ev) => ev.stopPropagation()} /></label>
+        <div class="ox-rel"><span class="tenue">Rate</span><b>${relacion(pl, ag)}</b></div>
+        <button class="principal" disabled=${!pl || !ag} onClick=${() => {
+          if (!bien) { mandar({ t: 'oro', a: 1, b: pl, c: ag }); return; }      // fuera de rango: el servidor dice 3110 / 3111
+          o.confirma = { tipo: 'vender', plata: pl, ag, si: () => { mandar({ t: 'oro', a: 1, b: pl, c: ag }); o.plata = ''; o.ag = ''; } }; avisar(); }}>Put on sale</button>
+      </div>
+      <div class="ox-tabla"><${Cab} o=${o} cols=${['Silver', 'Angel Gold', 'Silver per AG']} orden=${o.ordenMias}
+          alClic=${(k) => { o.ordenMias = o.ordenMias && o.ordenMias[0] === k ? [k, !o.ordenMias[1]] : [k, false]; avisar(); }} />
+        <div class="ox-filas corta">${mias.map((x) => html`<div key=${x.id} class="ox-fila mia" onMouseMove=${(ev) => tip(ev, quedan(o, x.vence))} onMouseLeave=${() => tip(null)}>
+          <span>${fmt(x.plata)}</span><span>${fmt(x.ag)}</span><span>${relacion(x.plata, x.ag)}</span>
+          <span><button class="secundario chico" onClick=${() => { o.confirma = { tipo: 'retirar', si: () => mandar({ t: 'oro', a: 11, b: x.id }) }; avisar(); }}>Cancel</button></span></div>`)}
+          ${!mias.length ? html`<div class="tenue pm-vacio">You have no silver on sale.</div>` : ''}</div>
+        <div class="ox-pie"><span class="tenue chico-txt">You can list ${o.libres ?? 0} more offers</span></div></div>`;
+  } else if (o.pag === 4) {
+    const bov = o.boveda || [];
+    cuerpo = html`<div class="ox-tabla"><div class="ox-filas">${bov.map((x) => {
+      const [cant, que, ag] = x.tipo === 1 ? [x.plata, 'Silver from a cancelled offer', false] : x.mio ? [x.ag, 'Angel Gold from a sale', true] : [x.plata, 'Silver you bought', false];
+      return html`<div key=${x.id} class="ox-fila safe"><span>${ag ? html`<span class="ox-ag"><i></i>${fmt(cant)} AG</span>` : html`<span class="tm-oro"><i></i>${fmt(cant)}</span>`}</span>
+        <span class="tenue">${que}</span><span><button class="chico" onClick=${() => mandar({ t: 'oro', a: 12, b: x.id })}>Take out</button></span></div>`;
+    })}${!bov.length ? html`<div class="tenue pm-vacio">Your Safe is empty. Sold and bought coins wait here until you take them out.</div>` : ''}</div></div>`;
+  } else {
+    cuerpo = html`<div class="ox-notas">
+      <p><b>Players trade silver for Angel Gold here.</b> Nothing is sold by the game: every offer comes from another player.</p>
+      <ul><li><b>Sell silver</b>: choose how much silver (100,000 to 100,000,000) and its price in Angel Gold (50 to 10,000). The silver
+        leaves your backpack while it is on sale.</li>
+        <li><b>Market</b>: buy any offer with your Angel Gold. Sort by the rate to find the cheapest silver.</li>
+        <li><b>Safe</b>: the Angel Gold from your sales, the silver you bought and the silver of cancelled or expired offers wait
+        there until you take them out.</li></ul>
+      <p class="tenue">Offers are removed from the market when they expire.</p></div>`;
+  }
+  return html`<${Ventana} id="oro_m" clase="gold" titulo="Gold Exchange" ancho=${560} x0=${Math.max(10, innerWidth / 2 - 280)} y0=${110} cerrar=${cerrar}>
+    <div class="m-pestanas">${PEST.map(([n, t]) => html`<button class=${o.pag === n ? 'activa' : ''} onClick=${() => pagina(o, n)}>${t}</button>`)}</div>
+    <div class="ox">${cuerpo}<${ConfirmaM} o=${o} /><${Saldo} /></div>
+  </${Ventana}>`;
+}
+
 export function OroWnd() {
   const o = st();
+  if (o && esModerno()) return html`<${OroM} />`;
   if (!UI.listo || !o) return null;
   const tx = o.textos;
   const b = {

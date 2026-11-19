@@ -5,12 +5,14 @@
 // secundaria. El catalizador 57712 solo admite 6839 / 7098 / 9972 (el Pet Juice duplica lo que pasa la secundaria).
 // Ver game/server/descomponer.py.
 import { h } from 'preact';
+import { useState } from 'preact/hooks';
 import htm from 'htm';
 import { E, avisar } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { iconoItem } from './graphics.js';
-import { tip, tipItem } from './ui.js';
+import { tip, tipItem, Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 E.descomp = null;
@@ -48,8 +50,78 @@ export function abrirDescomp() {
 const icono = (x, extra = {}) => (x ? html`<img src=${iconoItem(x.icono)} draggable="false" style="position:absolute;left:0;top:0;width:36px;height:36px"
   onMouseMove=${(ev) => tip(ev, tipItem(x))} onMouseLeave=${() => tip(null)} ...${extra} />` : '');
 
+// ------------------------------------------------------------------ la interfaz moderna
+// Una ventana "Workshop" con las dos pestañas. Ademas de arrastrar, un clic en la mochila pone el objeto: en Break down
+// en la casilla; en Fusion el catalizador va a su casilla y lo demas llena principal y despues secundario.
+const CATALIZ = [6839, 7098, 9972];
+export function ponerEnDescomp(k) {
+  const w = E.descompWnd;
+  if (!w) return false;
+  const it = (E.bolsa.bolsa || [])[k];
+  if (!it) return true;
+  if (w.tab !== 'fusion') mandar({ t: 'descomp', accion: 'poner', k });
+  else {
+    const f = E.fusion || {};
+    const casilla = CATALIZ.includes(it.id) ? 'cat' : !f.prin ? 'prin' : 'sec';
+    mandar({ t: 'descomp', accion: 'poner_f', k, casilla });
+  }
+  return true;
+}
+function Ranura({ x, vacio, grande, soltar, sacar, etiqueta }) {
+  const [sobre, setSobre] = useState(false);
+  return html`<div class="dc-ranura-c"><div class=${'dc-ranura' + (grande ? ' grande' : '') + (sobre ? ' sobre' : '') + (x ? '' : ' vacia')}
+      onDragOver=${soltar ? (ev) => { ev.preventDefault(); setSobre(true); } : null} onDragLeave=${() => setSobre(false)}
+      onDrop=${soltar ? (ev) => { ev.preventDefault(); setSobre(false); const k = ev.dataTransfer.getData('text/x-slot'); if (k !== '') soltar(+k); } : null}
+      onContextMenu=${(ev) => { ev.preventDefault(); if (x && sacar) sacar(); }} onClick=${() => { if (x && sacar) sacar(); }}
+      onMouseMove=${x ? (ev) => tip(ev, html`<div>${tipItem(x)}${sacar ? html`<div class="tenue">Click to take it back.</div>` : ''}</div>`) : null} onMouseLeave=${() => tip(null)}>
+    ${x ? html`<img src=${iconoItem(x.icono)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${x.cant > 1 ? html`<span class="cant">${x.cant}</span>` : ''}` : html`<span class="dc-vacio">${vacio || ''}</span>`}
+  </div>${etiqueta ? html`<div class="dc-etiq">${etiqueta}</div>` : ''}</div>`;
+}
+function DescompM() {
+  const w = E.descompWnd, d = E.descomp, f = E.fusion || {};
+  const cerrar = () => { E.descompWnd = null; avisar(); };
+  const fus = w.tab === 'fusion';
+  const tab = (t) => () => { w.tab = t; w.confirma = false; w.fusionConf = false; avisar(); };
+  const res = (d && d.res || []).filter(Boolean);
+  return html`<${Ventana} id="descomp_m" clase="workshop" titulo="Workshop" ancho=${440} x0=${40} y0=${120} cerrar=${cerrar}>
+    <div class="m-pestanas"><button class=${!fus ? 'activa' : ''} onClick=${tab('romper')}>Break down</button>
+      <button class=${fus ? 'activa' : ''} onClick=${tab('fusion')}>Fusion</button></div>
+    ${!fus ? html`<div class="dc">
+      <p class="tenue chico-txt">Break blue or yellow equipment into materials. Click it in your backpack or drag it here.</p>
+      <div class="dc-centro"><${Ranura} x=${d && d.obj} grande=${true} vacio="Equipment"
+          soltar=${(k) => mandar({ t: 'descomp', accion: 'poner', k })} sacar=${() => mandar({ t: 'descomp', accion: 'sacar' })} />
+        <span class="rf-flecha">→</span>
+        <div class="dc-res">${[0, 1, 2, 3, 4].map((i) => html`<${Ranura} x=${d && d.res[i]} />`)}</div></div>
+      ${w.confirma ? html`<div class="dc-conf"><span>Dismantle <b>${d && d.obj ? d.obj.nombre : 'this item'}</b>? It is used up.</span>
+          <button class="secundario chico" onClick=${() => { w.confirma = false; avisar(); }}>No</button>
+          <button class="peligro chico" onClick=${() => { mandar({ t: 'descomp', accion: 'romper' }); w.confirma = false; avisar(); }}>Break it</button></div>`
+        : html`<div class="sm-pie"><span class="espacio"></span>
+          ${res.length ? html`<button class="principal" onClick=${() => mandar({ t: 'descomp', accion: 'tomar' })}>Take all (${res.length})</button>` : ''}
+          <button class=${res.length ? 'secundario' : 'principal'} disabled=${!(d && d.obj)} onClick=${() => { w.confirma = true; avisar(); }}>Break down</button></div>`}
+    </div>` : html`<div class="dc">
+      <p class="tenue chico-txt">Fuse the secondary item (or pet) into the main one: its green attributes improve the main item's.
+        A catalyst is optional; Pet Juice doubles what a pet passes on.</p>
+      <div class="dc-centro">
+        <${Ranura} x=${f.prin} vacio="" etiqueta="Main" soltar=${(k) => mandar({ t: 'descomp', accion: 'poner_f', k, casilla: 'prin' })} sacar=${() => mandar({ t: 'descomp', accion: 'sacar_f', casilla: 'prin' })} />
+        <span class="rf-flecha">+</span>
+        <${Ranura} x=${f.sec} vacio="" etiqueta="Secondary" soltar=${(k) => mandar({ t: 'descomp', accion: 'poner_f', k, casilla: 'sec' })} sacar=${() => mandar({ t: 'descomp', accion: 'sacar_f', casilla: 'sec' })} />
+        <span class="rf-flecha">+</span>
+        <${Ranura} x=${f.cat} vacio="" etiqueta="Catalyst" soltar=${(k) => mandar({ t: 'descomp', accion: 'poner_f', k, casilla: 'cat' })} sacar=${() => mandar({ t: 'descomp', accion: 'sacar_f', casilla: 'cat' })} />
+        <span class="rf-flecha">⇒</span>
+        <${Ranura} x=${f.prod} grande=${true} vacio="?" etiqueta="Result" />
+      </div>
+      ${w.fusionConf ? html`<div class="dc-conf"><span style="white-space:pre-line">${textoFusion(f.prin, f.sec)}</span>
+          <button class="secundario chico" onClick=${() => { w.fusionConf = false; avisar(); }}>No</button>
+          <button class="principal chico" onClick=${() => { mandar({ t: 'descomp', accion: 'fundir' }); w.fusionConf = false; avisar(); }}>Fuse</button></div>`
+        : html`<div class="sm-pie"><span class="espacio"></span>
+          <button class="principal" disabled=${!(f.prin && f.sec)} onClick=${() => { w.fusionConf = true; avisar(); }}>Fuse</button></div>`}
+    </div>`}
+  </${Ventana}>`;
+}
+
 export function DescompWnd() {
   const w = E.descompWnd, d = E.descomp;
+  if (w && esModerno()) return html`<${DescompM} />`;
   if (!UI.listo || !w) return null;
   const cerrar = () => { E.descompWnd = null; avisar(); };
   const f = E.fusion;

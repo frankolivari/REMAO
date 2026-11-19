@@ -119,3 +119,4 @@ window.__escena = escena;      // para las pruebas con navegador (la camara)
 window.__abrir = abrir;      // idem (abrir ventanas desde la prueba)
 window.__fx = FX;           // idem (los efectos de magic.so)
 window.__descomp = abrirDescomp;
+window.__oro = abrirOro;
