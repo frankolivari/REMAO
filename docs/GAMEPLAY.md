@@ -92,6 +92,15 @@ Write a name in the *Whisper* box to whisper. Shortcuts: `/w name text`, `/t` pa
 
 Which items count as each broadcaster is a rule editable in the [CMS](CMS.md) (`altavoces`).
 
+## Love and marriage
+
+- Right-click a player of the opposite sex and pick *Join love diary*; play together in a party to raise favour, then use
+  the level item to grow the relationship. At *In love* the wedding NPC lets you propose.
+- Before the wedding, use an *Oath Carving Knife* and click your *Diamond* to engrave a message (48 characters). After
+  the wedding, your partner's ring shows it in its tooltip.
+- *Love Call*: use it (2 MP and a *Diamond Fragment*) and your spouse is asked to teleport to you. It does not work in
+  instanced maps or battlefields.
+
 ## Item Mall
 
 `I` opens the Mall. In the Modern interface it is searchable across every page, can be sorted by price or name, and

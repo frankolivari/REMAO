@@ -199,6 +199,7 @@ export function tipItem(it, precio) {
     ${it.gemas ? html`<div style="color:#9a9cf7">Inlaid gem (${it.gemas.length} / ${it.huecos})${it.gemas.map((g) => html`<div>· ${g}</div>`)}${Object.entries(it.gemas_bono || {}).map(([k, v]) => ` ${NOMBRE_STAT[k] || k} +${v}`).join(' ·')}</div>` : ''}
     ${it.ref ? html`<div style="color:#c894ff">Enhanced +${it.ref}${Object.entries(it.ref_bono || {}).map(([k, v]) => ` · ${NOMBRE_STAT[k] || k} +${v}`).join('')}</div>` : ''}
     ${it.dur ? lineaDur(it.dur) : ''}
+    ${it.grabado ? html`<div style="color:#ff9ad5;font-style:italic">“${it.grabado}”${it.grabado_de ? html`<span class="tenue"> — ${it.grabado_de}</span>` : ''}</div>` : ''}
     ${it.gexp != null ? html`<div style="color:#5dff5d">Stored experience value: ${it.gexp}</div><div class="tenue">Use: Absorb the experience value from the gem.</div>` : ''}
     ${it.mascota ? tipMascota(it.mascota) : ''}
     ${it.set ? bloqueSet(it.set) : ''}

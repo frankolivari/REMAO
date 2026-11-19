@@ -2505,6 +2505,8 @@ class Sesion:
             _amor.proponer(self, nombre)
         elif cod in (9, 10):
             _amor.responder_boda(self, cod == 9)
+        elif cod == 24:
+            _amor.responder_llamada(self, bool(arg))     # Love Call: netcommand(24, 1 | 0)
         elif cod == 0:
             _amor.mandar(self)
 
@@ -2545,6 +2547,10 @@ class Sesion:
     def c_herencia(self, m):
         """c2s 'herencia': lo mismo, confirmado (OnOpenConfirmWndAndCheck -> heredar)."""
         _herencia.heredar(self, m)
+
+    def c_grabar(self, m):
+        """c2s 'grabar': {k: el cuchillo, destino, texto?} (C->S 0x53; amor.grabar)."""
+        _amor.grabar(self, m.get('k'), m.get('destino'), m.get('texto'))
 
     def c_mender(self, m):
         """c2s 'mender': {k: el mender, destino} (durabilidad.mender)."""
@@ -3059,7 +3065,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'gremio_donar', 'gremio_skill', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
-         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'mender', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
+         'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}
 
 
 def _items_ruta_mapas(grafo, desde, hasta):

@@ -16,13 +16,26 @@ Lo que decide el servidor original y no se conoce (reglas (h)):
   - cuanto favor da jugar juntos: amor_pts_muerte por monstruo que mata uno estando en el mismo equipo y cerca del otro,
     con tope diario amor_tope_dia; -20 si pasan 2 dias sin sumar (texto 3047, del cliente);
   - el favor con que se empieza (0) y que la boda gasta el diamante 4993 y la piedra 4994 de los dos.
+El grabado (4990 Oath Carving Knife, 使用公式 41, cursor 0x24 sobre el objeto): solo sobre el diamante 4993 (3034 si no,
+3035 si ya tiene), la ventana 58851 "Please enter the words you want to engrave:" (48 letras) y C->S 0x53 [cuchillo]
+[diamante][texto]; el tooltip lo muestra en /c$9. "After the wedding, this message will be imprinted on the other party's
+ring forever" (4993): (h) la boda copia el texto del diamante de cada uno al otro (p['grabado_pareja']) y los anillos
+4996 / 4997 lo muestran; el divorcio lo borra.
+Love Call (4969, 使用公式 27 -> 6421 公式 18, 消耗MP 2, 消耗道具 4992 x1, 使用不扣): al conyuge le llega 24250 con 948
+"Do you want to accept %s's summons and teleport to him?" y contesta con netcommand(24, 1 | 0). (h) no sirve si alguno de
+los dos esta en un mapa con copias (動態空間 / etapas), en los campos de batalla o muerto; el pedido vence a los 60 s.
 """
 import time
 
 MAX = 5
 OBJETO_NIVEL = {1: 4982, 2: 4983, 3: 4984, 4: 4985, 5: 4986, 6: 4987, 7: 4988, 8: 4989}
 NOMBRE_NIVEL = {1: 2993, 2: 2994, 3: 2995, 4: 2996, 5: 2997, 6: 3041, 7: 3042, 8: 3043, 9: 3044}
-REGLAS = {'amor_pts_muerte': 1, 'amor_tope_dia': 500, 'amor_distancia': 15}
+REGLAS = {'amor_pts_muerte': 1, 'amor_tope_dia': 500, 'amor_distancia': 15,
+          'amor_llamada_s': 60,          # (h) cuanto espera la respuesta de Love Call
+          }
+DIAMANTE, CUCHILLO, FRAGMENTO, ANILLOS = 4993, 4990, 4992, (4996, 4997)
+GRABADO_MAX = 48                          # 58853 (MEDIT, el limite del cliente)
+VETADOS = {64, 65, 66, 67, 68, 69, 155, 447, 448}     # (h) campos de batalla y guerras de ciudades
 DIA = 86400
 
 
@@ -314,7 +327,10 @@ def responder_boda(s, ok):
     if not ok:
         return _ack(de, 8, s.p['nombre'])
     ahora = int(time.time())
+    grab = {id(a): _grabado_de(a.p) for a in (de, s)}
     for a, b in ((de, s), (s, de)):
+        if grab[id(b)]:
+            a.p['grabado_pareja'] = {'de': b.p['nombre'], 'texto': grab[id(b)]}
         for obj in (4993, 4994):
             if _items.cuantos(a.p, obj):
                 _items.quitar(a.c, a.p, obj, 1)
@@ -343,6 +359,7 @@ def divorciar(s):
     _items.quitar(c, p, 4948, 1)
     pid = int(p['pareja'])
     p['pareja'], p['boda'] = 0, 0
+    p.pop('grabado_pareja', None)
     s.mandar({'t': 'pareja', 'id': 0})
     s.mandar(_items.vista(c, p))
     _quitar(s, pid)
@@ -371,6 +388,112 @@ def conectado(s):
             if int(o.p.get('pareja') or 0) == s.p['id']:
                 o.aviso(o.c.s(1846, s.p['nombre'], defecto=f"Your partner {s.p['nombre']} is online~"), 'sistema')
             mandar(o)
+
+
+
+# ---------------------------------------------------------------- el grabado del diamante
+def _grabado_de(p):
+    """El texto del diamante grabado que lleva (el primero), o ''."""
+    for x in p['bolsa']:
+        if x and x['item'] == DIAMANTE and x.get('grabado'):
+            return x['grabado']
+    return ''
+
+
+def grabar(s, k, destino, texto=None):
+    """c2s 'grabar' {k: el cuchillo, destino, texto?}: sin texto valida y pide el texto (58851); con texto graba.
+    (h) el cuchillo se gasta (1)."""
+    import items as _items
+    import refuerzo as _ref
+    c, p = s.c, s.p
+    try:
+        k = int(k)
+    except (TypeError, ValueError):
+        return
+    x = p['bolsa'][k] if 0 <= k < len(p['bolsa']) else None
+    it = c.item(x['item']) if x else None
+    if not it or _items.datos(it).get('使用公式') != '41':
+        return
+    obj, donde = _ref._destino(s, destino)
+    if not obj or donde[0] != 'bolsa' or obj['item'] != DIAMANTE:
+        return s.aviso(c.s(3034, defecto='Unable to annotate this item'), 'malo')
+    if obj.get('grabado'):
+        return s.aviso(c.s(3035, defecto='This prop has been noted'), 'malo')
+    if texto is None:
+        return s.mandar({'t': 'grabar_texto', 'k': k, 'destino': {'cont': 'bolsa', 'k': donde[1]}, 'max': GRABADO_MAX})
+    texto = ' '.join(str(texto).split())[:GRABADO_MAX]
+    if not texto:
+        return
+    obj['grabado'] = texto
+    x['cant'] -= 1
+    if x['cant'] <= 0:
+        p['bolsa'][k] = None
+    s.mandar(_items.vista(c, p))
+    s.aviso('The words are carved into the Diamond. After the wedding they will shine on your partner\'s ring.', 'sistema')
+    s.guardar()
+
+
+# ---------------------------------------------------------------- Love Call
+def _vetado(c, mapa):
+    import etapas as _etapas
+    return (mapa is None or mapa.id in VETADOS or mapa.clave != mapa.id or _etapas.es_etapa(c, mapa.id)
+            or bool(c.datos_mapa(mapa.id).get('進入需求物品')))
+
+
+def puede_llamar(s):
+    """El error de Love Call antes de lanzarlo, o None."""
+    c, p = s.c, s.p
+    if not p.get('pareja'):
+        return c.s(1843, defecto='You are not married yet.')
+    o = _otro(s, int(p['pareja']))
+    if not o or o.j is None:
+        return c.s(2982, defecto='The other party is not online.')
+    import items as _items
+    if _items.cuantos(p, FRAGMENTO) < 1:
+        return f"You need {(c.item(FRAGMENTO) or {}).get('nombre', 'Diamond Fragments')} to call your partner."
+    if _vetado(c, s.j.mapa) or _vetado(c, o.j.mapa):
+        return 'Love Call cannot be used here, or your partner is in a restricted map (such as a dungeon).'
+    if getattr(o, 'llamada_de', None) and time.time() < o.llamada_de[1]:
+        return 'Your partner has not answered your last call yet.'
+    return None
+
+
+def llamar(s):
+    """El efecto de 6421 (公式 18): gasta el fragmento y le pregunta al conyuge (24250 / 948)."""
+    import items as _items
+    c, p = s.c, s.p
+    err = puede_llamar(s)
+    if err:
+        return s.aviso(err, 'malo')
+    o = _otro(s, int(p['pareja']))
+    _items.quitar(c, p, FRAGMENTO, 1)
+    s.mandar(_items.vista(c, p))
+    o.llamada_de = (p['id'], time.time() + _r(c, 'amor_llamada_s'))
+    o.mandar({'t': 'amor_llamada', 'nombre': p['nombre'], 'texto': o.c.s(948, p['nombre'])})
+    s.aviso(f"Your call reaches {o.p['nombre']}...", 'sistema')
+
+
+def responder_llamada(s, ok):
+    """netcommand(24, 1 | 0): el conyuge va (o no) a donde esta quien llamo."""
+    pedido = getattr(s, 'llamada_de', None)
+    s.llamada_de = None
+    if not pedido or time.time() > pedido[1]:
+        return s.aviso('The call has expired.', 'malo') if ok and pedido else None
+    o = _otro(s, pedido[0])
+    if o is None or o.j is None:
+        return s.aviso(s.c.s(2982, defecto='The other party is not online.'), 'malo')
+    if not ok:
+        return o.aviso(f"{s.p['nombre']} did not answer your call.", 'malo')
+    if s.j is None or s.j.muerto or o.j.muerto:
+        return s.aviso('You cannot answer the call right now.', 'malo')
+    if _vetado(s.c, s.j.mapa) or _vetado(s.c, o.j.mapa):
+        return s.aviso('Love Call cannot take you there.', 'malo')
+    mid, x, y = o.j.mapa.id, o.j.x, o.j.y
+    s.mandar({'t': 'dialogo_fin'})
+    s.entrar_mapa(mid, x, y)
+    if s.j is not None:
+        s.j.mapa.difundir({'t': 'efecto', 'id': s.j.id, 'efecto': 'nivel'})
+    o.aviso(f"{s.p['nombre']} answers your call!", 'sistema')
 
 
 import content as _contenido

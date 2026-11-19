@@ -33,6 +33,9 @@ al('amigo_pedido', (m) => { st().dlg = { tipo: 'pedido', texto: m.texto }; });
 al('amor', (m) => { E.amor = m; });
 al('amor_pedido', (m) => { st().dlg = { tipo: 'amor_pedido', texto: m.texto }; });
 al('amor_propuesta', (m) => { st().dlg = { tipo: 'amor_propuesta', texto: m.texto }; });
+al('amor_llamada', (m) => { st().dlg = { tipo: 'amor_llamada', texto: m.texto }; });     // Love Call (24250 / 948)
+al('grabar_texto', (m) => { st().dlg = { tipo: 'grabar', k: m.k, destino: m.destino, max: m.max || 48 }; st().grabado = ''; });
+const mandarGrabado = (d) => { const t = (st().grabado || '').trim(); if (t) mandar({ t: 'grabar', k: d.k, destino: d.destino, texto: t }); };
 al('amor_casar', (m) => { st().dlg = { tipo: 'amor_casar', lista: m.lista, i: 0 }; });
 al('pareja', (m) => { if (E.amor) E.amor.pareja = m.id; });
 al('correos', (m) => { E.correos = m.lista; E.noLeidos = m.lista.filter((x) => !x.leido).length; });
@@ -81,6 +84,15 @@ function DialogoM() {
     bot = [['Cancel', () => {}], ['Say goodbye', () => mandar({ t: 'amor', cod: 6, arg: d.id }), 'peligro']]; }
   else if (d.tipo === 'amor_propuesta') { titulo = 'A proposal'; cuerpo = limpio(d.texto);
     bot = [['Not now', () => mandar({ t: 'amor', cod: 10 })], ['Yes, I do', () => mandar({ t: 'amor', cod: 9 }), 'principal']]; }
+  else if (d.tipo === 'amor_llamada') { titulo = 'Love Call'; cuerpo = limpio(d.texto);
+    bot = [['Stay here', () => mandar({ t: 'amor', cod: 24, arg: 0 })], ['Go to them', () => mandar({ t: 'amor', cod: 24, arg: 1 }), 'principal']]; }
+  else if (d.tipo === 'grabar') {
+    titulo = 'Engrave the Diamond';
+    cuerpo = html`<div class="tenue" style="margin-bottom:6px">The words you want to engrave (your partner's ring will carry them after the wedding):</div>
+      <input autofocus maxLength=${d.max} value=${u.grabado || ''} style="width:100%" placeholder="Up to ${d.max} characters"
+      onInput=${(ev) => { u.grabado = ev.target.value; }} onKeyDown=${(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') { mandarGrabado(d); cerrar(); } }} />`;
+    bot = [['Cancel', () => {}], ['Engrave', () => mandarGrabado(d), 'principal']];
+  }
   else if (d.tipo === 'amor_casar') {
     const n = d.lista.length, sel = d.lista[((d.i % n) + n) % n];
     titulo = 'Propose to…';
@@ -126,6 +138,15 @@ function Dialogo() {
   if (d.tipo === 'amor_romper') {          // 59857: "Are you sure you want to say goodbye?" -> lovecommand('', 6, charId)
     return html`<${Wnd} id=${59857} clave="amor_romper" x=${x} y=${y} z=${z} b=${{
       59859: { clic: () => { mandar({ t: 'amor', cod: 6, arg: d.id }); cerrar(); } }, 59860: { clic: cerrar } }} />`;
+  }
+  if (d.tipo === 'amor_llamada') {         // 24250: 948 "Do you want to accept %s's summons and teleport to him?" -> netcommand(24, 1|0)
+    return html`<${Wnd} id=${24250} clave="amor_llamada" x=${x} y=${y} z=${z} b=${{ 24251: { texto: d.texto },
+      24252: { clic: () => { mandar({ t: 'amor', cod: 24, arg: 1 }); cerrar(); } }, 24253: { clic: () => { mandar({ t: 'amor', cod: 24, arg: 0 }); cerrar(); } } }} />`;
+  }
+  if (d.tipo === 'grabar') {               // 58851: "Please enter the words you want to engrave:" (58853, 48) -> C->S 0x53
+    return html`<${Wnd} id=${58851} clave="grabar" x=${innerWidth / 2 - 200} y=${y} z=${z} b=${{
+      58853: { valorEdit: u.grabado || '', onInput: (ev) => { u.grabado = ev.target.value.slice(0, d.max); } },
+      58854: { clic: () => { mandarGrabado(d); cerrar(); } }, 58855: { clic: cerrar } }} />`;
   }
   if (d.tipo === 'amor_casar') {           // 59850: elegir con quien (3 < nivel < 100) -> 8 [nombre]; 11 cancela
     const n = d.lista.length, sel = d.lista[((d.i % n) + n) % n];

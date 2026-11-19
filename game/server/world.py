@@ -1354,6 +1354,9 @@ class Jugador(Ent):
         formula = _hab._n(d.get('公式'))
         if formula == 16:
             return self.teletransportar(h, d)
+        if formula == 18 and isinstance(self, Jugador):
+            import amor as _amor                   # Love Call (6421): el conyuge viene si acepta
+            return _amor.llamar(self.sesion)
         if formula == 6 and obj == '屍體':
             # Revival I..: 動態參數1 = el % de vida con que vuelve (h: "the higher the level, the more HP")
             if isinstance(t, Jugador) and t.muerto and t.mapa is mapa:

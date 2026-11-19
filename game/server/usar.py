@@ -62,7 +62,9 @@ def _sin_sistema(it, d):
     if cat in ('寵物奧義', '幻獸培養皿', '經驗寶石') or obj == '目標寵物':
         return 'That pet item is not available yet.'
     if f == '21':
-        return 'Click the equipment to repair.'                # Mender: cursor sobre el equipo (durabilidad.mender)
+        return 'Click the equipment to repair.'
+    if f == '41':
+        return 'Click the Diamond you want to engrave.'          # Oath Carving Knife (amor.grabar)                # Mender: cursor sobre el equipo (durabilidad.mender)
     if cat == '重鑄道具' or f == '22':
         return 'Click the equipment.'                          # (recast, modo 28 / quitar un verde, modo 32)
     if cat == '寶石' or f == '39':
@@ -229,6 +231,11 @@ def usar(s, m):
     if f == '49':
         return _cristal(s, k, x, it, m)
     if it.get('magia'):
+        if _n((c.hechizo_datos(it['magia']) or {}).get('公式')) == 18:
+            import amor as _amor                     # Love Call: que se pueda antes de gastar el MP
+            err = _amor.puede_llamar(s)
+            if err:
+                return s.aviso(err, 'malo')
         return _hechizo(s, k, x, it, d, m)
     if _n(d.get('特效編號')) and d.get('使用目標') in ('玩家', '地板'):
         # los tubos de amor (Big Love Tube, 特效編號 21): solo el efecto, sobre el jugador elegido

@@ -47,6 +47,8 @@ def info(c, i):
         out['exp_propia'] = True            # esencia de EXP: mascota o uno mismo (58800)
     if datos(it).get('使用公式') == '34':
         out['cursor'] = 'manteca'           # Pet Butter: sobre el objeto mascota (59410)
+    if datos(it).get('使用公式') == '41':
+        out['cursor'] = 'grabar'            # Oath Carving Knife: sobre el diamante 4993 (cursor 0x24)
     if datos(it).get('使用公式') == '21':
         out['cursor'] = 'mender'            # Stellar Mender / 7★..9★ Mender: sobre el equipo
     if out['desc'].strip() == '%s':
@@ -247,6 +249,12 @@ def vista(c, p):
             i['ref'] = x['ref']
             i['ref_bono'] = _ref.bono(c, x)
             i['nombre'] = f"{i['nombre']} +{x['ref']}"
+        if x.get('grabado'):                         # el diamante grabado (amor.grabar): /c$9%s/c*
+            i['grabado'] = x['grabado']
+        elif x['item'] in (4996, 4997) and (p.get('grabado_pareja') or {}).get('texto'):
+            g = p['grabado_pareja']                  # (h) el anillo lleva lo que grabo el conyuge
+            i['grabado'] = g['texto']
+            i['grabado_de'] = g.get('de', '')
         if x.get('gexp') is not None:                # gema sacada de una mascota: 2278 "Stored experience value: %d"
             i['gexp'] = x['gexp']
             i['exp_propia'] = True                   # se usa sobre una mascota o sobre uno mismo (58800)
