@@ -46,6 +46,21 @@ def _hoy():
     return time.strftime('%Y-%m-%d')
 
 
+def nombres_iconos(c, textos):
+    """Los "/i#NNNNNN..." de las preguntas son iconos de objetos (el 原型介面 de item.xml): el nombre del primer objeto
+    con ese icono, para el tooltip y la etiqueta de la interfaz moderna."""
+    import re
+    out = {}
+    for t in textos:
+        for n in re.findall(r'/i#(\d{6})', str(t or '')):
+            ic = int(n)
+            if ic not in out:
+                r = c._c(('icono_item', ic), lambda: c.q1('select nombre from items where icono=? order by id limit 1', (ic,)))
+                if r:
+                    out[ic] = r['nombre']
+    return out
+
+
 def preguntas(c, tipo):
     def f():
         return {r['id']: json.loads(r['datos']) for r in c.q('select id, datos from preguntas where tipo=?', (tipo,))
@@ -150,8 +165,9 @@ def ronda(s):
     st.setdefault('vistas', []).append(qid)
     d = tabla[qid]
     s.mandar({'t': 'qa_ronda', 'desde': desde, 'hasta': casilla, 'mundo': q.mundo_pts})
-    s.mandar({'t': 'qa_pregunta', 'qid': qid, 'texto': d['q'], 'op': [d['op'][k - 1] for k in perm], 'segs': T_PREGUNTA,
-              'mundo': q.mundo_pts})
+    ops = [d['op'][k - 1] for k in perm]
+    s.mandar({'t': 'qa_pregunta', 'qid': qid, 'texto': d['q'], 'op': ops, 'segs': T_PREGUNTA,
+              'mundo': q.mundo_pts, 'iconos': nombres_iconos(c, [d['q'], *ops])})
     tk = st['token'] = st['token'] + 1
 
     def vence():
@@ -451,7 +467,8 @@ def _tf_pregunta(mundo):
     texto = preguntas(mundo.c, 'tf')[tf.qid]['q']
     for s, v in tf.inscriptos.items():
         v['resp'], v['funcion'] = None, 0
-        s.mandar({'t': 'tf_pregunta', 'qid': tf.qid, 'n': tf.n, 'texto': texto, 'segs': T_PREGUNTA})
+        s.mandar({'t': 'tf_pregunta', 'qid': tf.qid, 'n': tf.n, 'texto': texto, 'segs': T_PREGUNTA,
+                  'iconos': nombres_iconos(s.c, [texto])})
     mundo.programar(T_PREGUNTA + 1, lambda n=tf.n: _tf_cerrar(mundo, n))
 
 

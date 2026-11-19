@@ -7,6 +7,9 @@ import { E, avisar, aviso } from './state.js';
 import { mandar, al } from './network.js';
 import { Wnd, UI } from './wnd.js';
 import { abrirMall } from './mall.js';
+import { Ventana } from './ui.js';
+import { iconoItem } from './graphics.js';
+import { esModerno } from './moderno.js';
 
 const html = htm.bind(h);
 const QA = (accion, extra = {}) => mandar({ t: 'qa', accion, ...extra });
@@ -231,7 +234,147 @@ function TfWnds() {
   return html`${out}`;
 }
 
+// ------------------------------------------------------------------ la interfaz moderna
+// El menu (dos tarjetas: opcion multiple a cualquier hora y el Verdadero / Falso con horario), la ventana de preguntas
+// (la ruleta de 16 casillas con lo que hace cada una, la pregunta con su reloj, las cuatro respuestas, las tres ayudas
+// con su precio, los puntos, los jugadores y el ranking), los premios y el T/F (aviso, pregunta, gente y liquidacion).
+const RULETA = { 0: ['×2', 'Double points'], 2: ['+10', '+10 points'], 3: ['+1', '+1 point'], 5: ['×3', 'Triple, or lose them'],
+  8: ['Share', 'Everyone who answers shares the World points'], 10: ['W÷2', 'World points halved'], 11: ['W×2', 'World points doubled'],
+  13: ['Share ✓', 'Those who answer right share the World points'] };
+const AYUDAS = [['Must win', 5, 'Marks the right answer'], ['One of two', 3, 'Removes two wrong answers'], ['Audience', 1, 'Shows what other players answered']];
+const LETRA = ['A', 'B', 'C', 'D'];
+// "/i#" + 6 cifras de icono + ancho y alto (2 + 2) + ceros: un icono de objeto dentro del texto (las preguntas de "cual de
+// estos objetos..."; el 原型介面 de item.xml)
+function ConIconos({ t, nombres = {} }) {
+  const partes = String(t || '').split(/(\/i#\d{16})/);
+  return html`${partes.map((p) => {
+    const m = /^\/i#(\d{6})(\d\d)(\d\d)/.exec(p);
+    const n = m && nombres[+m[1]];
+    return m ? html`<img class="ac-icono" src=${iconoItem(+m[1])} title=${n || ''} style=${`width:${+m[2] || 30}px;height:${+m[3] || 30}px`}
+      onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />${n ? html`<span class="ac-icono-n">${n}</span>` : ''}` : p;
+  })}`;
+}
+function Reloj({ p, total = 10 }) {
+  const r = resta(p);
+  return html`<div class="ac-reloj"><div class="rf-tasa-barra"><i style=${`width:${(100 * r) / total}%;background:${r > 5 ? '#4ade80' : r > 2 ? '#facc15' : '#f87171'}`}></i></div><b>${r}s</b></div>`;
+}
+function MenuM() {
+  if (!E.academia) return null;
+  const tfAbierto = !!(E.tf && E.tf.inscripcion);
+  const cerrar = () => { E.academia = false; avisar(); };
+  return html`<${Ventana} id="academia_m" clase="academy" titulo="Cherubian Academy" ancho=${420} x0=${100} y0=${110} cerrar=${cerrar}>
+    <div class="ac-menu">
+      <div class="ac-tarjeta"><div class="ac-ico">❓</div><div><b>Multiple choice</b><p class="tenue chico-txt">Any time. Four answers, ten seconds,
+        a roulette that changes the points. Each answer costs a little silver.</p></div>
+        <button class="principal" onClick=${() => { if (E.qa) return aviso('Close the multiple-choice game first.', 'malo'); QA('unirse'); cerrar(); }}>Join</button></div>
+      <div class="ac-tarjeta"><div class="ac-ico">⚖️</div><div><b>True or False</b><p class="tenue chico-txt">${T(3526) || 'Every evening at 19:00 and every Saturday and Sunday at 10:00'}.
+        Level 20–150, 10,000 silver, 30 questions.</p></div>
+        <button class="principal" disabled=${!tfAbierto} onClick=${() => { TF(0); cerrar(); }}>${tfAbierto ? 'Sign up' : 'Closed'}</button></div>
+    </div>
+  </${Ventana}>`;
+}
+function QaM() {
+  const q = E.qa;
+  if (!q) return null;
+  const p = q.pregunta;
+  let lit = q.casilla ?? -1;
+  if (q.giro) {
+    const f = Math.min(1, (performance.now() - q.giro.t0) / 4000);
+    lit = (q.giro.desde + Math.round(q.giro.pasos * (1 - (1 - f) * (1 - f)))) % 16;
+    if (f < 1) setTimeout(avisar, 60);
+  }
+  const vivo = p && !p.cerrada && !q.resultado;
+  const stat = (n, v) => html`<div class="ac-stat"><span class="tenue">${n}</span><b>${v}</b></div>`;
+  return html`<${Ventana} id="qa_m" clase="quiz" titulo="Cherubian Academy · Multiple choice" ancho=${720} x0=${Math.max(10, innerWidth / 2 - 360)} y0=${80}
+      cerrar=${() => { q.salir = true; avisar(); }}>
+    <div class="ac">
+      <div class="ac-ruleta">${Array.from({ length: 16 }, (_, i) => { const r = RULETA[i];
+        return html`<div class=${'ac-casilla' + (i === lit ? ' lit' : '') + (r ? ' efecto' : '')} title=${r ? r[1] : 'Nothing special'}>${r ? r[0] : '·'}</div>`; })}</div>
+      <div class="ac-cuerpo">
+        <div class="ac-preg">
+          ${p && vivo ? html`<${Reloj} p=${p} />` : ''}
+          <div class="ac-texto">${p ? html`<${ConIconos} t=${p.texto} nombres=${p.iconos} />` : 'Waiting for the next question…'}</div>
+          <div class="ac-resps">${[0, 1, 2, 3].map((i) => { const k = i + 1;
+            if (!p || p.quitar.includes(k)) return html`<div class="ac-resp vacia"></div>`;
+            const bien = q.resultado && q.resultado.correcta === k, mia = p.elegida === k;
+            return html`<button class=${'ac-resp' + (mia ? ' mia' : '') + (bien ? ' bien' : '') + (q.resultado && mia && !bien ? ' mal' : '') + (p.todas && !q.resultado ? ' pista' : '')}
+                disabled=${!vivo} onClick=${() => { p.elegida = k; QA('responder', { qid: p.qid, b: k }); avisar(); }}>
+              <b>${LETRA[i]}</b><span><${ConIconos} t=${p.op[i]} nombres=${p.iconos} /></span>${p.pct ? html`<em>${p.pct[i]}%</em>` : ''}</button>`; })}</div>
+          ${q.resultado ? html`<div class=${'ac-veredicto ' + (q.resultado.bien ? 'bien' : 'mal')}>${q.resultado.bien ? 'Correct!' : 'Wrong answer'}</div>` : ''}
+          <div class="ac-ayudas">${AYUDAS.map(([n, ag, d], i) => html`<button class="secundario chico" title=${d} disabled=${!vivo}
+            onClick=${() => QA('funcion', { f: i + 1 })}>${n} <span class="ox-ag"><i></i>${ag}</span></button>`)}</div>
+        </div>
+        <div class="ac-lado">
+          <div class="ac-stats">${stat('Streak', q.racha || 0)}${stat('Today', num(q.hoy))}${stat('Points', num(q.puntos))}${stat('Today pts', num(q.puntos_hoy))}
+            ${stat('Unclaimed', num(q.sin_cobrar))}${stat('World pts', num(q.mundo))}</div>
+          <h5>Ranking</h5><div class="ac-rank">${(q.ranking || []).slice(0, 10).map((r, i) => html`<div><span>${i + 1}. ${r[0]}</span><b>${num(r[1])}</b></div>`)}</div>
+          <h5>Players (${(q.jugadores || []).filter(Boolean).length})</h5><div class="ac-jug">${(q.jugadores || []).filter(Boolean).join(' · ')}</div>
+        </div>
+      </div>
+      ${q.salir ? html`<div class="dc-conf"><span>Leave the multiple-choice game?</span>
+          <button class="secundario chico" onClick=${() => { q.salir = false; avisar(); }}>No</button>
+          <button class="principal chico" onClick=${() => { QA('salir'); E.qa = null; avisar(); }}>Leave</button></div>`
+        : html`<div class="sm-pie"><span class="tm-oro chico"><i></i>${num(q.oro)}</span><span class="ox-ag"><i></i>${num(q.ag)}</span><span class="espacio"></span>
+          <button class="secundario chico" onClick=${() => abrirMall()}>Mall</button>
+          <button class="principal chico" onClick=${() => QA('premios')}>Prizes</button></div>`}
+    </div>
+  </${Ventana}>`;
+}
+function PremiosM() {
+  const m = E.qaPremios;
+  if (!m) return null;
+  const cerrar = () => { E.qaPremios = null; avisar(); };
+  const fila = (n, v, extra) => html`<div class="ac-fila"><span>${n}</span><b>${v}</b>${extra ? html`<em class="verde">${extra}</em>` : ''}</div>`;
+  return html`<${Ventana} id="qa_premios_m" clase="quizprize" titulo="Academy prizes" ancho=${360} x0=${innerWidth / 2 - 180} y0=${140} cerrar=${cerrar}>
+    <div class="dc">
+      ${fila('Previous points', num(m.previo))}${fila('Right answers', num(m.aciertos))}${fila('Points', num(m.puntos), m.sumado ? '+20%' : '')}
+      ${fila('Bonus', m.sumado ? num(m.bono) : '0')}${fila('Total', num(m.total))}${fila('Best streak', num(m.racha_max))}
+      <div class="ac-cobrar"><div><span class="tenue">EXP</span><b>${num(m.exp)}</b><button class="principal chico" onClick=${() => QA('cobrar', { cual: 1 })}>Claim EXP</button></div>
+        <div><span class="tenue">Skill EXP</span><b>${num(m.exp_hab)}</b><button class="principal chico" onClick=${() => QA('cobrar', { cual: 2 })}>Claim skill EXP</button></div></div>
+      <div class="sm-pie"><span class="espacio"></span><button class="secundario chico" disabled=${m.sumado} onClick=${() => QA('sumar')}>
+        Add points +20% <span class="ox-ag"><i></i>100</span></button></div>
+    </div>
+  </${Ventana}>`;
+}
+function TfM() {
+  const t = E.tf;
+  if (!t) return null;
+  const out = [];
+  if (t.aviso) out.push(html`<div class="ac-banner"><span>⚖️ <b>True or False</b> is open for sign-ups!</span>
+    <button class="principal chico" onClick=${() => TF(0)}>Sign up</button><button class="secundario chico" onClick=${() => { t.aviso = false; avisar(); }}>Later</button></div>`);
+  if (t.pregunta) {
+    const p = t.pregunta, vivo = resta(p) > 0;
+    out.push(html`<${Ventana} id="tf_m" clase="truefalse" titulo=${`True or False · question ${p.n}`} ancho=${460} x0=${innerWidth / 2 - 230} y0=${90}>
+      <div class="ac-preg">
+        ${vivo ? html`<${Reloj} p=${p} />` : ''}
+        <div class="ac-texto"><${ConIconos} t=${p.texto} nombres=${p.iconos} /></div>
+        <div class="ac-vf"><button class=${'ac-v' + (t.sel === 0 ? ' mia' : '')} disabled=${!vivo || t.respondida} onClick=${() => TF(1)}>✓ True</button>
+          <button class=${'ac-f' + (t.sel === 1 ? ' mia' : '')} disabled=${!vivo || t.respondida} onClick=${() => TF(2)}>✗ False</button></div>
+        ${t.gente ? html`<div class="tenue chico-txt" style="text-align:center">${t.gente.gente} players · ${t.gente.pct}% bonus for the crowd</div>` : ''}
+        ${t.conf ? html`<div class="dc-conf"><span>${t.conf === 4 ? 'Go straight to the right answer for 5 Angel Gold?' : 'Switch to the other answer for 5 Angel Gold?'}</span>
+            <button class="secundario chico" onClick=${() => { t.conf = null; avisar(); }}>No</button>
+            <button class="principal chico" onClick=${() => { TF(t.conf); t.conf = null; avisar(); }}>Yes</button></div>`
+          : html`<div class="ac-ayudas">${!t.respondida ? html`<button class="secundario chico" disabled=${!vivo} onClick=${() => { t.conf = 4; avisar(); }}>Must win <span class="ox-ag"><i></i>5</span></button>`
+            : html`<button class="secundario chico" disabled=${!vivo} onClick=${() => { t.conf = 3; avisar(); }}>Change answer <span class="ox-ag"><i></i>5</span></button>`}</div>`}
+      </div></${Ventana}>`);
+  }
+  if (t.fin) {
+    const f = t.fin;
+    out.push(html`<${Ventana} id="tf_fin_m" clase="tfresult" titulo="True or False · results" ancho=${380} x0=${innerWidth / 2 - 190} y0=${100} cerrar=${() => { t.fin = null; avisar(); }}>
+      <div class="dc">
+        <div class="ac-nota">${['D', 'C', 'B', 'A', 'S'][f.nota] || '–'}</div>
+        <div class="ac-stats">${[['Right', f.aciertos], ['Best streak', f.racha_max], ['Streak bonus', `${f.racha_pct}%`], ['Crowd bonus', `${f.gente_pct}%`],
+          ['Extra bonus', `${f.funcion_pct}%`]].map(([n, v]) => html`<div class="ac-stat"><span class="tenue">${n}</span><b>${v}</b></div>`)}</div>
+        <div class="ac-cobrar"><div><span class="tenue">EXP</span><b>${num(f.exp)}</b></div><div><span class="tenue">Skill EXP</span><b>${num(f.exp_hab)}</b></div></div>
+        <div class="sm-pie"><button class="secundario chico" disabled=${f.funcion_pct > 0} onClick=${() => TF(5)}>Add points +20% <span class="ox-ag"><i></i>50</span></button>
+          <span class="espacio"></span><button class="principal" disabled=${f.cobrado} onClick=${() => TF(6)}>${f.cobrado ? 'Claimed' : 'Claim'}</button></div>
+      </div></${Ventana}>`);
+  }
+  return html`${out}`;
+}
+
 export function AcademiaWnds() {
+  if (esModerno()) return html`<${MenuM} /><${QaM} /><${PremiosM} /><${TfM} />`;
   if (!UI.listo) return null;
   return html`<${MenuWnd} /><${EntrarWnd} /><${QaWnd} /><${PremiosWnd} /><${TfWnds} />`;
 }
