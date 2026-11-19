@@ -6,7 +6,7 @@
 
   GET  /api/site/estado                                      -> online, cuentas, personajes...
   GET  /api/site/noticias                                    -> las publicadas
-  GET  /api/site/ranking?tipo=nivel|riqueza|logros|gremios
+  GET  /api/site/ranking?tipo=nivel|riqueza|logros|gremios|dota
   GET  /api/site/eventos                                     -> los eventos con horario: proxima vez, estado, duenios
   GET  /api/site/buscar?tipo=items|monstruos|mapas&q=&pag=
   GET  /api/site/item/<id>                                   -> el objeto + de donde sale (mall, tiendas, monstruos)

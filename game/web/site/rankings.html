@@ -13,7 +13,8 @@
   import { $, $$, api, esc, fmt, NUBE } from '/site/site.js';
   $('#nubes').innerHTML = `<div style="position:absolute;left:8%;top:24%">${NUBE(200, 'flota')}</div><div style="position:absolute;right:4%;top:40%">${NUBE(240, 'flota lenta')}</div>`;
   const TIPOS = { nivel: ['Level', 'Character', 'Class', 'Level'], riqueza: ['Wealth', 'Character', 'Class', 'Gold'],
-    logros: ['Achievements', 'Character', 'Class', 'Achievements'], gremios: ['Guilds', 'Guild', 'Leader', 'Members'] };
+    logros: ['Achievements', 'Character', 'Class', 'Achievements'], gremios: ['Guilds', 'Guild', 'Leader', 'Members'],
+    dota: ['DotA', 'Character', 'Class', 'Wins · win rate · kills'] };
   const medalla = (i) => (i < 3 ? `<span class="medalla m${i + 1}">${i + 1}</span>` : i + 1);
   async function ver(tipo) {
     $$('.pestanas button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tipo === tipo));
@@ -26,7 +27,9 @@
         ? `<td class="pos">${medalla(i)}</td><td><img class="emblema" alt="" loading="lazy" onerror="this.remove()"
             src="${x.logo ? `/api/ui/icono/${800 + x.logo}/normal.png` : `/api/gremio/logo/${x.id}.png?v=${x.logo_v || 0}`}"> ${esc(x.nombre)} <span class="tenue chico">Lv ${x.nivel}</span></td><td>${esc(x.lider || '—')}</td><td class="der num">${fmt(x.miembros)}</td>`
         : `<td class="pos">${medalla(i)}</td><td><b>${esc(x.nombre)}</b></td><td>${esc(x.clase_nombre || '')}</td>
-           <td class="der num">${tipo === 'riqueza' ? fmt(x.oro) : tipo === 'logros' ? fmt(x.logros) : `${x.nivel} <span class="tenue chico">· ${fmt(x.exp)} exp</span>`}</td>`;
+           <td class="der num">${tipo === 'riqueza' ? fmt(x.oro) : tipo === 'logros' ? fmt(x.logros)
+             : tipo === 'dota' ? `${fmt(x.dota_v)} <span class="tenue chico">· ${Math.round((100 * x.dota_v) / Math.max(1, x.dota_p))}% · ${fmt(x.dota_k)} kills</span>`
+             : `${x.nivel} <span class="tenue chico">· ${fmt(x.exp)} exp</span>`}</td>`;
       t.innerHTML = `<thead><tr><th>#</th><th>${a}</th><th>${b}</th><th class="der">${c}</th></tr></thead>
         <tbody>${l.length ? l.map((x, i) => `<tr>${fila(x, i)}</tr>`).join('') : '<tr><td colspan="4" class="tenue">Nobody here yet.</td></tr>'}</tbody>`;
     } catch (e) { t.innerHTML = '<tr><td class="tenue">The rankings could not be loaded.</td></tr>'; }

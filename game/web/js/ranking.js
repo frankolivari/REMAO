@@ -8,7 +8,7 @@ import { al } from './network.js';
 import { Ventana } from './ui.js';
 
 const html = htm.bind(h);
-const TIPOS = [['nivel', 'Level'], ['riqueza', 'Wealth'], ['logros', 'Achievements'], ['gremios', 'Guilds']];
+const TIPOS = [['nivel', 'Level'], ['riqueza', 'Wealth'], ['logros', 'Achievements'], ['gremios', 'Guilds'], ['dota', 'DotA']];
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 E.rankingAbierto = false;
 al('ranking_abrir', () => { E.rankingAbierto = true; });
@@ -33,7 +33,8 @@ export function RankingWnd() {
           class=${'rk-fila' + (!g && f.nombre === yo ? ' yo' : '') + (i < 3 ? ` top${i + 1}` : '')}>
         <span class="rk-pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>
         <span class="rk-nom">${f.nombre}${g ? html`<small> · ${f.lider}</small>` : html`<small> · ${f.clase_nombre || ''}</small>`}</span>
-        <b>${g ? `Lv ${f.nivel} · ${f.miembros}` : tipo === 'riqueza' ? fmt(f.oro) : tipo === 'logros' ? fmt(f.logros) : `Lv ${f.nivel}`}</b></div>`)}
+        <b title=${tipo === 'dota' ? `${f.dota_v} wins in ${f.dota_p} matches · ${f.dota_k} hero kills` : ''}>${g ? `Lv ${f.nivel} · ${f.miembros}` : tipo === 'riqueza' ? fmt(f.oro) : tipo === 'logros' ? fmt(f.logros)
+          : tipo === 'dota' ? `${f.dota_v} W · ${Math.round((100 * f.dota_v) / Math.max(1, f.dota_p))}% · ${f.dota_k} K` : `Lv ${f.nivel}`}</b></div>`)}
         ${filas && !filas.length ? html`<div class="tenue pm-vacio">Nobody here yet.</div>` : ''}</div>
     </div>
   </${Ventana}>`;

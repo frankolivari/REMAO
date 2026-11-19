@@ -569,13 +569,13 @@ class Contenido:
             for k in range(1, 9):
                 t = d.get(f'步驟{k:02d}')
                 if t:
-                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t)), 'npc': d.get(f'承接{k:02d}', ''),
+                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t), desc=True), 'npc': d.get(f'承接{k:02d}', ''),
                                   'lugar': d.get(f'地點{k:02d}', '')})
             premios = [(int(d[f'獎勵報酬{k}']), int(d.get(f'獎勵報酬{k}數量') or 1)) for k in range(1, 7)
                        if str(d.get(f'獎勵報酬{k}') or '').isdigit()]
             num = lambda v: int(float(v)) if str(v or '').replace('.', '').isdigit() else 0
             return {'id': int(i), 'nombre': _tr.campo('quest', i, 'nombre', r['nombre']),
-                    'pasos': pasos, 'intro': _tr.campo('quest', i, 'intro', limpiar(d.get('任務前言', ''))),
+                    'pasos': pasos, 'intro': _tr.campo('quest', i, 'intro', limpiar(d.get('任務前言', '')), desc=True),
                     'oro': num(d.get('獎勵金錢')), 'exp': num(d.get('獎勵經驗')), 'premios': premios,
                     'elegir': d.get('獎勵方式') == '擇一', 'nivel': num(d.get('承接等級')),
                     'quitar': [(int(d[f'刪除道具{k:02d}']), int(d.get(f'刪除數量{k:02d}') or 1)) for k in range(1, 6)

@@ -1295,6 +1295,15 @@ def terminar(sala, ganador, abandonada=False):
         if not sala.practica and not abandonada:
             ses.p['dota_espera'] = time.time() + R(c, 'dota_espera_s')
         res = 'draw' if ganador is None else ('win' if ganador == t else 'lose')
+        if not sala.practica and not abandonada:     # para el ranking de DotA (Hall of Fame: wins, win rate, kills)
+            ds = ses.p.setdefault('dota_st', {'partidas': 0, 'victorias': 0, 'kills': 0})
+            ds['partidas'] += 1
+            ds['victorias'] += res == 'win'
+            ds['kills'] += sala.st.get(pid, {}).get('k', 0)
+            try:
+                ses.guardar()                           # el ranking lee lo guardado
+            except Exception:
+                pass
         ses.mandar({'t': 'dota_fin', 'resultado': res, 'filas': filas, 'premio': premio, 'volver': R(c, 'dota_volver_s')})
         if res == 'win':
             ses.aviso(_txt(c, 3423, defecto='Victory is ours!'), 'nivel')

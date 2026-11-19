@@ -225,6 +225,11 @@ def main():
         b.mandar({'t': 'dota', 'a': 'crear', 'nombre': 'Otra'})
         b.drenar(0.5)
         ok(any('hour' in t for t in avisos(b)), 'el que abandono tambien espera (2 h)')
+        import json as _json
+        import urllib.request
+        rk = _json.loads(urllib.request.urlopen(f'http://127.0.0.1:{puerto}/api/site/ranking?tipo=dota', timeout=5).read())
+        ok(rk and rk[0]['nombre'] == 'Dotero' and rk[0]['dota_v'] == 1 and rk[0]['dota_p'] == 1,
+           f'el ranking de DotA (Hall of Fame): {rk[:2]}')
         log = (datos / 'srv.log').read_text()
         ok('Traceback' not in log, 'sin errores en el servidor')
         if 'Traceback' in log:

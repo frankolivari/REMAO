@@ -476,9 +476,14 @@ class CMS:
         filas = []
         for pid, nombre, datos in pt._q('select id, nombre, datos from personajes'):
             d = json.loads(datos)
+            ds = d.get('dota_st') or {}
             filas.append({'nombre': nombre, 'nivel': d.get('nivel') or 1, 'exp': d.get('exp') or 0, 'clase': d.get('clase') or 0,
-                          'oro': d.get('oro') or 0, 'logros': len(d.get('logros') or {}), 'gremio': d.get('gremio')})
-        if tipo == 'riqueza':
+                          'oro': d.get('oro') or 0, 'logros': len(d.get('logros') or {}), 'gremio': d.get('gremio'),
+                          'dota_v': ds.get('victorias', 0), 'dota_p': ds.get('partidas', 0), 'dota_k': ds.get('kills', 0)})
+        if tipo == 'dota':                               # los rankings 39-41 de pvp.l: victorias, % de victorias, muertes
+            filas = [f for f in filas if f['dota_p']]
+            filas.sort(key=lambda f: (-f['dota_v'], -f['dota_v'] / max(1, f['dota_p']), -f['dota_k']))
+        elif tipo == 'riqueza':
             filas.sort(key=lambda f: -f['oro'])
         elif tipo == 'logros':
             filas.sort(key=lambda f: (-f['logros'], -f['nivel']))
