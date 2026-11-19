@@ -247,6 +247,7 @@ class Sesion:
         _amor.conectado(self)                         # 1846 al conyuge
         self.mandar(_jefes.vista(p))                  # S->C 322: las muertes de cada jefe (libro de BOSS)
         self.mandar(_estrellas.vista(self))           # S->C 395: el estado de los nucleos estelares
+        _campo.avisar_activos(self)                   # los campos de batalla abiertos ahora (campo.js)
         _amigos.avisar_a_amigos(self)
         n = self.mundo.partidas.correos_no_leidos(p['id'])
         if n:

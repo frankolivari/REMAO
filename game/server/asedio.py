@@ -247,6 +247,8 @@ def terminar(cp):
     cp.fase, cp.forzado = 'fin', False
     marcador(cp)
     _pvp_todos(cp)
+    import campo as _campo
+    _campo.avisar_todos(cp)
     seg = int(c.regla('as_salida_s'))
     cp.en_mapa(c.s(2715, seg))
 

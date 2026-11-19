@@ -133,6 +133,7 @@ def terminar(cp, ganador=None):
     cp.fase, cp.forzado = 'fin', False
     marcador(cp)
     _todos_pvp(cp)
+    _campo.avisar_todos(cp)
     _campo.echar(cp)
 
 

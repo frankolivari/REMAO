@@ -7,12 +7,15 @@ import htm from 'htm';
 import { E, avisar } from './state.js';
 import { al } from './network.js';
 import { Ventana } from './ui.js';
+import { seguirNpc } from './moderno.js';
 
 const html = htm.bind(h);
 E.campo = null;
 E.campoFin = null;
 al('campo_marcador', (m) => { E.campo = m.nada ? null : m; });
 al('campo_fin', (m) => { E.campoFin = m; });
+E.camposEv = {};
+al('campo_evento', (m) => { if (m.fase) E.camposEv[m.mapa] = { ...m, visto: false }; else delete E.camposEv[m.mapa]; });
 setInterval(() => { if (E.campo && E.campo.hasta) avisar(); }, 1000);
 
 const reloj = (hasta) => {
@@ -83,3 +86,14 @@ export function FinCampo() {
     </div>
   </${Ventana}>`;
 }
+
+// el aviso arriba a la derecha: que campo de batalla esta abierto, cuanto falta y "Go" (camina hasta Lady Justice)
+export function EventosCampo() {
+  const l = Object.values(E.camposEv || {}).filter((e) => !e.oculto && !(E.campo && E.campo.mapa === e.mapa));
+  if (!l.length || E.pantalla !== 'juego') return null;
+  return html`<div class="ce-lista">${l.map((e) => html`<div class=${'ce ' + e.fase} key=${e.mapa}>
+    <div class="ce-txt"><b>${e.nombre}</b><span>${e.fase === 'combate' ? 'Battle on' : 'Sign-up open'} · ${reloj(e.hasta)}</span></div>
+    <button class="chico" title=${`Walk to ${e.npc} in ${e.lugar}`} onClick=${() => seguirNpc(e.npc, e.lugar)}>Go</button>
+    <button class="secundario chico ce-x" title="Hide" onClick=${() => { e.oculto = true; avisar(); }}>×</button></div>`)}</div>`;
+}
+setInterval(() => { if (Object.keys(E.camposEv || {}).length) avisar(); }, 1000);

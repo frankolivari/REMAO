@@ -1514,3 +1514,13 @@ html.moderno .gc-emb.sel { border-color: var(--acento); box-shadow: 0 0 0 2px rg
 .cbf-marcador { display: flex; justify-content: center; gap: 24px; font-size: 13px; }
 .cbf-marcador span { color: var(--c); } .cbf-marcador b { font-size: 18px; }
 .cbf-punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.ce-lista { position: fixed; top: 12px; right: 232px; z-index: 7; display: flex; flex-direction: column; gap: 6px; width: 250px; }
+.ce { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; border-radius: 12px; font-size: 12px;
+  background: linear-gradient(rgba(var(--rgb-hondo), .9), rgba(var(--rgb-hondo2), .9)); border: 1px solid var(--borde-suave); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+.ce.combate { border-color: #f87171; box-shadow: 0 0 0 1px rgba(248, 113, 113, .35), 0 6px 16px rgba(0,0,0,.3); }
+.ce.inscripcion { border-color: #4ade80; }
+.ce-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ce-txt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ce-txt span { color: var(--tenue); font-variant-numeric: tabular-nums; }
+html.moderno .ce-x { width: 22px; height: 22px; min-height: 0; padding: 0; }
+@media (max-width: 1100px) { .ce-lista { top: auto; bottom: 120px; right: 70px; } }

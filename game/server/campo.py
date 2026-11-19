@@ -174,6 +174,11 @@ def _cuenta(cp, ahora):
 
 
 def pasar(cp, fase, hasta=None, minutos=None):
+    _pasar(cp, fase, hasta, minutos)
+    avisar_todos(cp)
+
+
+def _pasar(cp, fase, hasta=None, minutos=None):
     """Cambia la fase y avisa; el juego de cada mapa (rojoblanco) hace lo suyo."""
     import rojoblanco as _rb
     import asedio as _as
@@ -252,3 +257,29 @@ def equipo_aqui(s):
     cs = getattr(s.mundo, 'campos', {})
     cp = cs.get(s.j.mapa.id) if s.j else None
     return cp.equipo(s.p['id']) if cp else -1
+
+
+# ---- el aviso del HUD: que campo esta abierto, hasta cuando y a quien hablarle (Lady Justice)
+def _evento(cp):
+    import asedio as _as
+    c = cp.mundo.c
+    if _as.es_mapa(cp.id):
+        ciudad = (c.mapa(_as.CIUDAD[cp.id]) or {}).get('nombre', '')
+        nombre, lugar = f'City war · {ciudad}', ciudad
+    else:
+        # (la Lady Justice de la capital lleva al frente de batalla, 64, donde esta la del Holy Battlefield)
+        nombre, lugar = (c.mapa(cp.id) or {}).get('nombre', ''), (c.mapa(1) or {}).get('nombre', '')
+    return {'t': 'campo_evento', 'mapa': cp.id, 'nombre': nombre, 'fase': cp.fase if cp.fase in ('inscripcion', 'combate') else None,
+            'hasta': cp.hasta, 'npc': 'Lady Justice', 'lugar': lugar}
+
+
+def avisar_todos(cp):
+    m = _evento(cp)
+    for j in cp.mundo.jugadores():
+        j.mandar(m)
+
+
+def avisar_activos(s):
+    for cp in getattr(s.mundo, 'campos', {}).values():
+        if cp.fase in ('inscripcion', 'combate'):
+            s.mandar(_evento(cp))
