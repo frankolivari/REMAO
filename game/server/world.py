@@ -34,6 +34,7 @@ import guardian as _guard
 import rojoblanco as _rb
 import bandos as _bandos
 import asedio as _as
+import dota as _dota
 
 log = logging.getLogger('mundo')
 BLOQUEA = 1 | 2          # bit 1 obstaculo, bit 2 fuera del mapa (como AO)
@@ -330,9 +331,15 @@ class Monstruo(Ent):
         return self.hp
 
     def vista(self):
-        return dict(super().vista(), sprite=self.m['sprite'], nivel=self.m['nivel'], ref=self.m['id'],
-                    hp=round(100 * self.hp / self.hp_max), muerto=self.muerto, jefe=self.md.get('王') == _hab.SI,
-                    snd=[self.md.get('snd_atk') or '', self.md.get('snd_die') or ''])       # monster.xml: sound/<x>.wav
+        v = dict(super().vista(), sprite=self.m['sprite'], nivel=self.m['nivel'], ref=self.m['id'],
+                 hp=round(100 * self.hp / self.hp_max), muerto=self.muerto, jefe=self.md.get('王') == _hab.SI,
+                 snd=[self.md.get('snd_atk') or '', self.md.get('snd_die') or ''])       # monster.xml: sound/<x>.wav
+        pr = _hab._n(self.md.get('投射特效'))           # lo que tira al pegar de lejos (scene.js: FX.proyectil)
+        if pr:
+            v['pr'], v['pra'] = pr, _hab._n(self.md.get('投射身高')) or 40
+        if self.bando is not None:
+            v['bando'] = self.bando                   # el lado en un campo de batalla (no se le pega al propio)
+        return v
 
     def tick(self, ahora, dt):
         if self.muerto:
@@ -521,7 +528,9 @@ class Monstruo(Ent):
         mapa.difundir({'t': 'muere', 'id': self.id})
         if mapa.id == _rb.MAPA:
             _rb.murio_monstruo(mapa, self, asesino)      # los guardias de las puertas del Holy Battlefield
-        if isinstance(asesino, Jugador):
+        if getattr(mapa, 'dota', None) is not None:
+            _dota.murio(mapa, self, asesino)             # los neutrales del DotA: oro y EXP del heroe, no botin
+        elif isinstance(asesino, Jugador):
             d = self.s.get('datos') or {}
             if mapa.etapa:
                 mapa.etapa.muerte(self, asesino)
@@ -581,6 +590,57 @@ class Fortificacion(Monstruo):
 
     def vista(self):
         return dict(super().vista(), fort=self.s.get('asedio'))
+
+
+class DotaUnidad(Monstruo):
+    """Las unidades del DotA (dota.py): la base, los cuarteles, las torres, los creeps y los refuerzos de un equipo. El
+    lado (bando 1 / 2) lo pone el servidor (en npc.xml son todos 無陣營). No reaparecen; lo que hacen lo decide dota.py."""
+    tipo = 'monstruo'
+
+    def __init__(self, mapa, s, m, x, y, equipo, clase, ruta=None):
+        super().__init__(mapa, s, m, x, y)
+        self.bando = int(equipo)
+        self.clase = clase                    # base | cuartel | torre | fuente | creep | refuerzo
+        self.ruta_dota = ruta or []           # los tramos del camino (dota.ruta_carril)
+        self.paso_dota = 0
+        self.inmovil = clase in ('base', 'cuartel', 'torre', 'fuente')
+        self.prox_busca = 0
+        self.ultimo_golpe = {}                # heroe id -> cuando le pego (asistencias de las estructuras)
+
+    def volver(self):
+        self.estados.clear()
+        self.huye_hasta = self.quieto_hasta = 0
+
+    def tick(self, ahora, dt):
+        _dota.tick_unidad(self, ahora, dt)
+
+    def recibir(self, atacante, dano):
+        if self.muerto:
+            return
+        dano = _dota.al_recibir(self, atacante, dano)
+        if dano is None:
+            return
+        self.hp = max(0, self.hp - dano)
+        if atacante is not None and atacante is not self and getattr(atacante, 'bando', None) != self.bando:
+            if self.objetivo is None and not self.inmovil:
+                self.objetivo = atacante
+        if self.hp <= 0:
+            self.morir(atacante)
+
+    def morir(self, asesino):
+        if getattr(asesino, 'dueno', None) is not None:
+            asesino = asesino.dueno
+        if self.muerto:
+            return
+        self.muerto = True
+        self.ruta = []
+        mapa = self.mapa
+        mapa.difundir({'t': 'muere', 'id': self.id})
+        mapa.mundo.programar(1.6, lambda: mapa.quitar(self) if mapa.ents.get(self.id) is self else None)
+        _dota.murio(mapa, self, asesino)
+
+    def vista(self):
+        return dict(super().vista(), dota=self.clase)
 
 
 class Invocacion(Monstruo):
@@ -908,7 +968,8 @@ class Jugador(Ent):
                     liga=_gremio_nombre(self),          # la linea 13009 Guild de la placa (scene.js e.liga)
                     glogo=_gremio_logo(self),
                     efectos=_hab.buffs_vista(self.c, self.p),   # los buffs (y su 顯示效果) para quien recien lo ve
-                    bando=_bandos.lado_jugador(self))   # el lado en un campo de batalla (PvP, campo.js)
+                    bando=_bandos.lado_jugador(self),   # el lado en un campo de batalla (PvP, campo.js)
+                    **_dota.vista_jugador(self))        # el heroe del DotA: su escala y su proyectil
 
     def stat(self, k):
         return self.d.get(k, 0)
@@ -982,7 +1043,7 @@ class Jugador(Ent):
                 ruta = self.mapa.camino(self.casilla(), o.casilla(), limite=4000, parar_a=max(1, int(self.d['rango'])))
                 if ruta:
                     self.ir(ruta)
-        if ahora >= self.prox_regen:
+        if ahora >= self.prox_regen and not self.p.get('dota'):
             R = self.c.regla
             self.prox_regen = ahora + R('regen_cada_s')
             if ahora - self.ultimo_combate > R('regen_fuera_combate_s') or self.sentado:
@@ -1023,6 +1084,8 @@ class Jugador(Ent):
 
     def recibir(self, atacante, dano):
         self.ultimo_combate = time.monotonic()
+        if self.p.get('dota'):
+            _dota.golpe_a_heroe(self, atacante)          # las asistencias
         self.asesino = atacante.nombre if atacante else ''
         self.asesino_j = atacante if isinstance(atacante, Jugador) else None
         self.asesino_mid = atacante.m.get('id') if isinstance(atacante, Monstruo) else None
@@ -1611,7 +1674,7 @@ def bono_jefe(a, b, dano):
 def hostiles(a, b):
     """Jugador contra jugador: solo en los campos de batalla, entre bandos distintos (rojoblanco.py)."""
     return (isinstance(a, Jugador) and isinstance(b, Jugador) and a is not b and a.mapa is b.mapa
-            and not b.muerto and (_rb.enemigos(a, b) or _as.enemigos(a, b)))
+            and not b.muerto and (_rb.enemigos(a, b) or _as.enemigos(a, b) or _dota.enemigos(a, b)))
 
 
 def es_blanco(a, o):
@@ -1757,6 +1820,9 @@ def aplicar(src, b, hz, mapa, prof=0, principal=False):
     d = c.hechizo_datos(hz)
     if not d or prof > 4 or b is None or src.muerto:
         return False
+    if (d.get('不能對NPC施放') == _hab.SI and isinstance(b, Monstruo) and b.m.get('npc')
+            and getattr(mapa, 'dota', None) is not None):
+        return False                                     # las habilidades de los heroes del DotA: solo a heroes
     if not principal and not _cumple_consumo(src, b, d):
         return False
     h = c.hechizo(hz) or {}
@@ -1935,14 +2001,17 @@ def disparar(j, blanco, tipos):
         return
     c = j.c
     fuentes = []
-    for g in list(j.p.get('hab') or {}):
-        info = _hab.grupo(c, g)
-        if info and info['pasiva'] and _hab.usable(c, j.p, g):
-            hz = _hab.hechizo_actual(c, j.p, g)
-            if hz:
-                fuentes.append(hz)
     import conjuntos as _set
-    fuentes += _set.pasivas(c, j.p)       # los 使用裝備觸發 permanentes (Double Dragon Strike: sus 觸發法術)
+    if j.p.get('dota'):
+        fuentes = _dota.pasivas(c, j.p)   # el heroe: sus pasivas aprendidas (no las del personaje)
+    else:
+        for g in list(j.p.get('hab') or {}):
+            info = _hab.grupo(c, g)
+            if info and info['pasiva'] and _hab.usable(c, j.p, g):
+                hz = _hab.hechizo_actual(c, j.p, g)
+                if hz:
+                    fuentes.append(hz)
+        fuentes += _set.pasivas(c, j.p)   # los 使用裝備觸發 permanentes (Double Dragon Strike: sus 觸發法術)
     ahora_t = time.time()
     pasivas = set(fuentes)
     fuentes += [bb['hz'] for bb in j.p.get('buffs') or [] if bb.get('hasta', 0) > ahora_t]
@@ -1968,8 +2037,9 @@ def disparar(j, blanco, tipos):
         dest = blanco if td.get('攻擊型') == _hab.SI else j
         if dest is not None:
             aplicar(j, dest, th, j.mapa, prof=1)
-    # el equipo y los bonos de set (item.xml: 常駐法術 + 觸發方式 + 施展機率 % + 最短觸發間隔 s; conjuntos.py)
-    for d, hz in _set.fuentes(c, j.p):
+    # el equipo y los bonos de set (item.xml: 常駐法術 + 觸發方式 + 施展機率 % + 最短觸發間隔 s; conjuntos.py); en el
+    # DotA, los objetos de las 6 casillas del heroe
+    for d, hz in (_dota.fuentes_objetos(c, j.p) if j.p.get('dota') else _set.fuentes(c, j.p)):
         if d.get('觸發方式') not in tipos or j.muerto:
             continue
         clave = ('eq', hz)

@@ -49,6 +49,7 @@ import rojoblanco as _rb
 import asedio as _as
 import runas as _runas  # noqa: F401  (registra sus REGLAS antes de armar el Contenido)
 import pase as _pase_  # noqa: F401  (idem)
+import dota as _dota
 import usar as _usar
 import script as _guion
 from saves import NOMBRE_OK
@@ -90,6 +91,9 @@ class Sesion:
             return
         if t in JUEGO and not self.j:
             return
+        if t in SIN_DOTA and self.p and self.p.get('dota'):
+            # (65231) en el DotA solo valen los objetos y las habilidades del heroe: nada del personaje
+            return self.aviso(SIN_DOTA[t], 'malo')
         f = getattr(self, f'c_{t}', None)
         if f:
             try:
@@ -101,6 +105,10 @@ class Sesion:
         _almacen.soltar(self)
         if self.j and self.j.mapa.id == _rb.MAPA:
             _rb.al_salir(self)
+        try:
+            _dota.al_desconectar(self)
+        except Exception:
+            log.exception('dota al salir')
         _comercio.salir(self)
         _puesto.cerrar(self, avisar=False)
         _preg.al_salir(self)
@@ -219,6 +227,10 @@ class Sesion:
             mid = self.c.regla('mapa_inicial')
         x, y = p.get('x'), p.get('y')
         _equipo.reconectar(self)
+        dota_copia = None
+        vd = _dota.al_conectar(self)               # su partida de DotA sigue: vuelve; si no, deja de ser heroe
+        if vd:
+            mid, x, y, dota_copia = vd
         copia = p.get('copia')
         cm = self.mundo.mapas.get(copia) if copia else None
         volver = (_etapas.es_etapa(self.c, mid) and cm is not None and cm.id == int(mid) and cm.etapa is not None
@@ -231,7 +243,7 @@ class Sesion:
             mid = _etapas._n(d.get('副本入口')) or self.c.regla('mapa_inicial')
             pts = self.c.punto(mid, _etapas._n(d.get('副本入口tag'))) or self.c.punto(mid, 1)
             x, y = pts[0] if pts else (None, None)
-        if not self.entrar_mapa(mid, x, y, llave=False, copia=copia if volver else None) and self.j is None:
+        if not self.entrar_mapa(mid, x, y, llave=False, copia=copia if volver else None, dota=dota_copia) and self.j is None:
             self.entrar_mapa(self.c.regla('mapa_revivir') or self.c.regla('mapa_inicial'), None, None, llave=False)
         self.mandar({'t': 'ficha', **_pj.ficha(self.c, self.p, self.j.d)})
         self.mandar(_items.vista(self.c, self.p))
@@ -279,7 +291,7 @@ class Sesion:
         self.mandar(_items.vista(self.c, self.p))
         return True
 
-    def entrar_mapa(self, mid, x=None, y=None, llave=True, dificultad=None, copia=None, publica=False):
+    def entrar_mapa(self, mid, x=None, y=None, llave=True, dificultad=None, copia=None, publica=False, dota=None):
         """Pone al personaje en el mapa `mid`. Las etapas (動態空間) son copias: la propia (se crea si no
         hay: llave, tope de entradas) o la publica de otro (`copia` = su clave)."""
         etapa = _etapas.es_etapa(self.c, mid)
@@ -311,6 +323,9 @@ class Sesion:
                 self.aviso(self.c.s(2448, defecto='Unable to enter the dungeon, the team is full.'), 'malo')
                 return False
         gremio_copia = None
+        if int(mid) == _dota.MAPA and dota is None:
+            self.aviso('The DotA map can only be entered from a match (DotA Master, Battlefront Area).', 'malo')
+            return False
         if int(mid) == _guard.MAPA:                 # el Guardian: cada gremio en su copia (msg 57659)
             g = _gremio.de(self)
             if not g:
@@ -341,6 +356,8 @@ class Sesion:
                     _etapas.contar_entrada(self.c, self.p, mid)
         elif gremio_copia is not None:
             mapa = self.mundo.copia_gremio(mid, gremio_copia)
+        elif dota is not None and self.mundo.mapas.get(dota) is not None:
+            mapa = self.mundo.mapas[dota]                  # la copia de la partida de DotA
         else:
             mapa = self.mundo.mapa(mid)
         if (x is None or y is None) and mapa.etapa:
@@ -382,6 +399,8 @@ class Sesion:
             _rb.al_entrar(self)
         elif _as.es_mapa(mapa.id):
             _as.al_entrar(self)
+        elif _dota.al_entrar(self):
+            pass
         else:
             self.mandar({'t': 'campo_marcador', 'nada': True})
             self.mandar({'t': 'pvp', 'zona': None})
@@ -404,13 +423,16 @@ class Sesion:
         self.j.arma = _doll.tipo_arma(self.c, p.get('equipo'))
         self.j.snd = _doll.sonido_arma(self.mundo.A, self.c, p.get('equipo'))      # chardef 攻擊音效1 / 擊中音效1
         ahora = time.time()
+        heroe = _dota.capas_heroe(self)               # el heroe del DotA: su sprite de hero.xml
+        if heroe:
+            self.j.capas, self.j.arma = heroe, ''
         for b in p.get('buffs') or []:            # transformado (變身型): un solo sprite, el de 動態參數1
             d = self.c.hechizo_datos(b['hz']) or {}
             if b.get('hasta', 0) > ahora and d.get('變身型') == _hab.SI and _hab._n(d.get('動態參數1')):
                 self.j.capas, self.j.arma = [_hab._n(d.get('動態參數1'))], ''
         if avisar:
             self.j.mapa.difundir({'t': 'apariencia', 'id': self.j.id, 'capas': self.j.capas, 'arma': self.j.arma,
-                                  'snd': self.j.snd})
+                                  'snd': self.j.snd, **_dota.vista_jugador(self.j)})
 
     # ---------------------------------------------------------------- movimiento
     def c_mover(self, m):
@@ -517,6 +539,8 @@ class Sesion:
         j.pendiente = None
 
     def al_morir(self):
+        if _dota.heroe_murio(self):                  # el heroe del DotA: renace en su base
+            return
         if self.j.mapa.etapa:
             self.j.mapa.etapa.caida(self.j)
         if _as.es_mapa(self.j.mapa.id):              # guerra de ciudades: (h) revive en la base de su lado a los 5 s
@@ -812,8 +836,14 @@ class Sesion:
                 self.dar_premio_quest(a[0])
                 inv = yo = misiones = True
             elif cod == 14:                                # OPEN_SHOP [n]
+                if a and self.p.get('dota') and _dota.abrir_tienda(self, a[0], o):
+                    return True                            # las tiendas del DotA: oro de DotA y las 6 casillas
                 if a and c.tienda(a[0]):
                     return self.abrir_tienda(o, a[0])
+            elif cod == 115:                               # OPEN_DOTALOBBY
+                self.mandar({'t': 'dialogo_fin'})
+                _dota.abrir_lobby(self)
+                return True
             elif cod == 17 and a:                          # SET_REBORN_POINT [punto, mapa]
                 mid = a[1] if len(a) > 1 and a[1] else self.j.mapa.id
                 cas = c.punto(mid, a[0])
@@ -2413,6 +2443,11 @@ class Sesion:
         if a == 'quitar':
             return _runas.quitar(self, str(m['clave']) if m.get('clave') else None)
 
+    def c_dota(self, m):
+        """c2s 'dota': el lobby (65250 / 65201 / 65350), la eleccion del heroe (65400) y la partida (32500, 34100,
+        65490): dota.accion."""
+        _dota.accion(self, m)
+
     def c_asedio(self, m):
         """c2s 'asedio': la ventana 46000 de la guerra de ciudades (netcommand2 68 abrir; 70 / 71 mejorar la formacion
         / un muro, 72 / 73 reparar, 74 construir). {a: 'ver' | 'mejorar' | 'reparar' | 'construir', que: 'f' | i, n, mapa}"""
@@ -2933,6 +2968,8 @@ class Sesion:
             y = int(args[2]) if len(args) > 2 else None
             if self.c.mapa(mid):
                 self.entrar_mapa(mid, x, y, llave=False)
+        elif cmd == 'dota':                          # /dota tiempo N | oro N | exp N | fin [1|2]
+            _dota.gm(self, args)
         elif cmd == 'nivel' and args:
             antes = self.p['nivel']
             self.p['nivel'] = max(1, min(self.c.regla('nivel_max'), int(args[0])))
@@ -3181,7 +3218,7 @@ KIT_INICIAL = [(1002, 10), (1012, 5)]
 # crystal sword", class.xml).
 # EVENT_ACT_* que abren ventanas de sistemas que REMAO todavia no tiene (docs/SISTEMAS.md)
 SIN_SISTEMA = {18: 'Crafting',
-               107: 'The message board', 115: 'The DOTA lobby', 122: 'Equipment sacrifice',
+               107: 'The message board', 122: 'Equipment sacrifice',
                126: 'Clothes decomposition', 131: 'Reinforcement inheritance',
                }
 ARMA_INICIAL = {1: [5], 2: [12], 3: [8], 4: [6], 13: [9871], 16: [3]}
@@ -3211,7 +3248,12 @@ def _nombres_monstruo(c, mid):
     return c._c(('mon_nombres', int(mid)), f)
 
 
-JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo', 'mapselect', 'equipar',
+# lo del personaje que no vale siendo heroe del DotA (65231: "only DotA items can be used in DotA")
+SIN_DOTA = {'lanzar': 'In DotA you can only use your hero\'s skills.', 'usar': 'Only DotA items can be used in DotA.',
+            'equipar': 'You cannot change equipment during a DotA match.', 'equipo_invitar': 'Teams are not available on the DotA map.',
+            'comercio_invitar': 'Trading is not available during a DotA match.', 'mascota_sacar': 'Pets cannot join a DotA match.',
+            'puesto': 'Stalls are not available during a DotA match.', 'robot': 'Angel Baby is not available in DotA.'}
+JUEGO = {'dota', 'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo', 'mapselect', 'equipar',
          'desequipar', 'usar', 'tirar', 'mover_item', 'comprar', 'vender', 'chat', 'habilidades', 'subir_hab',
          'barra', 'lanzar', 'misterio', 'gasolinera', 'etapa_salir', 'etapa_siguiente', 'mall',
          'mall_comprar', 'mall_regalar', 'mall_sacar', 'mall_fav', 'mall_probar', 'mall_contenido', 'renombrar', 'item_info', 'instancia', 'equipo', 'equipo_invitar', 'equipo_responder', 'equipo_salir',

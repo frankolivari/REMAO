@@ -100,8 +100,25 @@ def objetos(c, mid):
     return out
 
 
+# mapa: [{ref, regla (la posicion [x, y]), entrada, sprite}] -> NPC que la data no pone en ningun mapa. El maestro del
+# DotA (2371 "DOTA master"): el guion del 64 tiene su dialogo (D5, msg 40922 -> A115 OPEN_DOTALOBBY) pero ningun NPC
+# del 64 tiene la entrada 5 (docs/research/DOTA.md 2.5). La posicion es (h).
+NPCS = {
+    64: [{'ref': 2371, 'regla': 'dota_maestro_pos', 'entrada': 5, 'sprite': 40001, 'activo': 'dota_activo'}],
+}
+
+
 def spawns(c, mid):
     out = []
+    for k, s in enumerate(NPCS.get(int(mid), ())):
+        pos = c.regla(s['regla']) if hasattr(c, 'regla') else None
+        if not pos or (s.get('activo') and not c.regla(s['activo'])):
+            continue
+        n = c.npc(s['ref']) if hasattr(c, 'npc') else None
+        out.append({'id': ID_BASE + int(mid) * 10 + 5 + k, 'mapa': int(mid), 'tipo': 'npc', 'ref': s['ref'],
+                    'nombre': (n or {}).get('nombre') or 'DotA Master', 'sprite': s['sprite'], 'x': int(pos[0]), 'y': int(pos[1]),
+                    'cantidad': 1, 'radio': 0, 'reaparece_s': 0, 'dir': 7, 'origen': 'parche',
+                    'datos': {'entrada': s['entrada'], 'variante': 0, 'sprite_npc': s['sprite'], 'evento': 0, 'parche': True}})
     for k, s in enumerate(SPAWNS.get(int(mid), ())):
         if s.get('junto_a'):
             pts = [(r['x'], r['y']) for r in c.q("select x, y from spawns where mapa=? and ref=? and tipo='monstruo'",

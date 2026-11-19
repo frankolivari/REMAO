@@ -29,6 +29,9 @@ def de_spawn(mapa, s):
         if not m or m['hp'] <= 1:
             return None
         return FACCION.get(m.get('faccion'))
+    if mapa.id == 154:                       # el DotA: los neutrales de la selva (怪物陣營) pelean contra los dos
+        m = c.monstruo_npc(s['ref'])
+        return 0 if m and m['hp'] > 1 else None
     return None
 
 
@@ -50,6 +53,9 @@ def lado_jugador(j):
     if j.mapa.id in ASEDIO:
         import asedio as _as
         return _as.lado(j.sesion, j.mapa.id) if _as.es_mapa(j.mapa.id) else None
+    if getattr(j.mapa, 'dota', None) is not None:
+        import dota as _dota
+        return _dota.equipo_de(j)
     return None
 
 

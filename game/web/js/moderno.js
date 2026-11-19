@@ -658,7 +658,7 @@ export function HudModerno() {
   aplicarTema();
   return html`<div class="m-hud">
     <${FichaM} /><${MapaM} /><${SeguirM} /><${ObjetivoM} />
-    <${ChatM} /><${AccionesM} /><${DockM} /><${Rastreo} /><${Difusion} /><${Ganancias} /><${SubioNivel} />
+    <${ChatM} />${E.dotaEst ? '' : html`<${AccionesM} />`}<${DockM} /><${Rastreo} /><${Difusion} /><${Ganancias} /><${SubioNivel} />
   </div>`;
 }
 // van afuera del HUD (que es position:fixed y arma su propio z-index): arriba de todas las ventanas

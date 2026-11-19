@@ -40,6 +40,7 @@ import { RobotWnd } from './robot.js';
 import { RefuerzoWnd, empezarRefuerzo, empezarCursor, clicRefuerzo, cancelarRefuerzo } from './refuerzo.js';
 import { MarcosEquipo, MenusEquipo, InvitacionEquipo, VentanaEquipo, PedidosEquipo, abrirEquipo } from './equipo.js';
 import { Guia, PrimerosPasos } from './guia.js';
+import { DotaWnds } from './dota.js';
 import { esModerno, aplicarTema, HudModerno, BolsaM, OpcionesM, EmergentesModernos, MapaGrande, seguirNpc } from './moderno.js';
 import { conTeclas } from './teclas.js';
 
@@ -949,7 +950,7 @@ export function Juego() {
     ${abierta('mall') ? html`<${Mall} />` : ''}
     ${abierta('herencia') ? html`<${HerenciaWnd} />` : ''}
     ${abierta('equipo') ? html`<${VentanaEquipo} Ventana=${Ventana} />` : ''}
-    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} /><${EventosCampo} /><${AsedioWnd} /><${RunasWnd} /><${PaseWnd} />
+    <${InvitacionEquipo} /><${PedidosEquipo} /><${MenusEquipo} /><${ComercioWnd} /><${BancoWnd} /><${CanjeWnd} /><${LogrosAviso} /><${LogrosWnd} /><${AmigosWnd} /><${FabricarWnd} /><${EmotesWnd} /><${OroWnd} /><${GremioWnds} /><${MascotasWnds} /><${JefesWnd} /><${EstrellasWnd} /><${PuestoWnd} /><${PuestoVerWnd} /><${CarritoWnd} /><${AcademiaWnds} /><${RefuerzoWnd} /><${DescompWnd} /><${RepararWnd} /><${MascotasAvWnds} /><${RobotWnd} /><${RankingWnd} /><${MarcadorCampo} /><${FinCampo} /><${EventosCampo} /><${AsedioWnd} /><${RunasWnd} /><${PaseWnd} /><${DotaWnds} />
     <${Dialogo} /><${Tienda} /><${MapSelect} /><${Peluqueria} /><${Muerte} /><${Cargando} />
     ${mod ? html`<${EmergentesModernos} />` : ''}
   </div>`;

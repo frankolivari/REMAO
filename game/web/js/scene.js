@@ -235,7 +235,9 @@ export function dirHacia(dx, dy) {
   const idx = ((Math.round(Math.atan2(-dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
   return (idx + 1) % 8;
 }
-const esMonstruo = (e) => e && e.tipo === 'monstruo';
+// un soldado / unidad del propio lado (campos de batalla, guerra de ciudades, DotA): no se le pega
+const esAliado = (e) => e && e.tipo === 'monstruo' && e.bando != null && E.pvp && E.pvp.bando != null && e.bando === E.pvp.bando;
+const esMonstruo = (e) => e && e.tipo === 'monstruo' && !esAliado(e);
 // r38f: PvP (pvp.py). En zona de faccion se pega a los de otra faccion; en 'libre'
 // a todos; en 'liga' (League War) a los de otra liga. El servidor lo vuelve a controlar.
 al('pvp', (m) => { E.pvp = m; avisar(); });
@@ -246,6 +248,7 @@ const esEnemigo = (e) => {
   if (z === 'libre') return true;
   if (z === 'asedio') return [3, 4, 999].includes(e.bando) && [3, 4, 999].includes(E.pvp.bando) && e.bando !== E.pvp.bando;   // guerra de ciudades
   if (z === 'campo') return (e.bando === 1 || e.bando === 2) && (E.pvp.bando === 1 || E.pvp.bando === 2) && e.bando !== E.pvp.bando;   // Holy Battlefield
+  if (z === 'dota') return (e.bando === 1 || e.bando === 2) && e.bando !== E.pvp.bando;                        // DotA: el otro equipo
   if (z === 'liga') return !!(e.liga_id && E.pvp.liga && e.liga_id !== E.pvp.liga);
   return e.nacion >= 1 && e.nacion <= 4 && E.pvp.nacion >= 1 && E.pvp.nacion <= 4 && e.nacion !== E.pvp.nacion;
 };
@@ -283,7 +286,8 @@ al('entidades', (m) => { for (const v of m.lista) nueva(v); });
 al('hechizos', (m) => { for (const h of m.lista || []) if (h.efecto > 0) animEfecto(h.efecto); });  // precarga
 al('aparece', (m) => nueva(m.e));
 al('desaparece', (m) => { E.ents.delete(m.id); FX.estados(m.id, []); if (E.objetivo === m.id) E.objetivo = null; });
-al('apariencia', (m) => { const e = E.ents.get(m.id); if (e) { e.capas = m.capas; if (m.arma != null) e.arma = m.arma; if (m.snd !== undefined) e.snd = m.snd; } });
+al('apariencia', (m) => { const e = E.ents.get(m.id); if (e) { e.capas = m.capas; if (m.arma != null) e.arma = m.arma; if (m.snd !== undefined) e.snd = m.snd;
+  e.escala = m.escala; e.pr = m.pr; e.pra = m.pra; } });
 al('mueve', (m) => {
   const e = E.ents.get(m.id); if (!e) return;
   const ruta = m.ruta.map((p) => [p[0], p[1]]);
@@ -1268,7 +1272,13 @@ function pintar(ahora, dt, W, H) {
     // r41ax: en sigilo (Sneak 潛行 / Stealth 隱身: estado 'invisible') se ve translucido
     const sigilo = e.efectos && e.efectos.some((x) => x.estado === 'invisible');
     if (sigilo) { ctx.save(); ctx.globalAlpha = e.id === E.yo ? 0.45 : 0.25; }
+    const k = e.escala && e.escala !== 1 ? e.escala : 0;             // el heroe del DotA (比例 de hero.xml)
+    if (k) { ctx.save(); ctx.translate(px, py); ctx.scale(k, k); ctx.translate(-px, -py); }
     e.caja = capas.length ? dibujarCapas(ctx, capas, accionVista(e), e.dir ?? 7, ms, px, py, unaVez, e.durRun) : null;
+    if (k) {
+      ctx.restore();
+      if (e.caja) e.caja = { x0: px + (e.caja.x0 - px) * k, y0: py + (e.caja.y0 - py) * k, x1: px + (e.caja.x1 - px) * k, y1: py + (e.caja.y1 - py) * k };
+    }
     if (sigilo) ctx.restore();
     const tinte = e.caja && e.efectos && (e.efectos.find((x) => x.tinte) || {}).tinte;
     if (tinte) teñir(capas, e, ms, px, py, unaVez, tinte, ahora);

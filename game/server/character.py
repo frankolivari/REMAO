@@ -105,6 +105,9 @@ def equipo_stats(c, p):
 
 
 def derivados(c, p):
+    if p.get('dota') and p['dota'].get('heroe'):
+        import dota as _dota
+        return _dota.derivados(c, p)          # transformado en heroe: sus stats, no los del personaje
     R = c.regla
     nv = int(p.get('nivel') or 1)
     base = BASE_CLASE.get(int(p.get('clase') or 0), 0)

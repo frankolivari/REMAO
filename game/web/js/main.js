@@ -4,6 +4,7 @@ import './cursor.js';
 import './fuegos.js';
 import { render } from 'preact';
 import { E, avisar, aviso, abrir, reiniciarPersonaje, cerrarDeArriba } from './state.js';
+import { dotaTecla } from './dota.js';
 import { conectar, al, mandar, recibir } from './network.js';
 import { escena } from './scene.js';
 import { html, App } from './ui.js';
@@ -72,6 +73,7 @@ addEventListener('keydown', (ev) => {
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
   if (ev.ctrlKey || ev.metaKey) return;                        // Cmd+R, Ctrl+C... son del navegador
   if (E.capturandoTecla) return;                               // Options > Controls esperando una tecla
+  if (dotaTecla(ev)) return;                                   // en una partida de DotA: Q W E R / F1-F4 y 1-6
   const acc = accionDe(ev);
   if (acc && acc.startsWith('barra')) { ev.preventDefault(); if (!ev.repeat || true) usarCasilla(+acc.slice(5) - 1); return; }
   if (acc && HACER[acc]) { ev.preventDefault(); if (!ev.repeat || acc === 'atacar') { HACER[acc](); avisar(); } return; }

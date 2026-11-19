@@ -113,7 +113,7 @@ def main():
         ok(e['astro'][0] == 10801 and not e['alm'][0], 'almacen -> astrolabio')
         r2 = paso({'t': 'estrellas'})
         r = mv(3, 2, 2)
-        ok(any('not high enough' in x for x in avisos(r)), 'la casilla 2 se abre en el nivel 20')
+        ok(any('too low' in x for x in avisos(r)), 'la casilla 2 se abre en el nivel 20')
         gm('/nivel 20')
         e = paso({'t': 'estrellas'})['estrellas'][-1]
         ok(e['abiertas'] == 2, f"nivel 20: {e['abiertas']} casillas")

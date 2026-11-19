@@ -155,7 +155,32 @@ Available to GM accounts, or to everyone when the server runs with `--debug`:
 `/tienda id` (open an NPC shop), `/gnivel n [sp]` (guild level and skill points), `/accion code [args]` (run a script
 action), `/evento id trigger` (run a map event), `/campo map inscripcion|combate|fin [minutes]` (force a battlefield
 phase), `/matar_todo`, `/matar_elfo` (Guardian tests), `/ref slot n` (set the +N of a bag item), `/regla name value`
-(change a rule until restart; `/regla al2tw_activo 1` shows the AL2 TW layer).
+(change a rule until restart; `/regla al2tw_activo 1` shows the AL2 TW layer), `/dota tiempo N | oro N | exp N | tp id |
+ir x y | fin [team]` (inside a DotA match).
+
+## DotA
+
+Talk to the **DotA Master** in the Battlefront Area (reached from Lady Justice in any capital) to open the **DotA
+Lobby**. Create a match (name, optional password, minimum level, 5 vs 5 or a solo practice match, whether teammates
+may pick the same hero) or join one; the host starts it when both teams have players. Everyone then picks one of 47
+heroes: your own level, skills and equipment don't count in DotA.
+
+On the DotA map, destroy the enemy **headquarters** to win (after 2 hours it is a draw). Soldiers leave each barracks
+every 25 seconds from the 1:30 mark and march down the three lanes; towers guard the lanes and the fountain at your
+base heals you. Your hero earns **gold** every second and by defeating soldiers, jungle monsters, towers and heroes, and
+**hero EXP** from kills nearby, up to level 20.
+
+- **Q W E R** (or F1–F4) use the four skills; press **+** on a skill to spend a skill point (one per level). Basic
+  skills have 4 levels, the ultimate 3 (from hero level 6).
+- **1–6** use the items in your six slots. Buy them from the merchants at your base and in the field; right-click a
+  slot to sell it back for half its price while a shop is open. **Combine** builds an item from the materials in
+  your slots for just the recipe fee.
+- **⚑** calls reinforcements from a barracks for gold and KP (3 per kind, one more every 40 seconds).
+- When your hero falls it rises again at your base after a few seconds. **⎋** leaves the match (you lose your DotA
+  gold and must wait 2 hours).
+
+At the end every player gets EXP, skill EXP and Medals of Honor by level band (plus a reward for the first win of the
+day), then returns to the Battlefront Area. You can play again one hour later. Practice matches give no rewards.
 
 ## City war
 
