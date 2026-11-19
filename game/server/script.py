@@ -475,7 +475,10 @@ def pasos_texto(c, p, q):
 
 def contadores(c, p, q):
     """[(item, max, nombre_del_monstruo)] del paso actual de una mision en curso:
-    'Defeat Slarm: %1400% /10' -> (1400, 10, 'slarm'). Solo cuenta con objetos ocultos."""
+    'Defeat Slarm: %1400% /10' -> (1400, 10, 'slarm'). Solo cuenta con objetos ocultos.
+    Se leen los dos textos del paso: el reescrito (traducciones.json, que trae la cantidad y todos los renglones aunque
+    el original diga 'Kill 30 ferns%13734%/.') y el de quest.xml; un objeto puede salir con varios nombres (el de cada
+    texto y el 承接0N) y cuenta la muerte de cualquiera de ellos."""
     import re
     import items as _items
     d = c.quest(q)
@@ -486,16 +489,22 @@ def contadores(c, p, q):
     i = e.get('paso', 0)
     if i >= len(pasos):
         return []
+    cant, nombres = {}, {}
+    for clave in ('texto', 'texto_orig'):
+        texto = re.sub(r'/?c(\$[0-9a-fA-F]|\*|#[0-9a-fA-F]{6})', '', pasos[i].get(clave) or '')
+        texto = re.sub(r'%\s*(\d+)\s*%', r'%\1%', texto)               # "%7252 %" del original
+        for m in re.finditer(r"([A-Za-z][A-Za-z '\-]*?)\s*:?\s*%(\d+)%\s*/\s*(\d+)", texto):
+            nombre = re.sub(r'^\d+\.\s*', '', m.group(1)).strip()
+            nombre = re.sub(r'^(Defeat|Kill|Beat|Collect|Obtain)\s+(the\s+)?', '', nombre, flags=re.I).strip().lower()
+            item = int(m.group(2))
+            cant.setdefault(item, int(m.group(3)))
+            nombres.setdefault(item, []).append(nombre)
     out = []
-    texto = re.sub(r'/?c(\$[0-9a-fA-F]|\*|#[0-9a-fA-F]{6})', '', pasos[i].get('texto') or '')
-    for m in re.finditer(r"([A-Za-z][A-Za-z '\-]*?)\s*:?\s*%(\d+)%\s*/\s*(\d+)", texto):
-        nombre = re.sub(r'^\d+\.\s*', '', m.group(1)).strip()
-        nombre = re.sub(r'^(Defeat|Kill|Beat)\s+(the\s+)?', '', nombre, flags=re.I).strip().lower()
-        if pasos[i].get('npc'):                    # 承接0N: el nombre exacto del monstruo
-            nombre = pasos[i]['npc'].strip().lower()
-        item = int(m.group(2))
-        if _items.oculto(c, item):
-            out.append((item, int(m.group(3)), nombre))
+    for item, n in cant.items():
+        if not _items.oculto(c, item):
+            continue
+        lista = list(dict.fromkeys(nombres[item] + [x.strip().lower() for x in (pasos[i].get('npc_orig'), pasos[i].get('npc')) if x]))
+        out += [(item, n, x) for x in lista if x]
     return out
 
 

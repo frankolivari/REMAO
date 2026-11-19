@@ -569,7 +569,11 @@ class Contenido:
             for k in range(1, 9):
                 t = d.get(f'步驟{k:02d}')
                 if t:
-                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t), desc=True), 'npc': self.nombre_npc(_tr.campo('quest', i, f'npc{k}', d.get(f'承接{k:02d}', ''))),
+                    # texto_orig / npc_orig: los de quest.xml sin la capa de textos; script.contadores lee de ahi el
+                    # monstruo y la cantidad de los pasos "matar N" (que no dependa de como se reescribio el paso)
+                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t), desc=True),
+                                  'texto_orig': limpiar(t), 'npc_orig': d.get(f'承接{k:02d}', ''),
+                                  'npc': self.nombre_npc(_tr.campo('quest', i, f'npc{k}', d.get(f'承接{k:02d}', ''))),
                                   'lugar': self.lugar(_tr.campo('quest', i, f'lugar{k}', d.get(f'地點{k:02d}', '')))})
             premios = [(int(d[f'獎勵報酬{k}']), int(d.get(f'獎勵報酬{k}數量') or 1)) for k in range(1, 7)
                        if str(d.get(f'獎勵報酬{k}') or '').isdigit()]
