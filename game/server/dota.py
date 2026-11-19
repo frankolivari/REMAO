@@ -61,6 +61,7 @@ REGLAS = {
     'dota_maestro_pos': [30, 37],            # (h) el maestro 2371 en el mapa 64 (no esta puesto en la data)
     'dota_salas_max': 20,                    # (h) partidas a la vez (3343)
     'dota_fuente_pct': 7,                    # la fuente (2403, 12833): 7 % de vida y MP por segundo a 20 casillas
+    'dota_heroes_pagos': [],                 # (h) heroes 需購買 (piden la carta 10490-10530); en hero.xml todos son gratis
 }
 for _k, _v in REGLAS.items():
     _contenido.REGLAS.setdefault(_k, _v)
@@ -638,8 +639,9 @@ def _mandar_eleccion(sala):
             continue
         t = sala.equipo(pid)
         tomados = [sala.heroes[x] for x in sala.equipos[t] if x in sala.heroes and x != pid] if not sala.repetir else []
+        bloqueados = [x['id'] for x in hs if not libre(ses.p, x['id'], c)]
         ses.mandar({'t': 'dota_elegir', 'heroes': hs, 'skills': skills, 'hasta': sala.hasta, 'mio': sala.heroes.get(pid),
-                    'tomados': tomados, 'tipos': TIPO_NOMBRE})
+                    'tomados': tomados + bloqueados, 'tipos': TIPO_NOMBRE})
 
 
 def elegir_heroe(s, sala, hid):
@@ -651,6 +653,8 @@ def elegir_heroe(s, sala, hid):
         return s.aviso(_txt(c, 3395, defecto='You cannot use this hero.'), 'malo')
     pid = s.p.get('id')
     t = sala.equipo(pid)
+    if not libre(s.p, hid, c):
+        return s.aviso(_txt(c, 3396, defecto='You need this hero\'s card to use it.'), 'malo')
     if not sala.repetir and any(sala.heroes.get(x) == hid for x in sala.equipos[t] if x != pid):
         return s.aviso(_txt(c, 3503, defecto='A teammate already chose this hero. Pick another one.'), 'malo')
     sala.heroes[pid] = hid
@@ -668,7 +672,8 @@ def _fin_eleccion(sala):
         if pid not in sala.heroes:
             t = sala.equipo(pid)
             usados = {sala.heroes.get(x) for x in sala.equipos[t]}
-            libres = [h for h in ids if sala.repetir or h not in usados]
+            ses = _ses(sala.mundo, pid)
+            libres = [h for h in ids if (sala.repetir or h not in usados) and (ses is None or libre(ses.p, h, c))]
             sala.heroes[pid] = random.choice(libres or ids)
     sala.estado = 'prep'
     n = R(c, 'dota_prep_s')
@@ -1688,3 +1693,40 @@ def gm(s, args):
     elif k == 'ir' and len(args) > 2:
         s.entrar_mapa(MAPA, n, _i(args[2]), llave=False, dota=sala.clave_mapa)
     mandar_estado(s)
+
+
+# ------------------------------------------------------------------ las cartas de heroe (使用公式 48: 10490-10530)
+def libre(p, hid, c):
+    """El heroe se puede usar: gratis (試用免費 en hero.xml y fuera de la regla dota_heroes_pagos) o con su carta."""
+    h = heroe(hid)
+    if not h:
+        return False
+    if h['gratis'] and int(hid) not in (R(c, 'dota_heroes_pagos') or []):
+        return True
+    hasta = (p.get('dota_heroes') or {}).get(str(int(hid)))
+    return hasta is not None and (hasta == 0 or hasta > time.time())
+
+
+def usar_carta(s, hid, segundos):
+    """La carta de heroe: el heroe para siempre (動態資料2 0) o hasta una fecha (3449 / 3450 / 3451)."""
+    c = s.c
+    h = heroe(hid)
+    if not h:
+        s.aviso('This hero card does not work on this server.', 'malo')
+        return False
+    hs = s.p.setdefault('dota_heroes', {})
+    k = str(int(hid))
+    if hs.get(k) == 0:
+        s.aviso(_txt(c, 3451, h['nombre'], defecto='You can already use %s permanently.'), 'malo')
+        return False
+    if not segundos:
+        hs[k] = 0
+        s.aviso(_txt(c, 3449, h['nombre'], defecto='You can now use the hero %s permanently.'), 'sistema')
+    else:
+        base = max(time.time(), hs.get(k) or 0)
+        hs[k] = base + segundos
+        f = time.localtime(hs[k])
+        s.aviso(f"You can now use the hero {h['nombre']} until {time.strftime('%Y-%m-%d %H:%M', f)}.", 'sistema')
+    if h['gratis'] and int(hid) not in (R(c, 'dota_heroes_pagos') or []):
+        s.aviso('(On this server every hero is free to play: the card is kept on your character for later.)', 'sistema')
+    return True

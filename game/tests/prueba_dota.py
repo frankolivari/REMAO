@@ -2,7 +2,7 @@
 crear una sala con clave, unirse (clave mala / buena), echar, cambiar de lado, empezar, elegir heroe (el mismo en
 equipos distintos vale), entrar a la copia del mapa 154 con el heroe (vida de hero.xml), aprender una habilidad,
 comprar en el mercader (oro de DotA), sintetizar con dotamake (10027 -> 10369), vender a la mitad, el oro por segundo,
-matar un creep (oro y EXP de heroe), morir y renacer en la base, abandonar (el otro equipo gana: dota_fin con los
+matar un neutral de la selva (oro y EXP de heroe), morir y renacer en la base, abandonar (el otro equipo gana: dota_fin con los
 premios), volver al 64 sin heroe y la espera de 1 h para la siguiente.
 
     python3 game/tests/prueba_dota.py
@@ -81,6 +81,12 @@ def main():
         a.mandar({'t': 'dialogo', 'npc': d['npc'], 'opcion': d['opciones'][0]['id']})
         lb = a.esperar('dota_lobby')
         ok(lb is not None and lb['salas'] == [], 'A115 abre el lobby vacio')
+        chat(a, '/item 10490')
+        bolsa = [m for m in a.todos('bolsa')][-1]['bolsa']
+        k = next(i for i, x in enumerate(bolsa) if x and x['id'] == 10490)
+        a.mandar({'t': 'usar', 'k': k})
+        a.drenar(0.6)
+        ok(any('Zeus permanently' in t for t in avisos(a)), 'la carta de heroe (使用公式 48): Zeus para siempre (3449)')
 
         # ---- la sala
         a.mandar({'t': 'dota', 'a': 'crear', 'nombre': 'Prueba', 'clave': 'abc', 'gente': 5, 'nivel': 10, 'repetir': False})
@@ -181,18 +187,19 @@ def main():
         chat(a, '/dota tiempo 89', 3)
         aps = [m['e'] for m in a.todos('aparece') if m['e'].get('dota') == 'creep' and m['e'].get('bando') == 2]
         ok(len(aps) >= 15, f'a los 90 s salen las olas (5 por carril y equipo): {len(aps)} del equipo 2')
-        cr = [e for e in aps if e['nombre'] == 'Underground guard'][0]
-        a.drenar(16)                                           # que se aleje de las torres de su base
+        # un neutral de la selva (el lobo esmeralda 2382, botin 3263: 33 +- 2): quieto, lejos de las torres
+        lobo = [e for e in lst if e.get('ref') == 2382]
+        ok(bool(lobo), 'los neutrales de la selva estan (generadores del mapa 154 hechos monstruo)')
         a.recibidos.clear()
-        chat(a, f"/dota tp {cr['id']}", 1.5)
-        a.mandar({'t': 'atacar', 'id': cr['id']})
-        muerto = a.esperar('muere', timeout=12, cond=lambda m: m['id'] == cr['id'])
-        ok(muerto is not None, 'el heroe mata un creep enemigo')
+        chat(a, f"/dota tp {lobo[0]['id']}", 1.5)
+        a.mandar({'t': 'atacar', 'id': lobo[0]['id']})
+        muerto = a.esperar('muere', timeout=15, cond=lambda m: m['id'] == lobo[0]['id'])
+        ok(muerto is not None, 'el heroe mata al lobo de la selva')
         a.drenar(1.2)
         ex = a.todos('dota_exp')
-        ok(ex and ex[-1]['exp'] > 0, f"EXP de heroe por el creep ({ex and ex[-1]['exp']})")
+        ok(ex and ex[-1]['exp'] > 0, f"EXP de heroe por el neutral ({ex and ex[-1]['exp']})")
         og = a.todos('dota_oro')
-        ok(og and 20 <= og[0]['n'] <= 62, f"oro del creep (3260: 41 +- 19): {og and og[0]['n']}")
+        ok(og and 30 <= og[0]['n'] <= 36, f"oro del neutral (3263: 33 +- 2): {og and og[0]['n']}")
 
         # ---- morir y renacer
         a.recibidos.clear()

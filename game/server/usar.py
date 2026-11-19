@@ -75,7 +75,7 @@ def _sin_sistema(it, d):
         return 'Click the equipment you want to enhance.'      # (el cliente pasa al cursor de refuerzo, modo 14)
     if cat in ('寶石', '強化道具', '重鑄道具', '武器精靈') or obj == '道具':
         return 'Equipment enhancement is not available yet.'
-    if cat == 'DOTA道具' or f in ('48', '35'):
+    if cat == 'DOTA道具' or f == '35':
         return 'That item belongs to a game mode that is not available yet.'
     if f in ('11', '41', '45', '47', '36'):
         return 'That item is not available yet.'
@@ -126,6 +126,12 @@ def usar(s, m):
             _gastar(p, k, x, it)
             s.mandar(_items.vista(c, p))
         return s.aviso(msg, 'sistema' if ok else 'malo')
+    if f == '48':                                    # carta de heroe del DotA (動態資料1 heroe, 動態資料2 segundos)
+        import dota as _dota
+        if _dota.usar_carta(s, _n(d.get('動態資料1')), _n(d.get('動態資料2'))):
+            _gastar(p, k, x, it)
+            s.mandar(_items.vista(c, p))
+        return
     msg = _sin_sistema(it, d)
     if msg:
         return s.aviso(msg, 'malo')

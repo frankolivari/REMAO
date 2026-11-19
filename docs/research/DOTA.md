@@ -2,7 +2,7 @@
 
 [← Docs](../README.md) · [Systems](../SYSTEMS.md) · [Roadmap](../ROADMAP.md) · [Battlefields](BATTLEFIELDS.md)
 
-A survey of everything the MAO client (7.7.8.4) ships for the DotA mode, made before implementing it. **Status:** implemented in `game/server/dota.py` and `game/web/js/dota.js` (see [SYSTEMS.md](../SYSTEMS.md)); every `(h)` value listed in section 8 is a `dota_*` rule editable from the CMS. Still missing: morale mode and hero cards (`使用公式` 48).
+A survey of everything the MAO client (7.7.8.4) ships for the DotA mode, made before implementing it. **Status:** implemented in `game/server/dota.py` and `game/web/js/dota.js` (see [SYSTEMS.md](../SYSTEMS.md)); every `(h)` value listed in section 8 is a `dota_*` rule editable from the CMS. Still missing: morale mode.
 
 Sources: `server/battlefield6.xml`, `setting/big5/hero.xml`, `setting/big5/dotamake.xml`, `setting/big5/npc.xml`, `setting/big5/item.xml`, `setting/shop.xml`, `setting/level.xml` (`英雄` column), `setting/system.xml`, `setting/eventdef.xml`, `server/main_maps.xml`, `setting/big5/wnd06.xml` / `wnd07.xml` (UI, via `ui_srv.json`), `script/battlefield.l`, `script/main.l`, `script/pvp.l`, `script/sys.l` (disassembled with `tools/lua51.py`), and `game/content/content.db` (`npcs`, `items`, `hechizos`, `botin`, `tiendas`, `mall`, `canjes`, `mapas`, `mapa_dim`, `mpc_objetos`, `spawns`, `puntos`, `rutas`, `guiones`, `eventos`, `textos`). English is from `textos` and `traducciones.json`.
 Notation as in [BATTLEFIELDS.md](BATTLEFIELDS.md): `A<n>` action, `D<n>` dialogue node, TAG = mpc `f[4]>>8`, NPC entry = mpc `f[9]`. Hero attributes: AGI = `敏捷` (靈敏型), CON = `體質` (體質型), MND = `心靈` (心靈型). `(h)` = a rule the data does not give.
