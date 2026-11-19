@@ -1,0 +1,72 @@
+# Game systems
+
+[← README](../README.md) · [Gameplay](GAMEPLAY.md) · [CMS](CMS.md) · [Roadmap](ROADMAP.md)
+
+Status of every system. "Data" means the behaviour comes from the client's own tables or scripts; "(h)" marks a
+rule the client does not contain, implemented as an explicit, configurable hypothesis (see [Hypotheses](#hypotheses)).
+The detailed working notes (Spanish, with every client reference) are in [SISTEMAS.md](SISTEMAS.md).
+
+## World
+
+| System | Status | Notes |
+|---|---|---|
+| Maps | Done | 393 maps from the `.mpc` files: ground, objects, collisions, houses with interiors, radar images |
+| NPCs and dialogues | Done | 3,467 NPCs; dialogue scripts with conditions and actions from `eventdef.xml` |
+| Monster generators | Done | 38,035 spawns, respawn timers, event-controlled generators |
+| Portals and world map | Done | 19,457 portal events, `mapselect.xml` world map, auto-tracking to NPCs across maps |
+| Map events and secrets | Done | Step / touch / click / timer triggers; stepping marks cover 3×3 tiles (h) |
+| Instances (stages) | Done | 152 stages with private copies, light-pillar gates, timers, score, rank, rewards, difficulty (h) |
+| Day/night, weather | Partial | Map lighting objects only |
+
+## Character
+
+| System | Status | Notes |
+|---|---|---|
+| Creation | Done | 14-layer paper doll, 6 starting classes, `class.xml` descriptions |
+| Classes and advanced classes | Done | Class change quests at level 80 (`SETJOB`) |
+| Skills | Done | All 6,131 active skill levels audited; passives, mysteries, SP lamps, BP, summons, transformations, stances |
+| Combat formulas | Done (h) | Damage, hit, critical, defence: hypotheses — the client does not contain them |
+| Equipment | Done | Requirements, dual wield, fashion, mounts and robots |
+| Enhancement, gems, green attributes, sets | Done | Client tables for success rates, stats and set bonuses |
+| Durability and repair | Done | Wear rate (h) |
+| Achievements and titles | Done | 2,055 achievements, rule-based and script-awarded, title bonuses |
+| Star cores | Done | Divination, astrolabe, bingo, exchange |
+
+## Items and economy
+
+| System | Status | Notes |
+|---|---|---|
+| Backpack, PD fashion bags | Done | Expansion keys, weight limit (h), split stacks, throw away |
+| Item use | Done | Boxes and capsules with their drop tables, potions, crystals with charges, scrolls, revive items, hair salon |
+| Shops, selling | Done | `shop.xml` |
+| Crafting and gathering | Done | Recipes, queue, chance; 3,230 resource nodes |
+| Decomposition and fusion | Done | |
+| Bank | Done | 150 slots, keys, silver |
+| Trade and personal stalls | Done | |
+| Item Mall | Done | All mall pages, bonus points, gifts, favourites, fitting room, expiry |
+| Gold exchange | Done | Silver ↔ Angel Gold between players |
+
+## Social
+
+| System | Status | Notes |
+|---|---|---|
+| Chat | Done | Tabs per channel (General, Team, Guild, Lover), whispers, filters, log tab |
+| Party | Done | Loot modes, shared instances, recruit signs; sharing radius and bonuses (h) |
+| Friends, blacklist, mail | Done | |
+| Guilds | Done | Ranks, permissions, donations, levels, skills (no guild bank / territories yet) |
+| Marriage | Done | Love diary, wedding, lover channel |
+| Pets | Done | Formations, evolution, fusion, rebirth, breeding, gems, soups |
+| Angel Baby | Done | The original auto-play helper |
+| Cherubian Academy | Done | Quiz events |
+
+## Not yet implemented
+
+Enhancement inheritance, guild bank and territories, battlefields and heroes (DOTA mode), fusion-pet evolution
+menus that were built server-side, the diamond engraving and couple summon. Progress: [ROADMAP.md](ROADMAP.md).
+
+## Hypotheses
+
+The original server is not available, so some rules are not in any client file. REMAO never hides those: each is
+an entry of `REGLAS` (in `game/server/content.py` and the system modules) with an `(h)` comment explaining what is
+known and what is assumed, and every one of them can be changed from the [CMS](CMS.md). Examples: combat
+formulas, party sharing radius, instance score, weight capacity, low-level quest threshold, stepping radius.

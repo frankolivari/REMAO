@@ -1,0 +1,71 @@
+// Estado global del cliente. La UI (Preact) se suscribe con usarEstado();
+// la escena (canvas) lee directo de E.
+import { useEffect, useState } from 'preact/hooks';
+
+function inicialPersonaje() {
+  return {
+    mapa: null, yo: null, ents: new Map(),
+    ficha: null,
+    barras: { hp: 0, hp_max: 1, mp: 0, mp_max: 1, nivel: 1, exp: 0, exp_nivel: 0, exp_sig: 1, oro: 0 },
+    bolsa: { bolsa: [], equipo: {}, oro: 0 },
+    objetivo: null, chat: [], avisos: [], quests: [],
+    dialogo: null, tienda: null, mapsel: null, muerte: null, muerto: false,
+  };
+}
+export const E = {
+  conectado: false,
+  pantalla: 'login',            // login | personajes | juego
+  usuario: '', personajes: [], maxPj: 3, clases: {}, error: '',
+  ...inicialPersonaje(),
+  ventanas: {}, zTop: 10,
+  ajustes: { musica: 0.35, sonido: true, nombres: true },
+};
+
+export function reiniciarPersonaje() {
+  Object.assign(E, inicialPersonaje());
+  for (const v of Object.values(E.ventanas)) v.abierta = false;
+  avisar();
+}
+
+const subs = new Set();
+let pendiente = false;
+export function avisar() {
+  if (pendiente) return;
+  pendiente = true;
+  requestAnimationFrame(() => { pendiente = false; for (const f of subs) f(); });
+}
+export function usarEstado() {
+  const [, set] = useState(0);
+  useEffect(() => { const f = () => set((n) => n + 1); subs.add(f); return () => subs.delete(f); }, []);
+  return E;
+}
+
+export function abrir(id, si = true) {
+  const v = E.ventanas[id] || (E.ventanas[id] = { abierta: false });
+  v.abierta = si === 'alternar' ? !v.abierta : si;
+  if (v.abierta) v.z = ++E.zTop;
+  guardarAjustes();
+  avisar();
+}
+export function alFrente(id) { const v = E.ventanas[id]; if (v) { v.z = ++E.zTop; avisar(); } }
+
+export function guardarAjustes() {
+  try {
+    const pos = {};
+    for (const [k, v] of Object.entries(E.ventanas)) if (v.x != null) pos[k] = { x: v.x, y: v.y };
+    localStorage.setItem('mao_ui', JSON.stringify({ pos, ajustes: E.ajustes }));
+  } catch { /* sin almacenamiento */ }
+}
+try {
+  const g = JSON.parse(localStorage.getItem('mao_ui') || '{}');
+  for (const [k, v] of Object.entries(g.pos || {})) E.ventanas[k] = { abierta: false, ...v };
+  Object.assign(E.ajustes, g.ajustes || {});
+} catch { /* nada guardado */ }
+
+export function aviso(texto, tipo = 'sistema') {
+  E.avisos.push({ texto, tipo, t: performance.now() });
+  if (E.avisos.length > 40) E.avisos.shift();
+  E.chat.push({ canal: 'sistema', de: '', texto, tipo, t: Date.now() });
+  if (E.chat.length > 200) E.chat.shift();
+  avisar();
+}

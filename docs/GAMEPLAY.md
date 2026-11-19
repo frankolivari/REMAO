@@ -1,0 +1,56 @@
+# Gameplay, controls and interface
+
+[← README](../README.md) · [Systems](SYSTEMS.md) · [Setup](SETUP.md)
+
+## Mouse
+
+| Action | Effect |
+|---|---|
+| Left click on the ground | Walk there (long routes are recomputed automatically if interrupted) |
+| Hold left button | Keep walking towards the cursor; hold for 3 s to keep walking after releasing |
+| Left click on a monster / NPC / resource | Attack / talk / gather |
+| Right click on the ground | Stop |
+| Right click on a bag item | Item menu: use, equip, split, store, sell, throw away |
+| Drag an item onto the bin | Throw it away (asks for confirmation) |
+| Click on the minimap or the world map | Walk there |
+| Click a quest step | Auto-tracking: walk to that NPC, across maps if needed |
+
+## Keyboard
+
+The default preset uses single letters (the original used Alt+letter, which does not work on macOS).
+Presets and full rebinding: **Options → Controls** (see [Keybindings](#keybindings)).
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `1`…`0`, `-`, `=` / `F1`…`F12` | Skill bar slots | `Tab` / `Space` | Target nearest monster / attack |
+| `B` | Backpack | `C` / `E` | Character |
+| `S` / `K` | Skills | `Q` | Angel Diary (quests) |
+| `M` | World map | `G` | Team |
+| `F` | Friends | `W` | Guild |
+| `P` | Pets | `I` | Item Mall |
+| `H` | Achievements | `O` | Crafting |
+| `X` | Decomposition / fusion | `N` | Emotes (`Alt+1`…`Alt+0` use them) |
+| `T` | Trade | `L` | Monster manual |
+| `Y` | Star cores | `R` | Angel Baby |
+| `U` | Gold exchange | `Z` / `Insert` | Sit |
+| `Enter` | Chat | `Esc` | Close windows / Options |
+
+## Keybindings
+
+**Options → Controls** offers presets (*Letters*, *Original (Alt + letter)*) and per-action rebinding. Conflicts are
+highlighted; *Reset* restores the preset.
+
+## Interface
+
+- **Modern** (default): themed translucent panels in the RE:AO style, eight colour themes, every HUD panel movable
+  (double-click its header to reset), quest tracker with auto-tracking, world map (`M`), chat with tabs that
+  select the channel, a whisper box and per-tab filters.
+- **Classic**: the original windows of the client (`wnd01..08.xml`) drawn as in the game.
+- **Graphics**: HD-2D filter (depth of field, bloom, grading, vignette), HiDPI rendering, glass effect.
+
+## GM and debug commands
+
+Available to GM accounts, or to everyone when the server runs with `--debug`:
+
+`/ir <map> [x y]`, `/nivel N`, `/item id [n]`, `/oro n`, `/ag n`, `/bonus n`, `/clase k`, `/hab spell`, `/sp n`,
+`/bp n`, `/muerte monster n`, `/banco`, `/canje g`, `/receta id`, `/logro id`, `/grupo g`, `/etapa`, `/etapas`.

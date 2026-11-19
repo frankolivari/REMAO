@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------------------------------------
+# REMAO: nothing from the original game client is ever committed. Everything below is either
+# copyrighted IGG / MAO content, derived from it, or local runtime state.
+# ---------------------------------------------------------------------------------------------
+
+# the original client and anything extracted from it
+MAO/
+_MAO_Original_Client/
+ao_cliente/
+extracted/
+extracted_luas/
+extracted_paks/
+corpus/
+inventario_paks.tsv
+*.pak
+
+# the resource store built by tools/export_resources.py (IGG content)
+resources/
+
+# databases built from the client, and player data
+game/content/content.db
+game/content/*.db-journal
+game/data/
+*.db-shm
+*.db-wal
+
+# caches (decoded sprites, maps, icons)
+web_cache/
+
+# packaged exports of the stages (contain map data)
+export_ao/paquete/
+export_ao/stage/
+export_ao/ao/
+
+# third-party binaries and decompiler output
+tools/unluac.jar
+tools/ghidra/proyecto/
+
+# local backups, scratch and deploy bundles
+_deploy/
+_to_delete/
+_sync/
+_ao_ref/
+*.tgz
+*.bak
+
+# python / os / editors
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
+node_modules/
+
+# data derived from the client tables, and test reports with map data
+export_ao/eventdef_mao.json
+game/tests/auditoria_*.json
+game/tests/recorrido_etapas.json

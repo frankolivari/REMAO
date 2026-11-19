@@ -1,0 +1,18 @@
+# Roadmap
+
+[← README](../README.md) · [Systems](SYSTEMS.md)
+
+Working plan, updated as items land. ✅ done · 🔨 in progress · ⏳ next
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Repository ready for GitHub: English README and linked docs, `.gitignore` that keeps every client asset out | ✅ |
+| 2 | Independence from the client: one-time export to `resources/`, the game runs without the client | ✅ |
+| 3 | Keybindings: presets (Letters, Original Alt+letter) and per-action rebinding | ⏳ |
+| 4 | Item Mall: every page and every level bag the client data contains | ⏳ |
+| 5 | Modern windows for the diary, character, shop, Mall and achievements; combat and loot feedback | 🔨 |
+| 6 | Website: landing page with parallax hanging-cloud signs, accounts, news, rankings, game database | ⏳ |
+| 7 | CMS: edit every table and rule, players, announcements, logs | ⏳ |
+| 8 | Missing systems: enhancement inheritance, guild bank and territories, battlefields, heroes | ⏳ |
+| 9 | Research: Angels Love Online 2 systems compared with REMAO | ⏳ |
+| 10 | Performance: client rendering, UI re-renders, server tick | ⏳ |

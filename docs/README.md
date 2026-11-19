@@ -1,0 +1,25 @@
+# REMAO documentation
+
+[← Project README](../README.md)
+
+| Start here | |
+|---|---|
+| [SETUP.md](SETUP.md) | Install, build the resource store, run |
+| [GAMEPLAY.md](GAMEPLAY.md) | Controls, keybindings, interface |
+| [SYSTEMS.md](SYSTEMS.md) | What the game contains and how faithful each part is |
+
+| Technical | |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Server, client, data flow, graphics API |
+| [ASSETS.md](ASSETS.md) | The resource store and the no-assets policy |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Layout, conventions, tests |
+| [REVERSE_ENGINEERING.md](REVERSE_ENGINEERING.md) | Client formats and protocol |
+
+| Tools | |
+|---|---|
+| [CMS.md](CMS.md) | Content management |
+| [WEBSITE.md](WEBSITE.md) | The public website |
+| [ROADMAP.md](ROADMAP.md) | Plan and progress |
+
+Working notes in Spanish: [SISTEMAS.md](SISTEMAS.md) (systems, with client references),
+[01_CLIENTE_Y_PROTOCOLO.md](01_CLIENTE_Y_PROTOCOLO.md) (client and protocol), [ESTADO.md](ESTADO.md) (former README).
