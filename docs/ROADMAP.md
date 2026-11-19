@@ -16,7 +16,7 @@ Working plan, updated as items land. ✅ done · 🔨 in progress · ⏳ next
 | 8 | Missing systems: enhancement inheritance ✅, menders ✅, pet items ✅, love items ✅, Temple of Memory generators (SET_GENERATOR, WEEKDAY) ✅; guild warehouse ✅, passive guild skills ✅, president guild skills ✅, diamond engraving and Love Call ✅, absorb / mana shields and revive-on-death ✅, secondary-pet evolution feed ✅, Angel Baby town supply run ✅, Guardian of the Green Vine Ruins ✅, battlefields ✅, guild territories ✅, guild logos ✅, buff visuals ✅; heroes ⏳ | 🔨 |
 | 9 | Research: Angels Love Online 2 systems compared with REMAO | ✅ |
 | 10 | Performance: client rendering, UI re-renders, server tick (measured; see [DEVELOPMENT.md](DEVELOPMENT.md#performance)) | ✅ |
-| 11 | Scheduled events: Holy Battlefield (red / white) with PvP between the legions ✅; city war (Wed/Sat 20–22, [survey](research/BATTLEFIELDS.md)) ✅ with `(h)` victory by points; walls / headquarters ⏳; Gods Challenge daily ticket and waves (maps 206–210, from their scripts) ✅ | 🔨 |
+| 11 | Scheduled events: Holy Battlefield (red / white) with PvP between the legions ✅; city war (Wed/Sat 20–22, [survey](research/BATTLEFIELDS.md)) ✅ with the defensive formation, walls and window 46000 `(h)` costs ✅; Gods Challenge daily ticket and waves (maps 206–210, from their scripts) ✅ | 🔨 |
 | 12 | Second-job exclusive passives, runes, DOTA mode | ⏳ |
 | 13 | Cross-check pet reincarnation and fusion `(h)` values with [research/ALO2_SYSTEMS.md](research/ALO2_SYSTEMS.md) | ✅ |
 | 14 | Import the AL2 TW 8.1.2.1 content as extra layers (37 maps, 225 monsters, 279 quests, 3,315 items), see [research/AL2_TW_CLIENT.md](research/AL2_TW_CLIENT.md) | ⏳ |

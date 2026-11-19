@@ -146,7 +146,7 @@ export function BarraWnd() {
   }} />`;
 }
 // ------------------------------------------------------------------ el chat (143 grande / 101 chico)
-const COMBATE = /^(Obtain|Gain|You (?:have )?(?:obtained|gained)|Your bag is full)/;
+const COMBATE = /^(Obtain|Gain|Lost [\d,]+ (?:skill )?(?:EXP|experience)|You (?:have )?(?:obtained|gained)|Your bag is full)/;
 export function ChatWnd() {
   const [t, setT] = useState('');
   const [chico, setChico] = useState(false);

@@ -78,7 +78,7 @@ def main():
         print('amigos')
         paso(a, {'t': 'amigo_invitar', 'nombre': 'bmiga'}, otro=b)
         ped = ult(b, 'amigo_pedido')
-        ok(ped and 'Amiga invites you to join his friend list' in ped['texto'], f"invitacion: {ped and ped['texto']}")
+        ok(ped and 'Amiga wants to add you to their friends list' in ped['texto'], f"invitacion: {ped and ped['texto']}")
         paso(b, {'t': 'amigo_responder', 'ok': True}, otro=a)
         la, lb = ult(a, 'amigos'), ult(b, 'amigos')
         ok(la and lb and [x['nombre'] for x in la['lista']] == ['Bmiga'] and [x['nombre'] for x in lb['lista']] == ['Amiga'],

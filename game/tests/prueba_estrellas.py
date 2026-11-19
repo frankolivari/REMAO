@@ -133,7 +133,7 @@ def main():
         p0 = ult['e']['poder']
         gm('/estrellas poder -%d' % p0)
         r = E(12)
-        ok(any('Insufficient star power' in x for x in avisos(r)), 'sin poder: 3967')
+        ok(any('Not enough Star Power' in x for x in avisos(r)), 'sin poder: 3967')
         gm('/estrellas poder 1000')
         r = E(12)
         ok(ult['e']['mejora'] == 10802 and ult['e']['poder'] == 1000 - 650, f"sube a Lv2 por 650: poder {ult['e']['poder']}")

@@ -90,7 +90,7 @@ def main():
         a.mandar({'t': 'usar', 'k': k})
         a.drenar(0.6)
         av = [x['texto'] for x in a.recibidos if x['t'] == 'aviso']
-        ok(any('Already' in t for t in av), f'otra vez: 920 {av}')
+        ok(any('lready' in t for t in av), f'otra vez: 920 {av}')
         b.recibidos.clear()
         a.mandar({'t': 'emote', 'e': 12})
         b.drenar(0.6)

@@ -78,7 +78,7 @@ def main():
         r = paso(a, {'t': 'gremio_crear', 'nombre': 'Mal Nombre', 'logo': 3})
         ok(r['gremio_creado'][0]['codigo'] == 104, 'con espacios no: 654')
         r = paso(a, {'t': 'gremio_crear', 'nombre': 'Angeles', 'logo': 3})
-        ok(r.get('gremio_creado') and r['gremio_creado'][0]['codigo'] == 0 and any('established' in t for t in avisos(r)), 'crea: 686')
+        ok(r.get('gremio_creado') and r['gremio_creado'][0]['codigo'] == 0 and any('created successfully' in t for t in avisos(r)), 'crea: 686')
         g = r.get('gremio', [{}])[-1]
         ok(g.get('nombre') == 'Angeles' and g.get('nivel') == 1 and g.get('max') == 10 and g['yo']['rango'] == 0, f'los datos (86) {g.get("nivel")} {g.get("max")}')
         ok(r['bolsa'][-1]['oro'] == 200100 - 50000, 'gasta 50.000')
@@ -90,7 +90,7 @@ def main():
         a.recibidos.clear()
         r = paso(b, {'t': 'gremio', 'ev': 1, 'b': 1})
         a.drenar(0.3)
-        ok(any('joins' in t for t in lineas(r)), f'entra: 672 {lineas(r)}')
+        ok(any('joined the guild' in t for t in lineas(r)), f'entra: 672 {lineas(r)}')
         mb = [x for x in a.recibidos if x['t'] == 'gremio_miembros']
         ok(mb and len(mb[-1]['lista']) == 2, 'la lista tiene a los dos')
         rid = next(x['id'] for x in mb[-1]['lista'] if x['nombre'] == 'Recluta')
@@ -125,11 +125,11 @@ def main():
         r = paso(b, {'t': 'gremio', 'ev': 3})
         ok(any('left' in t for t in lineas(r)) and r.get('gremio') and r['gremio'][-1]['id'] == 0, 'sale: 673')
         r = paso(a, {'t': 'gremio_invitar', 'nombre': 'Recluta'})
-        ok(any('Qualifications' in t for t in avisos(r)), '24 h sin poder volver')
+        ok(any('Requirements not met' in t for t in avisos(r)), '24 h sin poder volver')
         r = paso(a, {'t': 'gremio', 'ev': 3})
         ok(any('leader' in t for t in avisos(r)), 'el presidente no sale: 658')
         r = paso(a, {'t': 'gremio', 'ev': 7})
-        ok(any('dissolved' in t for t in lineas(r)) and r['gremio'][-1]['id'] == 0, 'disolver: 678')
+        ok(any('disbanded' in t for t in lineas(r)) and r['gremio'][-1]['id'] == 0, 'disolver: 678')
         a.s.close()
         b.s.close()
     finally:

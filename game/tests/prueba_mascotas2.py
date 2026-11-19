@@ -91,7 +91,7 @@ def main():
         r = paso({'t': 'usar', 'k': donde(7066), 'mascota': uid})
         ok(any('already in use' in t for t in avisos(r)), '944: ya tiene gema')
         r = paso({'t': 'mascota', 'uid': uid, 'cmd': 3})
-        ok(any('accumulated to full' in t for t in avisos(r)), '945: no se saca hasta que este llena')
+        ok(any('once the gem is full' in t for t in avisos(r)), '945: no se saca hasta que este llena')
         gm('/mexp 30000', 0.8)
         g = lista()[0]['gema']
         ok(g['exp'] == 30000, f"guarda el 100 % extra: {g['exp']}")
@@ -230,7 +230,7 @@ def main():
         sv = (r.get('secretos') or [{}])[-1]
         ok(any(x['hz'] == 601 for x in sv.get('lista', [])), f'aprende el secreto 601 {avisos(r)}')
         r = paso({'t': 'secreto', 'uid': ur, 'casilla': 1, 'hz': 601})
-        ok(any('not been opened' in t for t in avisos(r)), '3858: la casilla 1 todavia no')
+        ok(any('not been unlocked' in t for t in avisos(r)), '3858: la casilla 1 todavia no')
         r = paso({'t': 'secreto', 'uid': ur, 'casilla': 0, 'hz': 601})
         sv = (r.get('secretos') or [{}])[-1]
         ok(sv.get('casillas') and sv['casillas'][0] and sv['casillas'][0]['hz'] == 601, 'puesto en la casilla 0')

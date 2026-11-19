@@ -134,10 +134,17 @@ def _ventana(c, mid, ahora=None):
 def _mirar(mundo, cp):
     ahora = time.time()
     if cp.forzado:
+        import asedio as _as
+        if cp.fase == 'combate' and _as.es_mapa(cp.id):
+            _as.mirar(cp)
         if cp.fase and ahora >= cp.hasta:
             pasar(cp, 'combate' if cp.fase == 'inscripcion' else None)
         _cuenta(cp, ahora)
         return
+    if cp.fase == 'combate':
+        import asedio as _as
+        if _as.es_mapa(cp.id):
+            _as.mirar(cp)                         # la defensa de 60 / 30 minutos (la formacion)
     fase, _desde, hasta = _ventana(mundo.c, cp.id)
     if cp.fase == 'fin':                          # ya termino (o alguien llego a la meta): espera a que pase la hora
         if fase is None:

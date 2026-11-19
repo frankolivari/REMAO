@@ -550,6 +550,39 @@ class Monstruo(Ent):
         mapa.mundo.programar(max(5, min(espera, 3600)), lambda: mapa.reaparecer(self.s))
 
 
+class Fortificacion(Monstruo):
+    """La formacion defensiva y los muros de la guerra de ciudades (asedio.py): quietos, no se curan solos al soltar
+    el blanco, los muros en pie protegen a la formacion y al romperse deciden quien defiende."""
+    tipo = 'monstruo'
+
+    def __init__(self, mapa, s, m, x, y):
+        super().__init__(mapa, s, m, x, y)
+        self.inmovil = True
+        self.mapa_guerra = mapa.id
+
+    def volver(self):
+        self.estados.clear()
+        self.huye_hasta = self.quieto_hasta = 0
+
+    def recibir(self, atacante, dano):
+        if self.muerto:
+            return
+        super().recibir(atacante, _as.golpe(self, atacante, dano))
+
+    def morir(self, asesino):
+        if getattr(asesino, 'dueno', None) is not None:
+            asesino = asesino.dueno
+        self.muerto = True
+        self.ruta = []
+        mapa = self.mapa
+        mapa.difundir({'t': 'muere', 'id': self.id})
+        mapa.mundo.programar(1.6, lambda: mapa.quitar(self) if mapa.ents.get(self.id) is self else None)
+        _as.murio(mapa, self, asesino)
+
+    def vista(self):
+        return dict(super().vista(), fort=self.s.get('asedio'))
+
+
 class Invocacion(Monstruo):
     """Lo que llama un hechizo 召喚型 (Call to Valor: 動態參數1 = el monstruo de
     monster.xml, 動態參數2 = cuantos segundos). Pelea del lado de su dueno: ataca

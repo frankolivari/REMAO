@@ -84,11 +84,11 @@ def main():
         uid = m0['uid']
         ok(m0['nivel'] == 1 and m0['sac'] == 100 and m0['hp'] == m0['hp_max'] > 0, f"nivel 1, saciedad 100, vida llena {m0['hp']}/{m0['hp_max']}")
         r = paso({'t': 'mascota', 'uid': uid, 'cmd': 1})
-        ok(r['mascotas'][-1]['lista'][0]['ia'] == 15 and any('active' in t for t in avisos(r)), 'modo Aggro: 609')
+        ok(r['mascotas'][-1]['lista'][0]['ia'] == 15 and any('Active' in t for t in avisos(r)), 'modo Aggro: 609')
         r = paso({'t': 'tirar', 'k': k})
         ok(any('in use' in t for t in avisos(r)), 'sacada no se tira: 615')
         r = paso({'t': 'chat', 'texto': '/mexp 100000', 'canal': 'general'})
-        ok(any('higher than that of its owner' in t for t in avisos(r)), 'no pasa el nivel del dueño: 2397')
+        ok(any('level is higher than yours' in t for t in avisos(r)), 'no pasa el nivel del dueño: 2397')
         ga('/nivel 30')
         a.drenar(0.5)
         r = paso({'t': 'chat', 'texto': '/mexp 3000', 'canal': 'general'}, 0.8)
@@ -121,7 +121,7 @@ def main():
         ok(mu and mu[0]['k'] == k and mu[0]['costo'] == [10, 20, 30, 90, 150, 400][(mu[0]['nivel'] - 1) // 5], f"el NPC lista las muertas con el precio por nivel {mu}")
         r = paso({'t': 'mascota_revivir', 'ks': [k]})
         b = r.get('bolsa', [{}])[-1]
-        revivio = any('resurrected' in t for t in avisos(r))
+        revivio = any('revived' in t for t in avisos(r))
         escapo = any('escaped' in t for t in avisos(r))
         ok(revivio or escapo, f'revive (961) o se escapa con intimidad < 40 (960) {avisos(r)}')
         if revivio:

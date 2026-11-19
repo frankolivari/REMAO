@@ -12,6 +12,7 @@ import { E, avisar } from './state.js';
 import { mandar } from './network.js';
 import { iconoItem, iconoSkill, iconoUI } from './graphics.js';
 import { tip, Ventana } from './ui.js';
+import { abrirAsedio } from './asedio.js';
 import { P, yo, permite, haceCuanto, ratio, llenar, bajarSkill, logoGremio, subirLogo } from './gremio.js';
 
 const html = htm.bind(h);
@@ -208,6 +209,8 @@ function Territorios({ g, w }) {
     ${g.nivel < T.nivel ? html`<div class="rf-aviso">Guilds can occupy territories from level ${T.nivel}.</div>` : ''}
     <p class="tenue chico-txt" style="margin:0">Clear the stages of a territory with your guild to earn points. At the weekly settlement the guild with the
       most points that reached <b>To Capture</b> takes it; the owner keeps it if it earned at least <b>To Maintain</b>.</p>
+    <div class="fila tr-asedio"><span class="tenue chico-txt">City battles (Wed & Sat 20:00):</span>
+      ${[[66, 'Athens'], [67, 'Glory City'], [68, 'Moonlit Land']].map(([m, n]) => html`<button class="chico secundario" title=${`Defensive formation and walls of ${n}`} onClick=${() => abrirAsedio(m)}>${n}</button>`)}</div>
     <div class="fila"><input class="rb-txt" style="flex:1" placeholder="Search a map or city…" value=${w.terrQ || ''} onKeyDown=${(ev) => ev.stopPropagation()}
       onInput=${(ev) => { w.terrQ = ev.target.value; avisar(); }} />
       <label class="sm-check"><input type="checkbox" checked=${!!w.terrMios} onChange=${(ev) => { w.terrMios = ev.currentTarget.checked; avisar(); }} /> Only ours</label></div>

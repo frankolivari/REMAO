@@ -62,9 +62,9 @@ def exp_de(textos):
     """La experiencia de los avisos (string 501: "Gain %s experience points.")."""
     n = 0
     for t in textos:
-        m = re.match(r'(?:Obtain (\d+) Exp|Gain (\d+) experience points)', t)
+        m = re.match(r'(?:Obtain (\d+) Exp|Gain (\d+) experience points|Gained (\d+) EXP)', t)
         if m:
-            n += int(m.group(1) or m.group(2))
+            n += int(m.group(1) or m.group(2) or m.group(3))
     return n
 
 
@@ -109,7 +109,7 @@ def main():
         ok(ea and len(ea['miembros']) == 2 and ea['soy_lider'] and ea['modo'] == 0, f"A: equipo de 2, capitan, Equal Split")
         ok(eb and not eb['soy_lider'] and eb['lider'] == a.nombre and any(m['nombre'] == a.nombre and m['aqui'] for m in eb['miembros']),
            'B: el marco de A (mismo mapa)')
-        ok(any('joins the team' in t for t in avisos(a, 0.2)), 'aviso 189 "joins the team"')
+        ok(any('has joined the party' in t for t in avisos(a, 0.2)), 'aviso 189 "joins the team"')
 
         print('2. reglas de la invitacion')
         b.mandar({'t': 'equipo_invitar', 'nombre': c.nombre})
@@ -165,7 +165,7 @@ def main():
         ea = ultimo_equipo(a)
         txt = avisos(a, 0.2) + avisos(b, 0.2)
         ok(ea is not None and not ea['miembros'], 'A queda sin equipo')
-        ok(any('kicked out' in t for t in txt) and any('disbanded' in t for t in txt), 'avisos 192 y 193 (quedo uno solo)')
+        ok(any('removed from the party' in t for t in txt) and any('disbanded' in t for t in txt), 'avisos 192 y 193 (quedo uno solo)')
 
         print('6. la copia de la etapa es del equipo')
         a.mandar({'t': 'equipo_invitar', 'nombre': b.nombre, 'modo': 0})
@@ -187,7 +187,7 @@ def main():
         gm(b, '/regla equipo_fuera_s 1')
         b.todos('mapa')
         b.mandar({'t': 'equipo_salir'})
-        ok(any('not in the team for this map' in t for t in avisos(b, 0.3)), 'B deja el equipo adentro: 837')
+        ok(any('not in the party this map belongs to' in t for t in avisos(b, 0.3)), 'B deja el equipo adentro: 837')
         fuera = b.esperar('mapa', timeout=8)
         ok(fuera and fuera['id'] != 2, f"y sale de la copia al rato (a {fuera and fuera.get('nombre')})")
 
@@ -219,12 +219,12 @@ def main():
            and '50' in cart.get('info', ''), f"D ve el cartel de C (2923): {cart}")
         idc = rc[-1]['id'] if rc else 0
         d.mandar({'t': 'reclutar_pedir', 'id': idc})
-        ok(any('password is wrong' in t for t in avisos(d)), 'sin la clave: 2916')
+        ok(any('Incorrect party password' in t for t in avisos(d)), 'sin la clave: 2916')
         d.mandar({'t': 'reclutar_pedir', 'id': idc, 'clave': 'abc'})
         pd = c.esperar('pedido_equipo', timeout=5)
         ok(pd and pd['de'] == d.nombre and 'wants to join' in pd['texto'], 'C recibe el pedido (2912)')
         c.mandar({'t': 'reclutar_responder', 'de': d.nombre, 'si': False})
-        ok(any('rejected your request' in t for t in avisos(d)), 'C lo rechaza: 2911')
+        ok(any('declined your party request' in t for t in avisos(d)), 'C lo rechaza: 2911')
         d.mandar({'t': 'reclutar_pedir', 'id': idc, 'clave': 'abc'})
         c.esperar('pedido_equipo', timeout=5)
         d.todos('reclutar')

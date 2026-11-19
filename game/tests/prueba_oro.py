@@ -116,7 +116,7 @@ def main():
             a.mandar({'t': 'oro', 'a': 1, 'b': 100000, 'c': 50})
         a.drenar(1)
         r = paso(a, {'t': 'oro', 'a': 1, 'b': 100000, 'c': 50})
-        ok(any('upper limit' in t for t in avisos(r)), f'el tope de 10: 3116 {avisos(r)}')
+        ok(any('limit of 10' in t for t in avisos(r)), f'el tope de 10: 3116 {avisos(r)}')
         ok(r['oro_lista'][-1]['libres'] == 0 if r.get('oro_lista') else True, 'no quedan lugares')
         a.s.close()
         b.s.close()

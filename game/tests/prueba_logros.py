@@ -58,7 +58,7 @@ def main():
         ls = [x['id'] for x in c.todos('logro')]
         ok(37 in ls and 38 in ls, f'nivel 25: los de nivel 10 y 20 ({ls})')
         av = [x['texto'] for x in c.todos('aviso')]
-        ok(any('completed achievement: [Level 10]' in a for a in av), f'el aviso 2957: {av[:2]}')
+        ok(any('completed the achievement: [Level 10]' in a for a in av), f'el aviso 2957: {av[:2]}')
         # el orden: la ficha recalculada por el nivel y despues la de cada logro con bonos
         seq = [('L' if x.get('t') == 'logro' else x.get('hp_max')) for x in c.recibidos if x.get('t') in ('yo', 'logro')]
         hps = [x for x in seq if x != 'L' and x]

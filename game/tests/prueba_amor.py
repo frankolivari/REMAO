@@ -168,7 +168,7 @@ def main():
         ra, rb, rc = paso(b, {'t': 'amor', 'cod': 24, 'arg': 1}, 2.0)
         ok(rb.get('mapa'), f'Julieta viaja a donde esta Romeo {av(rb)}')
         ra, rb, rc = paso(a, {'t': 'amor', 'cod': 6, 'arg': jid})
-        ok(any('cannot directly say goodbye' in t for t in av(ra)), '3023: con el conyuge no se rompe')
+        ok(any('cannot simply break up' in t for t in av(ra)), '3023: con el conyuge no se rompe')
         gm(a, '/item 4948 1')
         ra, rb, rc = gm(a, '/accion 58 2')
         la = (ra.get('amor') or [{}])[-1]

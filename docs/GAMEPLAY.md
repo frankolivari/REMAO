@@ -142,9 +142,19 @@ Wednesdays and Saturdays 20:00–22:00 in the Battlefields of Athens, Glory City
 officer signs the guild up as attacker with **Lady Justice** in the capital; the guild that owns the city defends. During
 the war, members enter from Lady Justice and appear at their side's base. Killing the other side's soldiers, guards,
 golems and training masters gives points to your side, and the Guardian / Watcher sell reinforcements for points and
-Soldier's Badges. Soldiers and towers fight for their side and the two sides fight each other. When time is up the side
-with more points wins; a winning attacker guild takes the city, and its consul pays a daily salary that grows with
-every successful defence.
+Soldier's Badges. Soldiers and towers fight for their side and the two sides fight each other.
+
+The city is won at its **defensive formation**, a crystal next to the defenders' base guarded by three city walls at the
+gates. Each wall still standing takes 20% off the damage the formation receives, so break the walls first. The guild
+that breaks the formation becomes the defender: everyone else falls back to their base, the formation and the walls
+come back at full health and a 30-minute defence starts. Whoever holds the formation when the timer runs out (60
+minutes if nobody breaks it) takes the city, and its consul pays a daily salary that grows with every successful
+defence.
+
+The bar under the score shows the formation's and the walls' health; click it (or use the guild window's
+*Territories* tab) to open **City battle**. The guild that holds the city upgrades the formation and each wall up to
+level 10 with Soldier's Badges (10 upgrade energy each; more HP per level). During the battle it can also repair them
+(every 100 energy restores 25% HP) and rebuild a broken wall (150 energy). Upgrades stay for the next battle.
 
 ## Holy Battlefield
 

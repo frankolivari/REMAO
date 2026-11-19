@@ -260,7 +260,7 @@ def main():
         k = P.item(7031)
         P.usar(k)
         av = P.avisos()
-        ok(any('No pet has been released' in a for a in av), f'1st Growth (mascota) sin mascota sacada: 2379 {av}')
+        ok(any('No pet has been summoned' in a for a in av), f'1st Growth (mascota) sin mascota sacada: 2379 {av}')
         k = P.item(10957)
         P.usar(k)
         av = P.avisos()

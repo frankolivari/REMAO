@@ -84,20 +84,20 @@ def main():
         k53 = donde(a, 53)
         P(a, accion='venta', k=k53, cant=1, precio=500)
         r = P(a, accion='compra', k=k53, cant=3, precio=50)
-        ok(any('cannot be purchased at the same time' in x for x in avisos(r)), '2583: lo que vendo no lo pido')
+        ok(any('cannot also be purchased' in x for x in avisos(r)), '2583: lo que vendo no lo pido')
         r = P(a, accion='compra', k=donde(a, 535), cant=3, precio=500)
         ok(len(r.get('puesto', [{}])[-1].get('compra', [])) == 1, 'pido 3 Gift Box a 500')
         r = P(a, accion='venta', k=donde(a, 535), cant=1, precio=500)
-        ok(any('cannot be sold at the same time' in x for x in avisos(r)), '2582: lo que pido no lo vendo')
+        ok(any('cannot also be sold' in x for x in avisos(r)), '2582: lo que pido no lo vendo')
         r = P(a, accion='venta', k=donde(a, 20782), cant=1, precio=5)
         ok(len(r.get('puesto', [{}])[-1].get('venta', [1])) == 1 if r.get('puesto') else True, 'lo 不可交易 no se pone')
         r = P(a, accion='abrir')
-        ok(any('purchase all items' in x for x in avisos(r)), f"396: {avisos(r)}")
+        ok(any('buy all the items' in x for x in avisos(r)), f"396: {avisos(r)}")
         gm(a, '/oro 2000')
         oro_a = P(a)['puesto'][-1]['oro']
         P(a, accion='mensaje', texto='Cheap potions!')
         r = P(a, accion='abrir')
-        ok(r.get('puesto', [{}])[-1].get('abierto') and any('Setting up a stall' in x for x in avisos(r)), 'montado (340)')
+        ok(r.get('puesto', [{}])[-1].get('abierto') and any('Setting up stall' in x for x in avisos(r)), 'montado (340)')
         rb = b.drenar(0.5) or [m for m in b.recibidos if m.get('t') == 'puesto_cartel']
         cart = [m for m in b.recibidos if m.get('t') == 'puesto_cartel']
         ok(cart and cart[-1]['cartel'] == {'tipo': 0, 'texto': 'Cheap potions!'}, f"la otra ve el cartel: {cart[-1] if cart else None}")
@@ -107,9 +107,9 @@ def main():
         r = paso(a, {'t': 'usar', 'k': donde(a, 1001)})
         ok(any('on display' in x for x in avisos(r)), '376: lo que esta en venta no se usa')
         r = paso(a, {'t': 'comercio_invitar', 'nombre': 'Compradora'})
-        ok(any('No trading is allowed' in x for x in avisos(r)), '895')
+        ok(any('trade while running a stall' in x for x in avisos(r)), '895')
         r = paso(a, {'t': 'mover', 'x': 50, 'y': 50})
-        ok(any('Setting up a stall' in x for x in avisos(r)), '(h) no camina')
+        ok(any('Setting up stall' in x for x in avisos(r)), '(h) no camina')
         r = P(b, accion='ver', id=ida)
         pv = r.get('puesto_ver', [{}])[-1]
         oro_b = pv['oro']
@@ -135,7 +135,7 @@ def main():
         r = P(b, accion='vender', id=ida, filas=[{'item': 535, 'cant': 3, 'precio': 500}])
         ok(any('does not exist' in x for x in avisos(r)), 'mas de lo pedido: 378')
         r = P(a, accion='cerrar')
-        ok(not r.get('puesto', [{}])[-1].get('abierto') and any('stall setting is over' in x for x in avisos(r)), 'cerrado (341)')
+        ok(not r.get('puesto', [{}])[-1].get('abierto') and any('Stall closed' in x for x in avisos(r)), 'cerrado (341)')
         b.drenar(0.4)
         cart = [m for m in b.recibidos if m.get('t') == 'puesto_cartel']
         ok(cart and cart[-1]['cartel'] is None, 'el cartel se va')

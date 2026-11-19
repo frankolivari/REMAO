@@ -65,7 +65,7 @@ def main():
             for x in c.recibidos:
                 r.setdefault(x['t'], []).append(x)
             return r
-        gm = lambda c, t: paso(c, {'t': 'chat', 'texto': t, 'canal': 'general'})
+        gm = lambda c, t, s=None: paso(c, {'t': 'chat', 'texto': t, 'canal': 'general'}, *([s] if s else []))
         avisos = lambda r: [x['texto'] for x in r.get('aviso', [])]
         chats = lambda r: [x['texto'] for x in r.get('chat', [])]
         gm(a, '/nivel 30')
@@ -80,19 +80,19 @@ def main():
         ok(len(T.get('lista', [])) >= 150 and m2 and m2['minimo'] == 50 and m2['mantener'] == 5 and m2['ciudad'] == 1,
            f"la lista: {len(T.get('lista', []))} mapas, Celestial Yard To Capture 50 / To Maintain 5")
         gm(a, '/territorio puntos 2 60')
-        r = gm(a, '/territorio liquidar')
+        r = gm(a, '/territorio liquidar', 2)
         T = (r.get('territorios') or [{}])[-1]
         m2 = next(x for x in T['lista'] if x['mapa'] == 2)
         ok(not m2['dueno'], 'un gremio de nivel 1 no ocupa (msg 5449: nivel 5)')
         gm(a, '/gnivel 5 0')
         gm(a, '/territorio puntos 2 40')
-        r = gm(a, '/territorio liquidar')
+        r = gm(a, '/territorio liquidar', 2)
         m2 = next(x for x in (r.get('territorios') or [{}])[-1]['lista'] if x['mapa'] == 2)
         ok(not m2['dueno'], 'sin llegar a To Capture no ocupa (y los puntos vuelven a 0)')
         gm(a, '/territorio puntos 2 60')
         for mid in (3, 4, 7):
             gm(a, f'/territorio puntos {mid} 500')
-        r = gm(a, '/territorio liquidar')
+        r = gm(a, '/territorio liquidar', 2)
         T = (r.get('territorios') or [{}])[-1]
         duenos = {x['mapa']: (x['dueno'] or {}).get('nombre') for x in T['lista'] if x['mapa'] in (2, 3, 4, 7)}
         ok(sum(1 for v in duenos.values() if v == 'Tierra') == 3 and T['mios'] == 3, f'ocupa hasta 3: {duenos}')
@@ -103,18 +103,18 @@ def main():
         r = gm(b, f'/ir {propio}')
         b.drenar(1.5)
         ok(any("territory" in x.get('texto', '') for x in b.recibidos if x['t'] == 'aviso'), '2766 al entrar a un territorio')
-        r = gm(a, '/territorio liquidar')
+        r = gm(a, '/territorio liquidar', 2)
         T = (r.get('territorios') or [{}])[-1]
         ok(not any((x['dueno'] or {}).get('nombre') == 'Tierra' for x in T['lista']), 'sin To Maintain los pierde')
         for mid in (2, 3):
             gm(a, f'/territorio puntos {mid} 300')
-        r = gm(a, '/territorio liquidar')
+        r = gm(a, '/territorio liquidar', 2)
         r = paso(b, {'t': 'gremio', 'ev': 33, 'a': 0, 'b': 2})
         ok(any('permission' in t.lower() for t in avisos(r)), f'un miembro no renuncia {avisos(r)}')
         r = paso(a, {'t': 'gremio', 'ev': 33, 'a': 0, 'b': 2})
         T = (r.get('territorios') or [{}])[-1]
         m2 = next(x for x in T['lista'] if x['mapa'] == 2)
-        ok(not m2['dueno'] and any('Abandoned territory' in t for t in chats(r)), f'renunciar: 2499 {chats(r)}')
+        ok(not m2['dueno'] and any('Abandoned the territory' in t for t in chats(r)), f'renunciar: 2499 {chats(r)}')
         for x in (a, b):
             x.s.close()
     finally:

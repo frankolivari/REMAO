@@ -251,7 +251,7 @@ A88, C54, C56 exist but **no script, object or NPC uses them**. Client evidence 
 - Player-kill points/merit, death/respawn rules inside (maps say no death penalty; 2626 says auto-revive at the respawn point after 3 s for R/W).
 - Reward amounts (experience, merit, items) and end-of-battle kick delay (%s seconds).
 **City war**
-- Defensive/attack formation entity (HQ): no NPC with that HP (UI placeholder 2 110 500); its position (TAG 20 / 22–23 are candidates), HP, level/repair costs (netcommand2 70/72) and wall levels/build/repair (71/73/74, 10 wall slots) — the client UI exists, the server data does not.
+- Defensive/attack formation entity (HQ): npc.xml does have the fortifications: 2520–2529 *Lv1 main camp* … *Lv10 headquarters* (594 000 → 1 080 000 HP, sprite 42502) and 2500–2509 *Lv1–Lv10 city gate* (453 600 → 696 600, sprite 60127); neither sprite is in the 7.7.8.4 client. REMAO uses them per level with `(h)` positions and costs (asedio.py). Still unknown: no NPC with the UI placeholder HP (2 110 500); its position (TAG 20 / 22–23 are candidates), HP, level/repair costs (netcommand2 70/72) and wall levels/build/repair (71/73/74, 10 wall slots) — the client UI exists, the server data does not.
 - What counts as "breaking" a gate (the 4 mpc gates have no HP NPC) and sentry points (the guards at gens 33–36 are the only objects there).
 - Defender side composition (owner guild only, or allies via side 3 — never used); neutral (999) behaviour vs both sides; whether points are per guild (40862) or per side (A104 side codes).
 - C63 side 0 (map 66 D1000017) and the score for side 43 when the killer is neutral.

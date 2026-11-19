@@ -66,12 +66,13 @@ def main():
         avisos = lambda r: [x['texto'] for x in r.get('aviso', [])]
 
         a, _ = entrar('asediouno', 'Sitiador')
+        gm(a, '/regla as_formacion 0')                # esta prueba es la de los puntos (prueba_asedio2: la formacion)
         b, _ = entrar('asediodos', 'Defensor')
         for c, gn in ((a, 'Sitio'), (b, 'Muralla')):
             gm(c, '/nivel 60'); gm(c, '/oro 500000'); gm(c, '/item 6828 3')
             paso(c, {'t': 'gremio_crear', 'nombre': gn, 'logo': 2})
         r = gm(a, '/campo 66 inscripcion 5', 1)
-        ok(any('open for registration' in t for t in avisos(r)), f'abre la inscripcion (2669) {avisos(r)[:1]}')
+        ok(any('is now open' in t for t in avisos(r)), f'abre la inscripcion (2669) {avisos(r)[:1]}')
         gm(a, '/accion 103 66 4')
         r = gm(a, '/campo 66 combate 30', 1)
         r = gm(a, '/accion 3 66 2', 3)
@@ -86,7 +87,7 @@ def main():
         mk = r.get('campo_marcador', [{}])[-1]
         ok(mk.get('puntos', {}).get('4') == 30, f"30 puntos al atacante {mk.get('puntos')}")
         r = gm(a, '/campo 66 fin', 1.5)
-        ok(any('Occupy the city by Sitio' in t for t in avisos(r)), f'el atacante se queda con la ciudad (2676) {avisos(r)[:2]}')
+        ok(any('Sitio holds the city' in t for t in avisos(r)), f'el atacante se queda con la ciudad (2676) {avisos(r)[:2]}')
         a.drenar(31)
         # segunda vuelta: Sitio defiende, Muralla ataca
         gm(a, '/campo 66 inscripcion 5', 1)
@@ -109,7 +110,7 @@ def main():
             ok([x for x in r.get('golpe', []) if x.get('tgt') == rival[-1]['id']], 'el atacante le pega al defensor')
         gm(a, '/accion 104 43 10')
         r = gm(a, '/campo 66 fin', 1.5)
-        ok(any('Occupy the city by Sitio for the 2th' in t for t in avisos(r)), f'el defensor aguanta: 2 defensas {avisos(r)[:2]}')
+        ok(any('Sitio holds the city (defense #2)' in t for t in avisos(r)), f'el defensor aguanta: 2 defensas {avisos(r)[:2]}')
     finally:
         srv.terminate()
         srv.wait()

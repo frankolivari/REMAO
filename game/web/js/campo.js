@@ -8,6 +8,7 @@ import { E, avisar } from './state.js';
 import { al } from './network.js';
 import { Ventana } from './ui.js';
 import { seguirNpc } from './moderno.js';
+import { abrirAsedio } from './asedio.js';
 
 const html = htm.bind(h);
 E.campo = null;
@@ -32,6 +33,17 @@ function Puertas({ m, t }) {
   })}</div>`;
 }
 
+// la formacion y los muros en el marcador: la vida de cada uno y un clic abre la ventana 46000
+function Fortif({ f, m }) {
+  const pc = (d) => (d.hp_max ? Math.round((100 * d.hp) / d.hp_max) : 0);
+  return html`<div class="cb-fort" title="Fortifications (click for details)" onClick=${() => abrirAsedio(m.mapa)}>
+    <span class=${'cb-f' + (f.formacion.roto ? ' roto' : '')} title=${`${f.formacion.nombre} Lv${f.formacion.nivel}: ${pc(f.formacion)}%`}>
+      <i style=${`width:${pc(f.formacion)}%`}></i><em>⛨ ${pc(f.formacion)}%</em></span>
+    ${f.muros.map((d) => html`<span class=${'cb-m' + (d.roto ? ' roto' : '')} title=${`${d.nombre} Lv${d.nivel}: ${d.roto ? 'destroyed' : pc(d) + '%'}`}><i style=${`height:${pc(d)}%`}></i></span>`)}
+    ${m.limite && (!m.hasta || m.limite < m.hasta) ? html`<span class="cb-lim" title="Whoever holds the formation when this runs out takes the city">🏰 ${reloj(m.limite)}</span>` : ''}
+  </div>`;
+}
+
 // la guerra de ciudades (asedio.py): los puntos del defensor y del atacante, el reloj, quien tiene la ciudad
 function MarcadorAsedio({ m }) {
   const p = m.puntos || {};
@@ -43,7 +55,8 @@ function MarcadorAsedio({ m }) {
     <div class="cb-centro"><div class="cb-fase">${m.ciudad} · ${m.fase === 'combate' ? 'Siege' : m.fase === 'inscripcion' ? 'Sign-up' : 'Over'}</div>
       ${m.hasta && m.fase !== 'fin' ? html`<div class="cb-reloj">${reloj(m.hasta)}</div>` : ''}
       <div class="tenue chico-txt">${m.dueno ? `${m.dueno} holds the city (${m.defensas}×)` : 'Nobody holds the city'}</div>
-      ${m.lado === 999 ? html`<div class="tenue chico-txt">${m.lados['999']}: ${p['999'] || 0} pts</div>` : ''}</div>
+      ${m.lado === 999 ? html`<div class="tenue chico-txt">${m.lados['999']}: ${p['999'] || 0} pts</div>` : ''}
+      ${m.fort && m.fort.batalla ? html`<${Fortif} f=${m.fort} m=${m} />` : ''}</div>
     ${lado('4', 'e2')}
   </div>`;
 }

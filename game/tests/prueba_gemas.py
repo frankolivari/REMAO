@@ -77,14 +77,14 @@ def main():
         destino = {'cont': 'equipo', 'r': 'mano_der'}
         r = paso({'t': 'gema_tasa', 'k': kg, 'destino': destino})
         t = r.get('objeto_conf', [{}])[-1]
-        ok('Success probability:100%' in t.get('texto', ''), f"735: {t.get('texto')}")
+        ok('Success rate: 100%' in t.get('texto', ''), f"735: {t.get('texto')}")
         for _ in range(3):
             r = paso({'t': 'gema', 'k': kg, 'destino': destino})
         eq = r['bolsa'][-1]['equipo']['mano_der']
         ok(len(eq.get('gemas', [])) == 3 and eq.get('huecos') == 3, f"tres gemas: {eq.get('gemas')}")
         ok(eq.get('gemas_bono') == {'el_fuego': 120}, f"火傷 en el arma: {eq.get('gemas_bono')}")
         r = paso({'t': 'gema_tasa', 'k': donde(r['bolsa'][-1]['bolsa'], 1146), 'destino': destino})
-        ok(any('can no longer set gems' in x for x in avisos(r)), 'lleno: 1607')
+        ok(any('No more gems can be socketed' in x for x in avisos(r)), 'lleno: 1607')
         a.recibidos.clear()
         a.mandar({'t': 'chat', 'texto': '/item 1001 1', 'canal': 'general'})
         a.drenar(0.6)

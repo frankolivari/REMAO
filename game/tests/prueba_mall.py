@@ -84,7 +84,7 @@ def main():
         nombres = {k: [x['nombre'] for x in v] for k, v in pags.items()}
         print('     ', nombres)
         ok(nombres.get('0') == ['New!!', 'Hot Sale', 'Limited'], 'Recommended: New!! / Hot Sale / Limited (857 858 860)')
-        ok(nombres.get('1') == ['Strengthen', 'Potion', 'Area', 'Equips', 'Expansion', 'Other'], 'Special: 6 subpaginas')
+        ok(nombres.get('1') == ['Enhance', 'Potion', 'Area', 'Equipment', 'Expansion', 'Other'], 'Special: 6 subpaginas')
         ok(nombres.get('4') == ['Men', 'Women', 'Mecha'], 'Fashion: Men / Women / Mecha')
         es = cat['entradas']
         ok(all(len(x['ids']) for k in ('1', '2', '3', '4') for x in pags[k]), 'ninguna subpagina vacia')
@@ -153,7 +153,7 @@ def main():
         c.mandar({'t': 'usar', 'k': kb})
         av = avisos()
         sal = ultimo('ag')
-        ok(sal and sal['bonus'] == 1 and any('bonus 1 points' in a for a in av), f'usar 18600: +1 ({av})')
+        ok(sal and sal['bonus'] == 1 and any('increased by 1 points' in a for a in av), f'usar 18600: +1 ({av})')
         bon = es[str(pags['5'][0]['ids'][0])]
         c.recibidos.clear()
         c.mandar({'t': 'mall_comprar', 'id': bon['id']})
@@ -181,7 +181,7 @@ def main():
         c.recibidos.clear()
         c.mandar({'t': 'mall_regalar', 'id': moda['id'], 'nombre': 'Receptor'})
         av = avisos()
-        ok(any('less than 35' in a for a in av), f'nivel 35: {av}')
+        ok(any('at least level 35' in a for a in av), f'nivel 35: {av}')
         gm('/nivel 40')
         c.drenar(1.0)
         c.recibidos.clear()
@@ -192,7 +192,7 @@ def main():
         c.recibidos.clear()
         c.mandar({'t': 'mall_regalar', 'id': vence['id'], 'nombre': 'receptor', 'n': 2})
         av = avisos()
-        ok(any('Gift giving successful' in a for a in av), f'regalo: {av}')
+        ok(any('Gift sent' in a for a in av), f'regalo: {av}')
         b = Cliente(puerto=puerto)
         b.mandar({'t': 'entrar', 'usuario': 'mallb', 'clave': 'clave123'})
         b.esperar('login')

@@ -444,7 +444,7 @@ const ALTOS_CHAT = [110, 170, 250, 360];
 function tipoChat(m) {
   if (m.canal && m.canal !== 'sistema') return m.canal;
   const t = String(m.texto || '');
-  if (/^(Obtain|Gain|Lose) [\d,]+ (Exp|Gold|Silver)|experience|Exp\.?$/i.test(t)) return /Gold|Silver/i.test(t) ? 'item' : 'exp';
+  if (/^(Obtain|Gain|Gained|Lose|Lost) [\d,]+ (Exp|EXP|Gold|Silver|skill)|experience|Exp\.?$/i.test(t)) return /Gold|Silver/i.test(t) ? 'item' : 'exp';
   if (/^(Obtain|You (?:have )?obtained|Your bag is full|You bought)/.test(t)) return 'item';
   if (m.tipo === 'malo' && /target|MP|range|cannot|cooldown/i.test(t)) return 'combate';
   return 'sistema';

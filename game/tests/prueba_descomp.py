@@ -71,9 +71,9 @@ def main():
         a.drenar(0.8)
         bol = list(a.todos('bolsa'))[-1]
         r = paso({'t': 'descomp', 'accion': 'romper'})
-        ok(any('disassembly position' in x for x in avisos(r)), 'sin objeto: 2376')
+        ok(any('disassembly slot' in x for x in avisos(r)), 'sin objeto: 2376')
         r = paso({'t': 'descomp', 'accion': 'poner', 'k': donde(bol['bolsa'], 1001)})
-        ok(any('cannot be broken down' in x for x in avisos(r)), 'una pocion no: 2459')
+        ok(any('cannot be disassembled' in x for x in avisos(r)), 'una pocion no: 2459')
         sacados = 0
         for _ in range(3):
             bol = list(a.todos('bolsa'))[-1] if any(x['t'] == 'bolsa' for x in a.recibidos) else bol

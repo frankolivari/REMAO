@@ -80,7 +80,7 @@ def main():
         ok(ped and 'Vendedora invites you to trade' in ped['texto'], f"le llega la invitacion: {ped and ped['texto']}")
         b.mandar({'t': 'comercio_responder', 'ok': False})
         av = avisos(a)
-        ok(any('refuses' in x for x in av), f'rechazo: {av}')
+        ok(any('declined' in x for x in av), f'rechazo: {av}')
         print('aceptar')
         a.recibidos.clear()
         a.mandar({'t': 'comercio_invitar', 'nombre': 'Compradora'})
@@ -125,7 +125,7 @@ def main():
         ba = (list(a.todos('bolsa')) or [None])[-1]
         b.drenar(0.5)
         bb = (list(b.todos('bolsa')) or [None])[-1]
-        ok(any('Transaction complete' in x for x in av), f'listo: {av}')
+        ok(any('Trade complete' in x for x in av), f'listo: {av}')
         cuantos = lambda bol, i: sum(x['cant'] for x in bol['bolsa'] if x and x['id'] == i)
         ok(ba and cuantos(ba, 535) == 0 and cuantos(ba, 469) == 2, 'Vendedora: dio la caja, tiene las bolsas')
         ok(bb and cuantos(bb, 469) == 0 and cuantos(bb, 535) == 1, 'Compradora: al reves')

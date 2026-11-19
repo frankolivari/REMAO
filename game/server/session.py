@@ -2379,6 +2379,15 @@ class Sesion:
         import gremio_skills as _gsk
         _gsk.usar_presi(self, m.get('id', 0))
 
+    def c_asedio(self, m):
+        """c2s 'asedio': la ventana 46000 de la guerra de ciudades (netcommand2 68 abrir; 70 / 71 mejorar la formacion
+        / un muro, 72 / 73 reparar, 74 construir). {a: 'ver' | 'mejorar' | 'reparar' | 'construir', que: 'f' | i, n, mapa}"""
+        a = m.get('a') or 'ver'
+        if a == 'ver':
+            return _as.ventana(self, m.get('mapa'))
+        if a in ('mejorar', 'reparar', 'construir'):
+            _as.accion(self, a, m.get('que', 'f'), m.get('n', 1), m.get('mapa'))
+
     def c_territorios(self, m):
         """c2s 'territorios': {} la lista (S->C 0x13F / 0x140 / 0x141) / {renunciar: mapa} (evento 33 GIVEUP_OCCUPY)."""
         import territorios as _terr
@@ -3148,7 +3157,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',
-         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'gremio_mist', 'territorios', 'mascota_sacar', 'mascota', 'mascota_nombre',
+         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'gremio_mist', 'territorios', 'asedio', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
          'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'evo_sec', 'robot_servicios', 'robot_npc', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}

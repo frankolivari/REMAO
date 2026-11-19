@@ -78,7 +78,7 @@ def main():
         destino = {'cont': 'equipo', 'r': 'mano_der'}
         r = paso({'t': 'refuerzo_tasa', 'k': kp, 'destino': destino})
         t = r.get('refuerzo_tasa', [{}])[-1]
-        ok(t.get('mostrar') == 1 and t['nivel'] == 1 and t['tasa'] == 100 and 'Rate:100' in t['texto'], f"la tasa: {t.get('texto')}")
+        ok(t.get('mostrar') == 1 and t['nivel'] == 1 and t['tasa'] == 100 and 'Success rate: 100' in t['texto'], f"la tasa: {t.get('texto')}")
         atk0 = None
         for i in range(3):
             r = paso({'t': 'refuerzo', 'k': kp, 'destino': destino}, 0.6)
@@ -89,9 +89,9 @@ def main():
         ok(b['equipo']['mano_der'].get('ref_bono') == {'matk': 9, 'atk': 9, 'atk_var': 9}, f"el bono de la formula: {b['equipo']['mano_der'].get('ref_bono')}")
         ks = donde(b['bolsa'], 12568)
         r = paso({'t': 'refuerzo_tasa', 'k': ks, 'destino': destino})
-        ok(any('below 10' in x for x in avisos(r)), 'Stellar antes de +10 no: 3833')
+        ok(any('below enhancement level 10' in x for x in avisos(r)), 'Stellar antes de +10 no: 3833')
         r = paso({'t': 'refuerzo_tasa', 'k': kp, 'destino': {'cont': 'bolsa', 'k': donde(b['bolsa'], 2099)}})
-        ok(any('level is insufficient' in x for x in avisos(r)), 'la 3★ con equipo de nivel 50 no: 2166')
+        ok(any('level is too low' in x for x in avisos(r)), 'la 3★ con equipo de nivel 50 no: 2166')
         ga('/regla refuerzo_prob 0')
         a.drenar(0.3)
         r = paso({'t': 'refuerzo', 'k': kp, 'destino': destino}, 0.8)

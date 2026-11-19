@@ -73,7 +73,7 @@ def main():
             gm(c, '/item 2428 1')
             gm(c, '/ir 64', 2)
         r = gm(a, '/campo 65 inscripcion 5', 1)
-        ok(any('Registration for Holy Battlefield begins' in t for t in avisos(r)), f'abre la inscripcion (2603) {avisos(r)[:2]}')
+        ok(any('registration has begun' in t for t in avisos(r)), f'abre la inscripcion (2603) {avisos(r)[:2]}')
 
         # la inscripcion: el guion de Lady Justice (D1000006 -> D1000042: saca la 2428 y 97)
         r = gm(a, '/accion 9 2428 1', 0.5)
@@ -87,7 +87,7 @@ def main():
         ok(mk and mk[-1]['equipo'] == tb and mk[-1]['cristales'] == {'1': 0, '2': 0}, 'el marcador llega al entrar')
 
         r = gm(a, '/campo 65 combate 30', 1)
-        ok(any('battle on the Holy Battlefield begins' in t for t in avisos(r)), 'empieza el combate (2605)')
+        ok(any('Holy Battlefield battle has begun' in t for t in avisos(r)), 'empieza el combate (2605)')
         # el que esta en la legion 1 roba el cristal del 2 (evento 2) y lo entrega a Epimetheus (evento 54)
         uno, dos = (a, b) if ta == 1 else (b, a)
         r = gm(uno, '/evento 2 3', 1)
