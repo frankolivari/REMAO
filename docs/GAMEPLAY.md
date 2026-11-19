@@ -35,6 +35,10 @@ Presets and full rebinding: **Options → Controls** (see [Keybindings](#keybind
 | `U` | Gold exchange | `Z` / `Insert` | Sit |
 | `K` | Hall of Fame (rankings) | `J` | Cherubian Academy |
 | `Enter` | Chat | `Esc` | Close the top window / Options |
+| `Alt+D` | Angel Baby: start / stop | `Alt+C` | Angel Baby: set the hunting center |
+
+In a DotA match `Q` `W` `E` `R` (or `F1`…`F4`) cast the hero's skills and `1`…`6` use its items.
+The in-game **Game Guide** (`?` button, or Options → Game Guide) lists the player's current keys.
 
 ## Keybindings
 

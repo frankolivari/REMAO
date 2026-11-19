@@ -322,7 +322,7 @@ export function VentanaEquipo({ Ventana }) {
       <${Flechas} etiqueta="Difficulty" valor=${DIFS[a.dificultad] || DIFS[0]} activo=${editable}
         menos=${() => ajustar('dificultad', (a.dificultad + 2) % 3)} mas=${() => ajustar('dificultad', (a.dificultad + 1) % 3)} />
       <${Flechas} etiqueta="Level" valor=${a.nivel} activo=${editable} menos=${() => nivel(-1)} mas=${() => nivel(1)} />
-      <${Flechas} etiqueta="Party Size" valor=${a.personas} activo=${editable} menos=${() => personas(-1)} mas=${() => personas(1)} />
+      <${Flechas} etiqueta="Team Size" valor=${a.personas} activo=${editable} menos=${() => personas(-1)} mas=${() => personas(1)} />
       <${Flechas} etiqueta="Team Mode" valor=${MODOS[modo]} activo=${editable} menos=${() => cambiarModo(-1)} mas=${() => cambiarModo(1)} />
       <div class="eq-fila"><span class="eq-etq">Password</span>
         <input maxLength="8" value=${a.clave || ''} disabled=${!editable} onChange=${(ev) => ajustar('clave', ev.target.value)} /></div>

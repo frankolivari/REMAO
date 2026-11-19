@@ -88,9 +88,9 @@ async def main(url):
         for _ in range(30):
             await pag.wait_for_timeout(500)
             av = await pag.evaluate('() => (E.avisos || []).map(a => a.texto)')
-            if any('experience' in t for t in av):
+            if any('EXP' in t or 'experience' in t for t in av):
                 break
-        ok(m and any('experience' in t for t in av), f"clic en un monstruo: lo ataca hasta matarlo ({m and m[3]})")
+        ok(m and any('EXP' in t or 'experience' in t for t in av), f"clic en un monstruo: lo ataca hasta matarlo ({m and m[3]})")
 
         m = await en_pantalla(pag, "e.tipo === 'monstruo'")
         if m:

@@ -569,8 +569,8 @@ class Contenido:
             for k in range(1, 9):
                 t = d.get(f'步驟{k:02d}')
                 if t:
-                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t), desc=True), 'npc': d.get(f'承接{k:02d}', ''),
-                                  'lugar': d.get(f'地點{k:02d}', '')})
+                    pasos.append({'texto': _tr.campo('quest', i, f'paso{k}', limpiar(t), desc=True), 'npc': self.nombre_npc(_tr.campo('quest', i, f'npc{k}', d.get(f'承接{k:02d}', ''))),
+                                  'lugar': self.lugar(_tr.campo('quest', i, f'lugar{k}', d.get(f'地點{k:02d}', '')))})
             premios = [(int(d[f'獎勵報酬{k}']), int(d.get(f'獎勵報酬{k}數量') or 1)) for k in range(1, 7)
                        if str(d.get(f'獎勵報酬{k}') or '').isdigit()]
             num = lambda v: int(float(v)) if str(v or '').replace('.', '').isdigit() else 0
@@ -587,8 +587,32 @@ class Contenido:
                     'previas': [int(d[f'前置任務{k}']) for k in range(1, 6) if str(d.get(f'前置任務{k}') or '').isdigit()],
                     'clase': d.get('職業限制', ''), 'repetible': d.get('可否重接') == '可重接',
                     'objeto': int(d['物品判斷']) if str(d.get('物品判斷') or '').isdigit() else 0,
-                    'inicio_lugar': d.get('起始地點', ''), 'inicio_npc': d.get('起始承接', '')}
+                    'inicio_lugar': self.lugar(_tr.campo('quest', i, 'inicio_lugar', d.get('起始地點', ''))),
+                    'inicio_npc': self.nombre_npc(_tr.campo('quest', i, 'inicio_npc', d.get('起始承接', '')))}
         return self._c(('quest', int(i)), f)
+
+    def lugar(self, t):
+        """Un lugar de quest.xml (地點NN, 起始地點) escrito como el nombre de un mapa ("Vixen city", "Seaside tribe
+        (destroyed)") -> el nombre del mapa con la capa de traducciones ("Vixen City"); lo demas queda igual."""
+        def f():
+            out = {}
+            for r in self.q('select id, nombre from mapas'):
+                m = self.mapa(r['id'])
+                if m and r['nombre']:
+                    out.setdefault(r['nombre'].strip().lower(), m['nombre'])
+                    out.setdefault((m['nombre'] or '').strip().lower(), m['nombre'])
+            return out
+        return self._c('lugares', f).get((t or '').strip().lower(), t)
+
+    def nombre_npc(self, t):
+        """Un NPC nombrado en quest.xml (承接NN, 起始承接) -> su nombre con la capa de traducciones."""
+        def f():
+            out = {}
+            for r in self.q('select id, nombre from npcs'):
+                if r['nombre']:
+                    out.setdefault(r['nombre'].strip().lower(), _tr.campo('npc', r['id'], 'nombre', r['nombre']))
+            return out
+        return self._c('nombres_npc', f).get((t or '').strip().lower(), t)
 
     def quests_iniciables(self):
         """Las misiones que algun guion de NPC o evento de mapa empieza (SET_STEP [mision, 0]):

@@ -9,7 +9,8 @@ Tres niveles, en este orden:
   3. los textos puntuales, por tipo e id: los del archivo (curados, van en el repo) y los del CMS (tabla traducciones de
      cms.db, editables por los GMs; pisan a los del archivo).
 Tipos: string, msg (textos del cliente), wnd (ventanas), item / hechizo (nombre, descripcion), mapa, quest (nombre,
-intro, paso1..8), monstruo y npc (nombre).
+intro, paso1..8, npcN / lugarN), monstruo y npc (nombre); "desc" va por texto: {descripcion original: reescrita}
+(objetos y hechizos que comparten descripcion).
 """
 import json
 import pathlib
@@ -140,6 +141,11 @@ def campo(tipo, i, nombre_campo, original, desc=False):
     v = puntual(tipo, i, nombre_campo)
     if v is not None:
         return v
+    if desc and original:
+        # "desc": descripciones reescritas por texto (muchos objetos comparten la misma), clave = el original tal cual
+        v = ((_estado['curado'] or {}).get('desc') or {}).get(original)     # (puntual ya cargo el archivo)
+        if v is not None:
+            return v
     return glosario(desenvolver(original) if desc else original)
 
 
