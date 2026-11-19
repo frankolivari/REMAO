@@ -76,10 +76,10 @@ def main():
         ents = []
         for x in r.get('entidades', []):
             ents += x['lista']
-        elfo = [e for e in ents if e.get('nombre') == 'Green vine elf']
+        elfo = [e for e in ents if e.get('nombre') == 'Green Vine Elf']
         a.drenar(1.5)
         if not elfo:
-            elfo = [x['e'] for x in a.recibidos if x['t'] == 'aparece' and x['e'].get('nombre') == 'Green vine elf']
+            elfo = [x['e'] for x in a.recibidos if x['t'] == 'aparece' and x['e'].get('nombre') == 'Green Vine Elf']
         ok(bool(elfo), 'el Green Vine Elf esta')
         r = paso(a, {'t': 'chat', 'texto': '/accion 114 1', 'canal': 'general'}, 3.5)
         nuevos = [x['e'] for x in r.get('aparece', []) if x['e'].get('tipo') == 'monstruo']

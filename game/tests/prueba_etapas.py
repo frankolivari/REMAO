@@ -121,7 +121,7 @@ def main():
         a.mandar({'t': 'etapa_siguiente'})
         m3 = a.esperar('mapa', timeout=30)
         et3 = a.esperar('etapa', timeout=5, cond=lambda m: not m.get('nada'))
-        ok(m3 and m3["id"] == 3 and et3 and et3["nombre"] == "Deep Into The Yard", f"Next lleva a {m3 and m3.get('nombre')} ({et3})")
+        ok(m3 and m3["id"] == 3 and et3 and et3["nombre"] == "Deep Into the Yard", f"Next lleva a {m3 and m3.get('nombre')} ({et3})")
         a.drenar(0.5)
         a.todos('mapa')
         # Castle desde la siguiente (todavia sin terminar no hay ventana, pero el boton de salida va igual)

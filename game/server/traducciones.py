@@ -137,10 +137,39 @@ def texto(fuente, i, original):
     return glosario(original) if v is None else v
 
 
+_CHICAS = {'of', 'the', 'and', 'in', 'on', 'to', 'a', 'an', 'at', 'for', 'with', 'from', 'by', 'or', 'vs'}
+_PALABRA = re.compile(r"[A-Za-z]+(?:'[a-z]+)?")
+
+
+def titulo(t):
+    """Los nombres propios en Title Case como los del cliente oficial ("Cave bat" -> "Cave Bat", "Crown Of Storms" ->
+    "Crown of Storms"): las palabras cortas van en minuscula salvo al principio o despues de "(", ":", "["."""
+    if not t:
+        return t
+    def f(m):
+        w, k = m.group(0), m.start()
+        antes = t[:k].rstrip()
+        inicio = not antes or antes[-1] in '([:-–]|' or antes.endswith('] ')
+        if w.lower() in _CHICAS and not inicio and t[k - 1:k] in (' ',):
+            return w.lower()
+        if t[m.end():m.end() + 1].isdigit() or any(x.isupper() for x in w[1:]):   # "x2", "iPhone"
+            return w
+        if w[0].islower() and (k == 0 or t[k - 1] in ' ("[/'):
+            return w[0].upper() + w[1:]
+        return w
+    return _PALABRA.sub(f, t)
+
+
+_TITULO = {('npc', 'nombre'), ('monstruo', 'nombre'), ('item', 'nombre'), ('mapa', 'nombre'), ('hechizo', 'nombre'),
+           ('quest', 'nombre')}
+
+
 def campo(tipo, i, nombre_campo, original, desc=False):
     v = puntual(tipo, i, nombre_campo)
     if v is not None:
         return v
+    if (tipo, nombre_campo) in _TITULO:
+        return titulo(glosario(original))
     if desc and original:
         # "desc": descripciones reescritas por texto (muchos objetos comparten la misma), clave = el original tal cual
         v = ((_estado['curado'] or {}).get('desc') or {}).get(original)     # (puntual ya cargo el archivo)

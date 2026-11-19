@@ -170,12 +170,12 @@ def fighter():
     y = ultimo(c, 'yo')
     ef = c.todos('efectos')
     ok(y and y.get('bp_max') == 10 and y.get('bp') == 10, f"BP del Fighter: {y and (y.get('bp'), y.get('bp_max'))}")
-    ok(ef and [b['nombre'] for b in ef[-1]['lista']] == ['Tiger posture'], f"postura: {ef and ef[-1]['lista']}")
+    ok(ef and [b['nombre'] for b in ef[-1]['lista']] == ['Tiger Posture'], f"postura: {ef and ef[-1]['lista']}")
     c.drenar(3.2)
     c.mandar({'t': 'lanzar', 'grupo': 30011})
     c.drenar(1.5)
     ef = c.todos('efectos')
-    ok(ef and [b['nombre'] for b in ef[-1]['lista']] == ['Crane posture'], f"cambia de postura: {ef and ef[-1]['lista']}")
+    ok(ef and [b['nombre'] for b in ef[-1]['lista']] == ['Crane Posture'], f"cambia de postura: {ef and ef[-1]['lista']}")
 
 
 def mage():
