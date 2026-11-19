@@ -136,6 +136,11 @@ class Servidor:
                 return await self._json(w, await ex(assets.info_mapa, int(m.group(1))))
             except (KeyError, OSError):
                 return await self._resp(w, 404, b'sin mapa')
+        m = re.fullmatch(r'/api/gremio/logo/(\d+)\.png', ruta)
+        if m:                                       # el logo propio de un gremio (gremio.subir_logo; logo 0)
+            import gremio as _gremio
+            datos = _gremio.logo_png(int(m.group(1)))
+            return await (self._resp(w, 200, datos, 'image/png') if datos else self._resp(w, 404, b'sin logo'))
         m = re.fullmatch(r'/api/mapa/(\d+)/fondo\.png', ruta)
         if m:
             return await self._png_json(w, assets.fondo_mapa, (int(m.group(1)),), 'png')

@@ -485,7 +485,8 @@ class CMS:
             if gs is None:
                 import gremio as _g
                 gs = self.mundo.gremios = _g.Gremios(pt)
-            out = [{'nombre': g['nombre'], 'nivel': g.get('nivel', 1), 'miembros': len(g['miembros']),
+            out = [{'nombre': g['nombre'], 'nivel': g.get('nivel', 1), 'miembros': len(g['miembros']), 'id': g.get('id'),
+                    'logo': g.get('logo', 1), 'logo_v': g.get('logo_v', 0),
                     'lider': next((m.get('nombre') for m in g['miembros'].values() if m.get('rango') == 0), '')}
                    for g in gs.g.values()]
             return sorted(out, key=lambda g: (-g['nivel'], -g['miembros']))[:50]

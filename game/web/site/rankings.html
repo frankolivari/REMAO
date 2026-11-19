@@ -23,7 +23,8 @@
     try {
       const l = await api('/api/site/ranking?tipo=' + tipo);
       const fila = (x, i) => tipo === 'gremios'
-        ? `<td class="pos">${medalla(i)}</td><td>${esc(x.nombre)} <span class="tenue chico">Lv ${x.nivel}</span></td><td>${esc(x.lider || '—')}</td><td class="der num">${fmt(x.miembros)}</td>`
+        ? `<td class="pos">${medalla(i)}</td><td><img class="emblema" alt="" loading="lazy" onerror="this.remove()"
+            src="${x.logo ? `/api/ui/icono/${800 + x.logo}/normal.png` : `/api/gremio/logo/${x.id}.png?v=${x.logo_v || 0}`}"> ${esc(x.nombre)} <span class="tenue chico">Lv ${x.nivel}</span></td><td>${esc(x.lider || '—')}</td><td class="der num">${fmt(x.miembros)}</td>`
         : `<td class="pos">${medalla(i)}</td><td><b>${esc(x.nombre)}</b></td><td>${esc(x.clase_nombre || '')}</td>
            <td class="der num">${tipo === 'riqueza' ? fmt(x.oro) : tipo === 'logros' ? fmt(x.logros) : `${x.nivel} <span class="tenue chico">· ${fmt(x.exp)} exp</span>`}</td>`;
       t.innerHTML = `<thead><tr><th>#</th><th>${a}</th><th>${b}</th><th class="der">${c}</th></tr></thead>

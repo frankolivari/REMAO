@@ -2376,6 +2376,10 @@ class Sesion:
         import gremio_skills as _gsk
         _gsk.usar_presi(self, m.get('id', 0))
 
+    def c_gremio_logo(self, m):
+        """c2s 'gremio_logo': {png} sube el logo propio / {quitar: true} (gremio.subir_logo)."""
+        _gremio.subir_logo(self, None if m.get('quitar') else m.get('png'))
+
     def c_gremio_bajar(self, m):
         """c2s 'gremio_bajar': {k, id} (Wash Some Crystals sobre una habilidad del gremio)."""
         import gremio_skills as _gsk
@@ -3116,7 +3120,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',
-         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'mascota_sacar', 'mascota', 'mascota_nombre',
+         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
          'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'evo_sec', 'robot_servicios', 'robot_npc', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}

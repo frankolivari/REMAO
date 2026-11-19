@@ -67,6 +67,20 @@ al('gremio_bajar', (m) => {
   aviso('Pick the guild skill to lower (right click: cancel).', 'sistema');
   avisar();
 });
+// el emblema del gremio: 1..12 = icono 800 + logo; 0 = el PNG propio (gremio.subir_logo)
+export const logoGremio = (g) => (g && !g.logo && g.id ? `/api/gremio/logo/${g.id}.png?v=${g.logo_v || 0}` : iconoUI(800 + ((g && g.logo) || 1)));
+export function subirLogo() {
+  const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/png' });
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    if (f.size > 24 * 1024) { aviso('The logo must be a PNG of at most 24 KB.', 'malo'); return; }
+    const rd = new FileReader();
+    rd.onload = () => mandar({ t: 'gremio_logo', png: rd.result });
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
 export const bajarSkill = (base) => { mandar({ t: 'gremio_bajar', k: E.gremioBajar, id: base }); E.gremioBajar = null; avisar(); };
 
 // ------------------------------------------------------------------ crear (674) + emblemas (799)
@@ -145,8 +159,9 @@ function Boletin(g, w, b) {
     onInput=${(ev) => { w.boletin = ev.target.value; }} />` };
   b[584] = editable ? { clic: () => { mandar({ t: 'gremio', ev: 10, texto: w.boletin ?? g.boletin ?? '' }); w.boletin = null; } } : { apagado: true };
   b[586] = permite(P.UPDATE_LOGO) ? { clic: () => { w.logos = !w.logos; avisar(); } } : { apagado: true };
-  b[587] = { apagado: true, tip: 'Custom badges cannot be uploaded here: pick a default one.' };
-  b[610] = { icono: 800 + (g.logo || 1), texto: '' };
+  b[587] = permite(P.UPDATE_LOGO) ? { clic: subirLogo, tip: 'Upload your own PNG (up to 64 × 64 pixels, 24 KB)' } : { apagado: true };   // uploadguildlogo
+  b[610] = g.logo ? { icono: 800 + g.logo, texto: '' }
+    : { texto: '', html: html`<img src=${logoGremio(g)} style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" />` };
   b[654] = { texto: g.nombre }; b[655] = { texto: g.fundador };
   b[656] = { texto: String(g.nivel) };
   b[657] = { valor: g.rep, max: Math.max(1, g.rep_sig || 1), tip: `${(g.rep || 0).toLocaleString('en-US')} / ${(g.rep_sig || 0).toLocaleString('en-US')}` };

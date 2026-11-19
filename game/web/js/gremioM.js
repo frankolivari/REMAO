@@ -12,7 +12,7 @@ import { E, avisar } from './state.js';
 import { mandar } from './network.js';
 import { iconoItem, iconoSkill, iconoUI } from './graphics.js';
 import { tip, Ventana } from './ui.js';
-import { P, yo, permite, haceCuanto, ratio, llenar, bajarSkill } from './gremio.js';
+import { P, yo, permite, haceCuanto, ratio, llenar, bajarSkill, logoGremio, subirLogo } from './gremio.js';
 
 const html = htm.bind(h);
 const fmt = (n) => (n ?? 0).toLocaleString('en-US');
@@ -32,7 +32,7 @@ function General({ g, w }) {
   return html`<div class="gm-general">
     <div class="gm-ficha">
       <button class="gm-emblema" title=${permite(P.UPDATE_LOGO) ? 'Change the emblem' : ''} disabled=${!permite(P.UPDATE_LOGO)}
-        onClick=${() => { w.logos = !w.logos; avisar(); }}><img src=${iconoUI(800 + (g.logo || 1))} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></button>
+        onClick=${() => { w.logos = !w.logos; avisar(); }}><img src=${logoGremio(g)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /></button>
       <div class="gm-datos"><div class="gm-nombre">${g.nombre}</div>
         <div class="tenue chico-txt">Founded by ${g.fundador || '—'}</div>
         <div class="gm-nivel"><span class="fm-chip">Lv ${g.nivel}</span>
@@ -42,7 +42,8 @@ function General({ g, w }) {
       </div>
     </div>
     ${w.logos ? html`<div class="gm-logos">${[...Array(12)].map((_, i) => html`<button class=${(g.logo || 1) === i + 1 ? 'activo' : 'secundario'}
-        onClick=${() => { mandar({ t: 'gremio', ev: 17, b: i + 1 }); w.logos = false; avisar(); }}><img src=${iconoUI(801 + i)} /></button>`)}</div>` : ''}
+        onClick=${() => { mandar({ t: 'gremio', ev: 17, b: i + 1 }); w.logos = false; avisar(); }}><img src=${iconoUI(801 + i)} /></button>`)}
+        <button class=${g.logo ? 'secundario' : 'activo'} title="Upload your own PNG (up to 64 × 64 pixels, 24 KB)" onClick=${() => { subirLogo(); w.logos = false; avisar(); }}>Upload…</button></div>` : ''}
     <h5>Bulletin</h5>
     <textarea class="gm-boletin" maxLength="511" readOnly=${!editable} value=${txt} placeholder=${editable ? 'Write something for your guild…' : 'No bulletin yet.'}
       onInput=${(ev) => { w.boletin = ev.target.value; avisar(); }} onKeyDown=${(ev) => ev.stopPropagation()}></textarea>

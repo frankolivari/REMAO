@@ -137,6 +137,27 @@ def main():
         r = paso(a, {'t': 'usar', 'k': casilla(r, 6559)})
         g = (r.get('gremio') or [{}])[-1]
         ok(not any(int(v) for v in g.get('skills', {}).values()) and g.get('sp') == sp0 + 6, f"Reset Crystal: todo a 0 {g.get('skills')} {g.get('sp')}")
+        # el logo propio (logo 0): PNG de hasta 64 x 64
+        import base64, struct, zlib, urllib.request
+
+        def png(w, h):
+            fila = b'\x00' + b'\xff\x80\x00' * w
+            cruda = zlib.compress(fila * h)
+            def trozo(t, d):
+                return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+            return b'\x89PNG\r\n\x1a\n' + trozo(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + trozo(b'IDAT', cruda) + trozo(b'IEND', b'')
+        r = paso(a, {'t': 'gremio_logo', 'png': 'data:image/png;base64,' + base64.b64encode(png(128, 128)).decode()})
+        ok(any('pixels' in t for t in avisos(r)), f'el logo grande no {avisos(r)}')
+        r = paso(a, {'t': 'gremio_logo', 'png': 'data:image/png;base64,' + base64.b64encode(png(32, 32)).decode()})
+        g = (r.get('gremio') or [{}])[-1]
+        ok(g.get('logo') == 0 and g.get('logo_v'), f"logo propio: logo 0 {g.get('logo')}")
+        try:
+            cuerpo = urllib.request.urlopen(f"http://127.0.0.1:{puerto}/api/gremio/logo/{g['id']}.png", timeout=5).read()
+        except Exception as e:
+            cuerpo = b''
+        ok(cuerpo[:4] == b'\x89PNG', 'se sirve en /api/gremio/logo/<id>.png')
+        r = paso(b, {'t': 'gremio_logo', 'quitar': True})
+        ok(any('permission' in t.lower() for t in avisos(r)), f'un miembro no lo cambia {avisos(r)}')
         # Mana Shield I: 1400 de escudo, 1 MP por punto (h)
         gm(b, '/buff 2071')
         gm(b, '/hp 2000 100')

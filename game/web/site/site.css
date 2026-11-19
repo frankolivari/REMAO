@@ -396,3 +396,4 @@ body.con-cielo .cabecera:not(.bajo) { background: transparent; border-color: tra
 .estado-ev { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: var(--superficie-2); color: var(--texto-2); font: 600 .7rem/1.4 var(--fuente); }
 .estado-ev.vivo { background: var(--peligro-suave); color: var(--peligro); }
 .estado-ev.abierto { background: var(--menta-suave); color: var(--menta); }
+.tabla img.emblema, td img.emblema { display: inline-block; width: 22px; height: 22px; vertical-align: -6px; margin-right: 6px; image-rendering: pixelated; border-radius: 4px; }

@@ -147,7 +147,7 @@ def vista(s, g):
     c = s.c
     r = rango_de(g, s.p['id'])
     rep_sig = _rep_para(c, g['nivel'])
-    return {'t': 'gremio', 'id': g['id'], 'nombre': g['nombre'], 'fundador': g['fundador'], 'logo': g['logo'],
+    return {'t': 'gremio', 'id': g['id'], 'nombre': g['nombre'], 'fundador': g['fundador'], 'logo': g['logo'], 'logo_v': g.get('logo_v', 0),
             'nivel': g['nivel'], 'rep': g['rep'], 'rep_sig': rep_sig, 'sp': g['sp'], 'orbes': g.get('orbes', 0),
             'skills': g['skills'], 'n': len(g['miembros']), 'max': max_miembros(g), 'territorios': 0,
             'rangos': [nombre_rango(c, g, i) for i in range(4)], 'perm': [int(x) & 7 for x in g['perm']],
@@ -451,6 +451,60 @@ def comando(s, ev, a=0, b=0, texto=''):
         g['logo'] = int(b)
         gs.guardar(g)
         return refrescar(s, g, False)
+
+
+# ---------------------------------------------------------------- el logo propio (logo 0)
+# El cliente: logo 0 = el PNG "save\\pic\\NN_<gremio>_logo.png" que baja de la web (FUN_00464060); `uploadguildlogo`
+# abre un dialogo de archivo y C->S 0x3F manda el nombre; `defaultguildlogo` lo quita (vuelve a un emblema). Aca el
+# PNG viaja en el mensaje y se guarda en data/logos/<gremio>.png. (h) hasta 64 x 64 y 24 KB.
+LOGO_MAX_LADO, LOGO_MAX_BYTES = 64, 24 * 1024
+
+
+def _logo_ruta(gid):
+    import saves as _saves
+    return _saves.DATOS / 'logos' / f'{int(gid)}.png'
+
+
+def logo_png(gid):
+    try:
+        return _logo_ruta(gid).read_bytes()
+    except OSError:
+        return None
+
+
+def subir_logo(s, datos):
+    """c2s 'gremio_logo': {png: 'data:image/png;base64,...'} o {quitar: true} (vuelve al emblema 1)."""
+    import base64
+    import struct
+    g = de(s)
+    if not g:
+        return s.aviso(s.c.s(665), 'malo')
+    if not puede(g, s.p['id'], UPDATE_LOGO):
+        return error(s, 100)
+    if datos is None:
+        try:
+            _logo_ruta(g['id']).unlink()
+        except OSError:
+            pass
+        g['logo'] = 1
+    else:
+        try:
+            crudo = base64.b64decode(str(datos).split(',', 1)[-1], validate=True)
+        except (ValueError, TypeError):
+            return s.aviso('That file is not a PNG image.', 'malo')
+        if len(crudo) > LOGO_MAX_BYTES or crudo[:8] != b'\x89PNG\r\n\x1a\n' or crudo[12:16] != b'IHDR':
+            return s.aviso(f'The logo must be a PNG of at most {LOGO_MAX_BYTES // 1024} KB.', 'malo')
+        ancho, alto = struct.unpack('>II', crudo[16:24])
+        if not (8 <= ancho <= LOGO_MAX_LADO and 8 <= alto <= LOGO_MAX_LADO):
+            return s.aviso(f'The logo must be between 8 x 8 and {LOGO_MAX_LADO} x {LOGO_MAX_LADO} pixels.', 'malo')
+        r = _logo_ruta(g['id'])
+        r.parent.mkdir(parents=True, exist_ok=True)
+        r.write_bytes(crudo)
+        g['logo'] = 0
+    g['logo_v'] = int(time.time())
+    _mundo_gremios(s).guardar(g)
+    refrescar(s, g, False)
+    s.aviso('The guild logo has been changed.', 'sistema')
 
 
 # ---------------------------------------------------------------- reputacion, donaciones y nivel
