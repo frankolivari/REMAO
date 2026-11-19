@@ -284,7 +284,7 @@ export function DotaHud() {
       <div class="dt-recursos">
         <div class="dt-oro" title="DotA gold: earned over time and by defeating enemies">${fmt(d.oro)}</div>
         <div class="dt-kp" title="KP: spent on reinforcements">KP ${d.kp}</div>
-        <div class="dt-attr" title="Agility / Constitution / Mind">${d.attr.agi} / ${d.attr.con} / ${d.attr.mnd}</div>
+        <div class="dt-attr" title="Agility / Constitution / Mind"><span class="a">AGI ${Math.floor(d.attr.agi)}</span> <span class="c">CON ${Math.floor(d.attr.con)}</span> <span class="m">MND ${Math.floor(d.attr.mnd)}</span></div>
         <div class="fila">
           <button class="chico secundario" title="Call reinforcements" onClick=${() => { E.dotaRef = !E.dotaRef; avisar(); }}>⚑</button>
           <button class="chico secundario" title="Leave the match (your DotA gold is lost)" onClick=${() => {

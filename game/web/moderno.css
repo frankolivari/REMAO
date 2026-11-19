@@ -1817,3 +1817,4 @@ b.rn-cal0 { color: #fff; } b.rn-cal1 { color: #6fb8ff; } b.rn-cal2 { color: #ffd
 .dt-tabla.e2 h5 { color: #ff8686; }
 .dt-premio { padding: 8px 10px; border-radius: 8px; background: rgba(60, 140, 80, .25); font-size: 12.5px; }
 @keyframes parpadeo { 50% { opacity: .45; } }
+.dt-attr .a { color: #7be37b; } .dt-attr .c { color: #ff8a6b; } .dt-attr .m { color: #79b8ff; }

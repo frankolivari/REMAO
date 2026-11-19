@@ -657,7 +657,7 @@ function SubioNivel() {
 export function HudModerno() {
   aplicarTema();
   return html`<div class="m-hud">
-    <${FichaM} /><${MapaM} /><${SeguirM} /><${ObjetivoM} />
+    <${FichaM} /><${MapaM} />${E.dotaEst ? '' : html`<${SeguirM} />`}<${ObjetivoM} />
     <${ChatM} />${E.dotaEst ? '' : html`<${AccionesM} />`}<${DockM} /><${Rastreo} /><${Difusion} /><${Ganancias} /><${SubioNivel} />
   </div>`;
 }
