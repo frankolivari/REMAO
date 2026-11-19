@@ -698,3 +698,47 @@ html.moderno .mm-pag.abierta > .mm-pag-b { background: linear-gradient(90deg, rg
 .hz-conf { padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); font-size: 12.5px; white-space: pre-line; }
 .hz-ayuda { font-size: 11.5px; line-height: 1.45; margin: 0; }
 .hz .seg { display: flex; gap: 6px; } .hz .seg button { flex: 1; }
+
+/* logros (logros.js LogrosM) */
+.m-logros .ventana-cuerpo { padding: 0; }
+.lg { display: flex; flex-direction: column; height: min(620px, calc(100vh - 140px)); }
+.lg-cab { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--borde-suave); flex-wrap: wrap;
+  background: linear-gradient(rgba(var(--rgb-claro), .35), transparent); }
+.lg-cab .espacio { flex: 1; }
+.lg-total { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; min-width: 210px; }
+.lg-total b { font: 800 22px var(--fuente); } .lg-total span { font-size: 12px; color: var(--tenue); }
+.lg-total .lg-barra { grid-column: 1 / -1; }
+.lg-medallas { display: flex; gap: 8px; }
+.lg-medallas span { display: inline-flex; align-items: center; gap: 3px; font: 700 13px var(--fuente); }
+.lg-medallas img { width: 24px; height: 24px; }
+.lg-cuerpo { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 0; }
+.lg-nav { overflow-y: auto; padding: 8px; border-right: 1px solid var(--borde-suave); background: rgba(var(--rgb-hondo2), .35); }
+.lg-cat { margin-bottom: 8px; }
+.lg-cat-n { display: flex; justify-content: space-between; padding: 4px 6px; font: 700 11px var(--fuente); letter-spacing: .08em; text-transform: uppercase; color: var(--acento-claro); }
+.lg-cat-n small { color: var(--tenue); font-weight: 600; }
+html.moderno .lg-nav button { display: flex; justify-content: space-between; width: 100%; padding: 5px 8px; border: 0; background: none; color: var(--tenue);
+  font: 12.5px var(--fuente); border-radius: 7px; text-align: left; box-shadow: none; min-height: 0; }
+html.moderno .lg-nav button span { font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
+html.moderno .lg-nav button:hover { color: var(--texto); background: rgba(var(--rgb-claro), .25); }
+html.moderno .lg-nav button.activa { color: var(--texto); background: rgba(var(--rgb-claro), .55); box-shadow: inset 3px 0 0 var(--acento); }
+.lg-lista { overflow-y: auto; padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.lg-sub { font-size: 12px; color: var(--tenue); padding: 2px 2px 4px; }
+.lg-tarjeta { display: flex; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(var(--rgb-hondo2), .5); border: 1px solid rgba(var(--rgb-borde), .14); }
+.lg-tarjeta.hecho { background: linear-gradient(90deg, rgba(247, 200, 80, .14), rgba(var(--rgb-hondo2), .5) 60%); border-color: rgba(247, 200, 80, .35); }
+.lg-medalla { width: 44px; height: 44px; flex: none; }
+.lg-txt { flex: 1; min-width: 0; }
+.lg-nombre { font: 700 13.5px var(--fuente); display: flex; align-items: center; gap: 6px; }
+.lg-ok { color: #8dff9f; font-size: 13px; }
+.lg-desc { font-size: 12.5px; color: var(--tenue); margin: 2px 0 6px; }
+.lg-barra { position: relative; height: 12px; border-radius: 999px; background: rgba(0, 0, 0, .35); overflow: hidden; }
+.lg-barra i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--exp-b, #e0a91c), var(--exp-a, #ffe68a)); }
+.lg-barra span { position: relative; display: block; text-align: center; font: 700 9.5px/12px var(--fuente); text-shadow: 0 1px 2px #000; }
+.lg-barra.grande { height: 10px; margin-top: 4px; } .lg-barra.grande span { display: none; }
+.lg-premio { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.lg-premio span { padding: 2px 8px; border-radius: 999px; font-size: 11px; background: rgba(var(--rgb-claro), .45); }
+.lg-premio .item { background: rgba(247, 165, 49, .2); }
+.lg-premio .item.pendiente { background: rgba(226, 75, 75, .35); }
+.lg-premio .titulo { background: rgba(185, 168, 255, .25); }
+.lg-titulos { padding: 10px; border-radius: 12px; background: rgba(var(--rgb-claro), .3); margin-bottom: 6px; }
+.lg-titulos div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lg-titulos button.activa { background: var(--acento); color: var(--acento-texto); }

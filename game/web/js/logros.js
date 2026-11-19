@@ -8,6 +8,10 @@
 import { h } from 'preact';
 import htm from 'htm';
 import { E, avisar } from './state.js';
+import { useState } from 'preact/hooks';
+import { iconoUI } from './graphics.js';
+import { Ventana } from './ui.js';
+import { esModerno } from './moderno.js';
 import { al } from './network.js';
 import { Wnd, UI, texto } from './wnd.js';
 import { mandar } from './network.js';
@@ -55,7 +59,8 @@ function visibles(cat, sub, ocultar) {
 }
 
 export function LogrosWnd() {
-  if (!UI.listo || !(E.ventanas.logros && E.ventanas.logros.abierta)) return null;
+  if (!(E.ventanas.logros && E.ventanas.logros.abierta)) return null;
+  if (esModerno() || !UI.listo) return html`<${LogrosM} />`;
   const u = st(), L = E.logros;
   const T = (k) => ((L && L.textos) || {})[k] || '';
   const cat = (L && L.catalogo) || [];
@@ -106,3 +111,78 @@ export function LogrosWnd() {
   </div>`;
 }
 export function abrirTitulos() { if (!E.logros) mandar({ t: 'logros' }); st().titulos = true; avisar(); }
+
+// ------------------------------------------------------------------ la version de la interfaz moderna
+// Lo mismo que la 60001 (las 6 categorias x 3 subcategorias, los mismos filtros de visibilidad, el premio, los titulos y
+// las estadisticas) en HTML: todas las de la subcategoria en una lista con su barra de progreso, una busqueda en todas,
+// el % de cada categoria y el resumen arriba.
+const BONO_T = [561, 2129, 2114, 2117, 2125, 2126, 594, 2122, 2121, 2266, 562, 2115, 2116, 2118, 2119, 2120, 2128, 2123, 2124];
+const limpiar = (t) => String(t || '').replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '').trim();
+function LogrosM() {
+  const u = st(), L = E.logros;
+  const [q, setQ] = useState('');
+  const T = (k) => ((L && L.textos) || {})[k] || '';
+  const cerrar = () => { E.ventanas.logros.abierta = false; avisar(); };
+  if (!L) return html`<${Ventana} id="logros" titulo="Achievements" ancho=${860} cerrar=${cerrar}><div class="tenue" style="padding:30px">Loading…</div></${Ventana}>`;
+  const cat = L.catalogo || [];
+  const vis = cat.filter((d) => d.vis > 0);
+  const hechos = vis.filter((d) => hecho(d.id));
+  const nombreSub = (k) => texto(60014 + k) || `#${k + 1}`;
+  const nombreCat = (m) => texto(PRINCIPAL[m]) || `#${m + 1}`;
+  const pct = (l) => (l.length ? Math.round(100 * l.filter((d) => hecho(d.id)).length / l.length) : 0);
+  const busca = q.trim().toLowerCase();
+  const lista = busca ? vis.filter((d) => (d.nombre + ' ' + d.desc).toLowerCase().includes(busca) && (!d.antes || hecho(d.antes) || hecho(d.id)) && !(u.ocultar && hecho(d.id)))
+    .sort((a, b) => b.id - a.id).slice(0, 120) : visibles(cat, u.sub, u.ocultar);
+  const medallas = [0, 1, 2, 3].map((dd) => vis.filter((d) => d.dif === dd && hecho(d.id)).length);
+  const conTitulo = cat.filter((d) => d.titulo && hecho(d.id)).sort((a, b) => a.id - b.id);
+  const premio = (d) => {
+    const bonos = d.bonos.filter(([t]) => t >= 0).map(([t, v]) => `${T(BONO_T[t])} +${v}`);
+    return { bonos, item: d.premio, titulo: d.titulo ? limpiar(d.titulo) : '' };
+  };
+  const tarjeta = (d) => {
+    const p = Math.min(100, L.prog[d.id] || 0), ok = p >= 100, pr = premio(d);
+    const cobrado = (L.cobrados || []).includes(d.id);
+    return html`<div class=${'lg-tarjeta' + (ok ? ' hecho' : '')} key=${d.id}>
+      <img class="lg-medalla" src=${iconoUI(60030 + 5 * (d.dif || 0) + Math.floor(p / 25))} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} />
+      <div class="lg-txt">
+        <div class="lg-nombre">${d.nombre}${ok ? html`<span class="lg-ok">✓</span>` : ''}</div>
+        <div class="lg-desc">${d.desc}</div>
+        <div class="lg-barra"><i style=${`width:${p}%`}></i><span>${p}%</span></div>
+        ${pr.bonos.length || pr.item || pr.titulo ? html`<div class="lg-premio">
+          ${pr.bonos.map((x) => html`<span class="bono">${x}</span>`)}
+          ${pr.item ? html`<span class=${'item' + (ok && !cobrado ? ' pendiente' : '')} title=${ok && !cobrado ? 'Claim it from the achievement appraiser' : ''}>🎁 ${pr.item}</span>` : ''}
+          ${pr.titulo ? html`<span class="titulo">${T(2960) || 'Title'}: ${pr.titulo}</span>` : ''}
+        </div>` : ''}
+      </div></div>`;
+  };
+  return html`<${Ventana} id="logros" titulo="Achievements" ancho=${Math.min(900, innerWidth - 30)} cerrar=${cerrar}>
+    <div class="lg">
+      <header class="lg-cab">
+        <div class="lg-total"><b>${hechos.length}</b><span>of ${vis.length} achievements</span>
+          <div class="lg-barra grande"><i style=${`width:${pct(vis)}%`}></i><span>${pct(vis)}%</span></div></div>
+        <div class="lg-medallas">${medallas.map((n, dd) => html`<span title="Completed at this difficulty"><img src=${iconoUI(60034 + 5 * dd)} />${n}</span>`)}</div>
+        <span class="espacio"></span>
+        <label class="mm-buscar"><span>⌕</span><input placeholder="Search achievements…" value=${q} onInput=${(ev) => setQ(ev.target.value)}
+          onKeyDown=${(ev) => ev.stopPropagation()} /></label>
+        <label class="fila chico-txt"><input type="checkbox" checked=${u.ocultar} onChange=${(ev) => { u.ocultar = ev.target.checked; avisar(); }} /> Hide completed</label>
+        <button class="secundario chico" disabled=${!conTitulo.length} onClick=${() => { u.titulos = !u.titulos; avisar(); }}>Titles (${conTitulo.length})</button>
+      </header>
+      <div class="lg-cuerpo">
+        <nav class="lg-nav">${[0, 1, 2, 3, 4, 5].map((m) => {
+          const deCat = vis.filter((d) => Math.floor(d.sub / 3) === m);
+          return html`<div class="lg-cat"><div class="lg-cat-n"><span>${nombreCat(m)}</span><small>${pct(deCat)}%</small></div>
+            ${[0, 1, 2].map((j) => { const k = m * 3 + j, deSub = vis.filter((d) => d.sub === k);
+              return html`<button class=${!busca && u.sub === k ? 'activa' : ''} onClick=${() => { u.sub = k; setQ(''); avisar(); }}>
+                ${nombreSub(k)}<span>${deSub.filter((d) => hecho(d.id)).length}/${deSub.length}</span></button>`; })}</div>`;
+        })}</nav>
+        <section class="lg-lista">
+          ${u.titulos ? html`<div class="lg-titulos"><b>Choose the title shown under your name</b>
+            <div>${conTitulo.map((d) => html`<button class=${L.titulo === d.id ? 'activa' : ''} onClick=${() => { mandar({ t: 'logro_titulo', id: d.id }); L.titulo = d.id; u.titulos = false; avisar(); }}>${limpiar(d.titulo)}</button>`)}</div></div>` : ''}
+          <div class="lg-sub">${busca ? `${lista.length} results` : `${nombreCat(Math.floor(u.sub / 3))} · ${nombreSub(u.sub)}`}</div>
+          ${lista.map(tarjeta)}
+          ${!lista.length ? html`<div class="tenue" style="padding:30px;text-align:center">${u.ocultar ? 'Everything here is completed.' : 'Nothing here yet.'}</div>` : ''}
+        </section>
+      </div>
+    </div>
+  </${Ventana}>`;
+}

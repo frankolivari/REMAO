@@ -254,7 +254,7 @@ export function VentanaHabilidades() {
     ${lista === 'segunda' && d.segunda ? html`<div class="hab-lateral"><b>Second Job Passives</b>
       <div class="hab-grilla">${d.segunda.pasivas.map((x) => html`<${Casilla} x=${x} />`)}</div></div>` : ''}
     </div>
-    <div class="tenue chico-txt">${pest === 'p' ? 'Passive skills work once learned; secrets only in a Mysteries slot.' : 'Drag a skill to the bar (or click it, then a slot). Keys F1–F12 (or 1–0, -, =) use it.'}</div>
+    <div class="tenue chico-txt">${pest === 'p' ? 'Passive skills work once learned; secrets only in a Mysteries slot.' : 'Drag a skill to the bar (or click it, then a slot). F1–F12 and the bar keys (Options → Controls) use it.'}</div>
   </${Ventana}>`;
 }
 
