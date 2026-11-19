@@ -677,6 +677,8 @@ class Corrida:
             pts = self.puntaje(st, t)
             filas.append({'nombre': j.nombre, 'muertes': st['muertes'], 'jefes': st['jefes'], 'caidas': st['caidas'],
                           'combo': st['combo_max'], 'puntaje': pts, 'nota': self.nota(pts)})
+        import territorios as _terr                # los puntos de territorio del gremio (h: el puntaje de la etapa)
+        _terr.sumar(self.mapa.mundo, self.mapa.id, filas, self.mapa.jugadores())
         pr = self.premio()
         sig = _n(self.d.get('下一關1'))
         self.resultado = {'filas': filas, 'tiempo_s': int(t), 'base_s': self.base_s,

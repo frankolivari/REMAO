@@ -874,6 +874,8 @@ function MapSelect() {
                 <span class="quien">${cp.mia ? 'Your instance' : cp.dueno}</span>
                 <span class="tenue">${cp.nombre_dif} · ${reloj(cp.transcurrido)} · ${cp.gente}👤</span>
                 <button class="chico" onClick=${() => instancia('entrar', sel, { clave: cp.clave })}>Enter</button></div>`)}</div>` : ''}
+            ${(() => { const t = E.territorios && E.territorios.lista.find((x) => x.mapa === sel.mapa); if (!t) return '';
+              return html`<div class="fila"><span class="etq">Territory</span><span>${t.dueno ? t.dueno.nombre : 'No guild'} · To Capture ${t.minimo.toLocaleString('en-US')}${E.gremio ? ` · ours ${t.mios.toLocaleString('en-US')}` : ''}</span></div>`; })()}
             ${sel.cerrada ? html`<div class="mapsel-cerrada">The conditions are not met and you cannot enter this map.</div>` : ''}
             <div class="tenue chico">Entries in the last 2 hours: ${sel.entradas || 0} / ${sel.entradas_max || 4}</div>
             <div class="mapsel-botones">

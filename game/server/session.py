@@ -379,6 +379,8 @@ class Sesion:
         else:
             self.mandar({'t': 'campo_marcador', 'nada': True})
             self.mandar({'t': 'pvp', 'zona': None})
+        import territorios as _terr
+        _terr.al_entrar(self, mapa.id)                 # 2766 "Entering %s' territory."
         return True
 
     def _eventos_de_tipo(self, tipo):
@@ -1569,7 +1571,8 @@ class Sesion:
         it = self.c.item(item)
         unidad = it['precio'] or 0
         if _items.datos(it).get('不打折扣') != '是':          # 6033 / 6034 del gremio (gremio.descuento_npc)
-            unidad = -(-int(unidad * _gremio.descuento_npc(self) * 1000) // 1000)
+            import territorios as _terr               # y el de los territorios propios (0x561000: x0,90 / x0,95)
+            unidad = -(-int(unidad * _gremio.descuento_npc(self) * _terr.descuento(self) * 1000) // 1000)
         costo = unidad * cant
         if self.p['oro'] < costo:
             return self.aviso(self.c.s(379, defecto='Not enough money') or 'Not enough money', 'malo')
@@ -2376,6 +2379,13 @@ class Sesion:
         import gremio_skills as _gsk
         _gsk.usar_presi(self, m.get('id', 0))
 
+    def c_territorios(self, m):
+        """c2s 'territorios': {} la lista (S->C 0x13F / 0x140 / 0x141) / {renunciar: mapa} (evento 33 GIVEUP_OCCUPY)."""
+        import territorios as _terr
+        if m.get('renunciar'):
+            return _terr.renunciar(self, m.get('renunciar'))
+        _terr.mandar(self)
+
     def c_gremio_logo(self, m):
         """c2s 'gremio_logo': {png} sube el logo propio / {quitar: true} (gremio.subir_logo)."""
         _gremio.subir_logo(self, None if m.get('quitar') else m.get('png'))
@@ -2929,6 +2939,17 @@ class Sesion:
             if len(args) > 1:
                 self.p['mp'] = max(0, min(self.j.d['mp_max'], int(args[1])))
             self.j.yo()
+        elif cmd == 'territorio' and args:          # (pruebas) /territorio liquidar | /territorio puntos mapa n
+            import territorios as _terr
+            if args[0] == 'liquidar':
+                self.aviso(f'Territories settled: {_terr.liquidar(self.mundo)}', 'sistema')
+            elif args[0] == 'puntos' and len(args) >= 3 and _gremio.de(self):
+                ts = _terr.de_mundo(self.mundo)
+                x = ts.de(int(args[1]))
+                gid = _gremio.de(self)['id']
+                x['puntos'][gid] = x['puntos'].get(gid, 0) + int(args[2])
+                ts.guardar(int(args[1]))
+            _terr.mandar(self)
         elif cmd == 'dano' and args:                 # (pruebas) /dano n: recibe n de dano sin atacante (escudos, 死亡觸發)
             self.j.recibir(None, max(0, int(args[0])))
         elif cmd == 'buff' and args:                 # (pruebas) /buff hz: se pone ese buff
@@ -3120,7 +3141,7 @@ JUEGO = {'mover', 'parar', 'sentarse', 'atacar', 'revivir', 'hablar', 'dialogo',
          'equipo_echar', 'equipo_lider', 'equipo_disolver', 'equipo_modo', 'equipo_ajustes', 'reiniciar_copias',
          'reclutar', 'reclutar_pedir', 'reclutar_responder', 'comercio_invitar', 'comercio_responder', 'comercio', 'banco', 'canje', 'amigos', 'amigo_invitar', 'amigo_responder', 'amigo_borrar',
          'amigo_estado', 'negra', 'correo', 'fabricar', 'recolectar', 'logros', 'logro_titulo', 'emote', 'emote_barra', 'oro', 'gremio', 'gremio_crear', 'gremio_invitar',
-         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'mascota_sacar', 'mascota', 'mascota_nombre',
+         'gremio_donar', 'gremio_skill', 'gremio_presi', 'gremio_bajar', 'gremio_logo', 'territorios', 'mascota_sacar', 'mascota', 'mascota_nombre',
          'mascota_modo_exp', 'mascota_alimentar', 'mascota_revivir', 'jefes', 'refuerzo_tasa', 'refuerzo', 'gema_tasa', 'gema',
          'gema_lista', 'gema_quitar', 'descomp', 'recast_conf', 'recast',
          'verde_lista', 'verde_quitar', 'estrellas', 'puesto', 'qa', 'tf', 'conjunto', 'reparar', 'manteca_lista', 'manteca', 'evo_sec', 'robot_servicios', 'robot_npc', 'mender', 'grabar', 'herencia_ver', 'herencia', 'formacion', 'renacer', 'secreto', 'crianza', 'amor', 'buscar_npc'}

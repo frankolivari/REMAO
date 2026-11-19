@@ -93,6 +93,14 @@ Write a name in the *Whisper* box to whisper. Shortcuts: `/w name text`, `/t` pa
 
 Which items count as each broadcaster is a rule editable in the [CMS](CMS.md) (`altavoces`).
 
+## Guild territories
+
+Guilds from level 5 earn territory points in the stage maps that have a capture minimum (the Instance window shows
+it): each member who clears a stage adds their stage score. Every Monday at 00:00 the guild with the most points that
+reached *To Capture* takes the map (three at most); the owner keeps it with *To Maintain* points. In your own
+territories members get more EXP and drops, and NPC shops there are cheaper. See them in the Guild window →
+*Territories*.
+
 ## Guild president skills
 
 The president learns the *President* column with guild skill points and uses each skill from the Guild window

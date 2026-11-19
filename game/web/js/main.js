@@ -49,7 +49,7 @@ al('chat', (m) => { if (m.canal !== 'susurro' && m.de && E.amigos && (E.amigos.n
 al('dialogo', (m) => { E.dialogo = m; E.tienda = null; const v = E.ventanas.dialogo || (E.ventanas.dialogo = {}); v.abierta = true; v.z = ++E.zTop; });
 al('dialogo_fin', () => { E.dialogo = null; });
 al('tienda', (m) => { E.tienda = m; abrir('bolsa', true); const v = E.ventanas.tienda || (E.ventanas.tienda = {}); v.z = ++E.zTop; });
-al('mapselect', (m) => { E.mapsel = m; E.mapselK = null; const v = E.ventanas.mapsel || (E.ventanas.mapsel = {}); v.z = ++E.zTop; });
+al('mapselect', (m) => { E.mapsel = m; if (!E.territorios) mandar({ t: 'territorios' }); E.mapselK = null; const v = E.ventanas.mapsel || (E.ventanas.mapsel = {}); v.z = ++E.zTop; });
 al('muerte', (m) => { E.muerte = m; E.muerto = true; });
 al('revivio', () => { E.muerte = null; E.muerto = false; });
 al('expulsado', (m) => { E.error = m.texto; });

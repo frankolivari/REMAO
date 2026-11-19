@@ -1112,6 +1112,10 @@ class Jugador(Ent):
         # the following props": tooltips de 47003 / 47004 del libro de BOSS)
         f = f_botin * self.d.get('x_botin', 1) * (1 + _amigos.bono_botin(self.sesion) / 100)   # amigos conectados
         f *= _gsk.botin(self.sesion)                 # Exclusive Benefits (gremio_skills.py)
+        import territorios as _terr
+        f_terr = _terr.bono(self.sesion, m.mapa.id)   # en un territorio del gremio (h)
+        f *= f_terr
+        exp = int(exp * f_terr)
         oro, botin = _items.tirar_botin(c, m.m, f)
         especial = _hab._n(m.md.get(f'特殊掉寶{dif}')) if dif in (1, 2) else 0
         if especial:
@@ -2433,6 +2437,8 @@ class Mundo:
         _preg.instalar(self)                      # el horario del Verdadero / Falso (server__questioncontrol)
         import campo as _campo
         _campo.instalar(self)                     # los campos de batalla con horario (campo.py, rojoblanco.py)
+        import territorios as _terr
+        _terr.instalar(self)                      # la liquidacion semanal de los territorios de gremio
 
     # variables de mapa (EVENT_COND_MAPVAR 29, EVENT_ACT_SET_MAPVAR 56 / ADD_MAPVAR 57)
     # la clave es la del mapa (o la de la copia de la etapa: '142#17'), asi cada corrida cuenta desde 0

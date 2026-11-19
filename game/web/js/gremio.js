@@ -25,6 +25,8 @@ al('gremio', (m) => {
   E.gremio = m;
 });
 al('gremio_miembros', (m) => { E.gremioMiembros = m.lista; });
+E.territorios = null;           // territorios.vista (S->C 0x13F / 0x140 / 0x141 juntos)
+al('territorios', (m) => { E.territorios = m; });
 al('gremio_presi_cd', (m) => { if (E.gremio) E.gremio.presi_cd = m.cd; });
 al('gremio_donaciones', (m) => { E.gremioDon = m.lista; });
 al('gremio_crear', (m) => { E.gremioCrear = { fundador: m.fundador, nombre: '', logo: 1 }; });
@@ -212,7 +214,7 @@ function Miembros(g, w, b) {
   b[626] = sel && permite(P.PROMOTE, sel) ? { clic: () => mandar({ t: 'gremio', ev: 4, a: sel.id }) } : { apagado: true };
   b[627] = sel && permite(P.DEMOTE, sel) ? { clic: () => mandar({ t: 'gremio', ev: 5, a: sel.id }) } : { apagado: true };
   b[628] = sel && permite(P.ABDICATE, sel) && sel.id !== yo().id ? { clic: confirmar('traspasar', llenar(tx[645], sel.nombre), () => mandar({ t: 'gremio', ev: 6, a: sel.id })) } : { apagado: true };
-  b[629] = { apagado: true };
+  b[629] = permite(P.DISMISS) && g.territorios ? { clic: () => { w.renuncia = { sel: null }; mandar({ t: 'territorios' }); avisar(); } } : { apagado: true };
   const disolver = permite(P.DISMISS);
   b[630] = { tip: disolver ? tx[671] : tx[670],
     clic: confirmar('salir', disolver ? tx[648] : tx[647], () => mandar({ t: 'gremio', ev: disolver ? 7 : 3 })) };
@@ -271,6 +273,19 @@ function Skills(g, w, b) {
   b[51508] = { apagado: true, tip: 'Guild mysteries are not available yet.' };
 }
 
+// 57800: renunciar a un territorio (57803 el desplegable, 57801 Give up -> evento 33 [mapa], 57802 Cancel)
+function Renuncia({ w, g, x, y }) {
+  const propios = ((E.territorios && E.territorios.lista) || []).filter((t) => t.dueno && t.dueno.id === g.id);
+  const sel = propios.find((t) => t.mapa === w.renuncia.sel);
+  const cerrar = () => { w.renuncia = null; avisar(); };
+  return html`<${Wnd} id=${57800} clave="gremio_renuncia" x=${x} y=${y} z=${60} b=${{
+    57805: { texto: 'Please select the territory you want to give up:' },
+    57803: { html: html`<select style="position:absolute;inset:0;width:100%;font-size:11px" value=${w.renuncia.sel || ''}
+        onChange=${(ev) => { w.renuncia.sel = +ev.target.value || null; avisar(); }}>
+      <option value="">Please select territory</option>${propios.map((t) => html`<option value=${t.mapa}>${t.nombre}</option>`)}</select>` },
+    57801: sel ? { clic: () => { mandar({ t: 'gremio', ev: 33, a: 0, b: sel.mapa }); cerrar(); } } : { apagado: true },
+    57802: { clic: cerrar } }} />`;
+}
 function GremioWnd() {
   const g = E.gremio, w = E.gremioWnd;
   if (g && w && esModerno()) return html`<${GremioM} />`;
@@ -288,6 +303,7 @@ function GremioWnd() {
   const v = E.ventanas.gremio || {};
   return html`<${Wnd} id=${572} clave="gremio" x=${500} y=${100} arrastrable=${true} cerrar=${() => { E.gremioWnd = null; avisar(); }} b=${b} />
     <${Confirma} w=${w} />
+    ${w.renuncia ? html`<${Renuncia} w=${w} g=${g} x=${(v.x ?? 500) + 60} y=${(v.y ?? 100) + 120} />` : ''}
     ${w.logos ? html`<${Emblemas} x=${(v.x ?? 500) + 30} y=${(v.y ?? 100) + 150}
       elegir=${(n) => mandar({ t: 'gremio', ev: 17, b: n })} cerrar=${() => { w.logos = false; avisar(); }} />` : ''}`;
 }

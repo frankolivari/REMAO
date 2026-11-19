@@ -152,6 +152,11 @@ def en_linea(s, g):
 
 
 # ---------------------------------------------------------------- vistas
+def _n_territorios(s, g):
+    import territorios as _terr
+    return len(_terr.de_mundo(s.mundo).de_gremio(g['id']))
+
+
 def vista(s, g):
     """S->C 86 (datos) + 85 (boletin) + lo que el cliente calcula con isallowguild (mi rango y mis permisos)."""
     c = s.c
@@ -159,7 +164,7 @@ def vista(s, g):
     rep_sig = _rep_para(c, g['nivel'])
     return {'t': 'gremio', 'id': g['id'], 'nombre': g['nombre'], 'fundador': g['fundador'], 'logo': g['logo'], 'logo_v': g.get('logo_v', 0),
             'nivel': g['nivel'], 'rep': g['rep'], 'rep_sig': rep_sig, 'sp': g['sp'], 'orbes': g.get('orbes', 0),
-            'skills': g['skills'], 'n': len(g['miembros']), 'max': max_miembros(g), 'territorios': 0,
+            'skills': g['skills'], 'n': len(g['miembros']), 'max': max_miembros(g), 'territorios': _n_territorios(s, g),
             'rangos': [nombre_rango(c, g, i) for i in range(4)], 'perm': [int(x) & 7 for x in g['perm']],
             'boletin': g['boletin'], 'columnas': COLUMNAS,
             'presi_cd': {k: int(v) for k, v in (g.get('presi_cd') or {}).items() if float(v) > time.time()}, 'skills_info': info_skills(c), 'yo': {'id': s.p['id'], 'rango': r, 'perm': permisos(g, r),
@@ -455,6 +460,9 @@ def comando(s, ev, a=0, b=0, texto=''):
         gs.guardar(g)
         s.aviso(c.s(663), 'sistema')
         return refrescar(s, g, False)
+    if ev == 33:                                    # GIVEUP_OCCUPY [mapa] (57800; territorios.py)
+        import territorios as _terr
+        return _terr.renunciar(s, b)
     if ev == 17:                                    # UPDATE_LOGO
         if not puede(g, yo, UPDATE_LOGO) or not 1 <= int(b or 0) <= LOGOS:
             return error(s, 100)

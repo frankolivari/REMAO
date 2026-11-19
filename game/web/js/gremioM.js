@@ -164,15 +164,50 @@ function Habilidades({ g }) {
   </div>`;
 }
 
+// los territorios (S->C 0x13F / 0x140 / 0x141): cada mapa de etapa con minimo de captura, agrupados por ciudad; el
+// dueno, el top 3 de la semana, los puntos propios, "To Capture" / "To Maintain" y renunciar (evento 33, 57800)
+const emblema = (l) => (typeof l === 'number' ? iconoUI(800 + l) : `/api/gremio/logo/${String(l).split(':')[0]}.png?v=${String(l).split(':')[1] || 0}`);
+function Territorios({ g, w }) {
+  const T = E.territorios;
+  if (!T) return html`<div class="sm-cuerpo"><div class="mm-nada">Loading…</div></div>`;
+  const q = (w.terrQ || '').toLowerCase();
+  const propios = T.lista.filter((x) => x.dueno && x.dueno.id === g.id);
+  const filas = T.lista.filter((x) => (!w.terrMios || x.mios || (x.dueno && x.dueno.id === g.id)) && (!q || x.nombre.toLowerCase().includes(q) || x.ciudad_nombre.toLowerCase().includes(q)));
+  const ciudades = [...new Set(filas.map((x) => x.ciudad_nombre))];
+  const falta = Math.max(0, T.prox - Date.now() / 1000), dias = Math.floor(falta / 86400), hs = Math.floor((falta % 86400) / 3600);
+  const ok = permite(P.DISMISS);
+  return html`<div class="sm-cuerpo">
+    <div class="sm-pie"><span><b>${propios.length}</b> / ${T.max} territories${propios.length ? html` · <span class="tenue">+${T.bono_pct * propios.length}% EXP and drops in them</span>` : ''}</span>
+      <span class="espacio"></span><span class="tenue chico-txt">Next settlement in ${dias ? `${dias}d ` : ''}${hs}h</span></div>
+    ${g.nivel < T.nivel ? html`<div class="rf-aviso">Guilds can occupy territories from level ${T.nivel}.</div>` : ''}
+    <p class="tenue chico-txt" style="margin:0">Clear the stages of a territory with your guild to earn points. At the weekly settlement the guild with the
+      most points that reached <b>To Capture</b> takes it; the owner keeps it if it earned at least <b>To Maintain</b>.</p>
+    <div class="fila"><input class="rb-txt" style="flex:1" placeholder="Search a map or city…" value=${w.terrQ || ''} onKeyDown=${(ev) => ev.stopPropagation()}
+      onInput=${(ev) => { w.terrQ = ev.target.value; avisar(); }} />
+      <label class="sm-check"><input type="checkbox" checked=${!!w.terrMios} onChange=${(ev) => { w.terrMios = ev.currentTarget.checked; avisar(); }} /> Only ours</label></div>
+    <div class="tr-lista">${ciudades.map((cn) => html`<div class="tr-ciudad"><h5>${cn}</h5>
+      ${filas.filter((x) => x.ciudad_nombre === cn).map((x) => { const mio = x.dueno && x.dueno.id === g.id;
+        return html`<div class=${'tr-fila' + (mio ? ' mio' : '')} key=${x.mapa}>
+          <div class="tr-mapa"><b>${x.nombre}</b><small>To Capture ${fmt(x.minimo)} · To Maintain ${fmt(x.mantener)}</small></div>
+          <div class="tr-dueno">${x.dueno ? html`<img src=${emblema(x.dueno.logo)} onError=${(ev) => { ev.target.style.visibility = 'hidden'; }} /><span>${x.dueno.nombre}</span>` : html`<span class="tenue">No guild</span>`}</div>
+          <div class="tr-top">${x.top.length ? x.top.map((t, i) => html`<span class=${t.id === g.id ? 'yo' : ''} title=${t.nombre}>${i + 1}. ${t.nombre} <b>${fmt(t.pts)}</b></span>`) : html`<span class="tenue">No points this week</span>`}</div>
+          <div class="tr-mios"><small>Ours</small><b>${fmt(x.mios)}</b></div>
+          ${mio && ok ? html`<button class="chico peligro" onClick=${() => confirmar('Give up territory', `Give up ${x.nombre}? Your guild loses it right away.`, 'Give up',
+            () => mandar({ t: 'territorios', renunciar: x.mapa }))}>Give up</button>` : ''}
+        </div>`; })}</div>`)}
+      ${!filas.length ? html`<div class="mm-nada">No territories match.</div>` : ''}</div>
+  </div>`;
+}
+
 export function GremioM() {
   const g = E.gremio, w = E.gremioWnd;
   if (!g || !w) return null;
   const cerrar = () => { E.gremioWnd = null; avisar(); tip(null); };
-  const ir = (i) => () => { w.pag = i; if (i === 1) mandar({ t: 'gremio', ev: 13 }); avisar(); };
+  const ir = (i) => () => { w.pag = i; if (i === 1) mandar({ t: 'gremio', ev: 13 }); if (i === 4) mandar({ t: 'territorios' }); avisar(); };
   return html`<${Ventana} id="gremio" clase="guild" titulo=${`Guild · ${g.nombre}`} ancho=${660} x0=${Math.max(10, innerWidth / 2 - 330)} y0=${80} cerrar=${cerrar}>
     <div class="sm">
-      <div class="m-pestanas">${['Overview', `Members · ${g.n}`, 'Donate', `Skills${g.sp ? ` · ${g.sp}` : ''}`].map((n, i) => html`<button class=${w.pag === i ? 'activa' : ''} onClick=${ir(i)}>${n}</button>`)}</div>
-      ${w.pag === 0 ? html`<${General} g=${g} w=${w} />` : w.pag === 1 ? html`<${Miembros} g=${g} w=${w} />` : w.pag === 2 ? html`<${Donar} w=${w} />` : html`<${Habilidades} g=${g} />`}
+      <div class="m-pestanas">${['Overview', `Members · ${g.n}`, 'Donate', `Skills${g.sp ? ` · ${g.sp}` : ''}`, `Territories · ${g.territorios || 0}/3`].map((n, i) => html`<button class=${w.pag === i ? 'activa' : ''} onClick=${ir(i)}>${n}</button>`)}</div>
+      ${w.pag === 0 ? html`<${General} g=${g} w=${w} />` : w.pag === 1 ? html`<${Miembros} g=${g} w=${w} />` : w.pag === 2 ? html`<${Donar} w=${w} />` : w.pag === 3 ? html`<${Habilidades} g=${g} />` : html`<${Territorios} g=${g} w=${w} />`}
     </div>
   </${Ventana}>`;
 }
