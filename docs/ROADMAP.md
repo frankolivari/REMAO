@@ -11,7 +11,7 @@ Working plan, updated as items land. ✅ done · 🔨 in progress · ⏳ next
 | 3 | Keybindings: presets (Letters, Original Alt+letter) and per-action rebinding | ✅ |
 | 4 | Item Mall: every page and every level bag the client data contains | ✅ |
 | 5 | Modern windows: every game window has a modern version (character, shop, Mall, bank, social, guild, crafting, trade, pets, workshop, gold exchange, stalls, Boss Book, Star Cores, Academy, Angel Baby, team, dialogs); combat and loot feedback | ✅ |
-| 6 | Website: landing page with parallax hanging-cloud signs, accounts, news, rankings, game database | ✅ |
+| 6 | Website: painted key art with original class heroes, accounts, news, rankings, game database | ✅ |
 | 7 | CMS: edit every table and rule, players, announcements, logs | ✅ |
 | 8 | Missing systems: enhancement inheritance ✅, menders ✅, pet items ✅, love items ✅, Temple of Memory generators (SET_GENERATOR, WEEKDAY) ✅; guild warehouse ✅, passive guild skills ✅, president guild skills ✅, diamond engraving and Love Call ✅, absorb / mana shields and revive-on-death ✅, secondary-pet evolution feed ✅, Angel Baby town supply run ✅, Guardian of the Green Vine Ruins ✅, battlefields ✅, guild territories ✅, guild logos ✅, buff visuals ✅; heroes (DotA) ✅ | ✅ |
 | 9 | Research: Angels Love Online 2 systems compared with REMAO | ✅ |

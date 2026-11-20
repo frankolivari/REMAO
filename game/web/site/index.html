@@ -6,12 +6,13 @@
 <title>REMAO · Myth Angels Online in your browser</title>
 <meta name="description" content="REMAO is a faithful, modernised fan recreation of Myth Angels Online (天使之戀2), playable in the browser.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#77c1ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121636" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#7cc6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11142e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="preload" as="image" href="/site/img/warrior.webp">
 <link rel="stylesheet" href="/site/site.css">
 <script type="module" src="/site/site.js"></script>
 <script type="module" src="/site/portada.js"></script>
@@ -20,55 +21,60 @@
 <a class="saltar" href="#contenido">Skip to content</a>
 <header class="cabecera" id="cabecera"></header>
 <main id="contenido">
-  <section class="cielo" aria-labelledby="titulo">
-    <div class="capa estrellas" data-prof="0.05"></div>
-    <div class="capa" data-prof="0.08"><div class="rayos"></div><div class="astro"></div><div class="astro-noche"></div></div>
-    <div class="capa" data-prof="0.15" id="nubes-lejos"></div>
-    <div class="capa" data-prof="0.4" id="nubes-cerca"></div>
-    <nav class="carteles" id="carteles" aria-label="Sections"></nav>
-    <div class="contenedor portada">
+  <section class="portada" aria-labelledby="titulo">
+    <div class="fondo" data-prof="0.12"></div>
+    <div class="petalos" id="petalos" aria-hidden="true"></div>
+    <div class="reparto" aria-hidden="true">
+      <img class="r-priest" src="/site/img/priest.webp" alt="" width="900" height="1440">
+      <img class="r-mage" src="/site/img/mage.webp" alt="" width="900" height="1440">
+      <img class="r-warrior" src="/site/img/warrior.webp" alt="" width="900" height="1440">
+    </div>
+    <div class="contenedor">
       <div class="portada-texto">
-        <span class="marca-grande" aria-hidden="true">REMAO</span><span class="bajada" aria-hidden="true">Myth Angels Online</span>
+        <div class="lema-logo" id="lema-logo" aria-hidden="true"></div>
+        <span class="titulo-logo" aria-hidden="true">REMAO</span>
+        <span class="subtitulo-logo" aria-hidden="true">Myth Angels Online</span>
         <h1 id="titulo">The angels are back. Every map, quest, pet and skill of Myth Angels Online, with a modern interface and nothing to install.</h1>
         <div class="acciones">
           <a class="boton primario grande" href="/play"><svg class="play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg>Play now</a>
-          <a class="boton secundario grande" href="/account#register" id="cta-cuenta">Create an account</a>
+          <a class="boton vidrio grande" href="/account#register" id="cta-cuenta">Create an account</a>
         </div>
         <p class="estado" id="estado-hero"><span class="punto off"></span><span>Checking the servers…</span></p>
       </div>
-      <div class="escena" id="escena" role="img" aria-label="A warrior, a priest and a mage standing on a floating island with a small temple, with their pets"></div>
     </div>
-    <div class="mar-nubes" id="mar-portada"></div>
   </section>
 
-  <section class="seccion clases" id="classes" aria-labelledby="clases-t">
+  <section class="seccion" id="classes" aria-labelledby="clases-t" style="padding-top:40px">
     <div class="contenedor">
       <header class="cabeza centro">
+        <svg class="ornamento" viewBox="0 0 180 14" aria-hidden="true"><path d="M0 7H74M106 7H180" stroke="currentColor" stroke-width="1.2"/><path d="M90 1L96 7L90 13L84 7Z" fill="currentColor"/><circle cx="78" cy="7" r="2" fill="currentColor"/><circle cx="102" cy="7" r="2" fill="currentColor"/></svg>
         <h2 id="clases-t">Choose your path</h2>
         <p>Six classes to start with. Each one opens two advanced classes later on, at the Eye of the Sky.</p>
       </header>
-      <div class="escenario" id="escenario">
-        <div class="pedestal" id="pedestal"></div>
+      <div class="clases-panel" id="clases-panel">
+        <div class="escenario" id="escenario"></div>
         <div class="ficha-clase" id="ficha-clase" aria-live="polite"></div>
       </div>
       <div class="retratos" id="retratos" role="tablist" aria-label="Classes"></div>
     </div>
   </section>
 
-  <section class="seccion" id="world" aria-labelledby="mundo-t" style="padding-top:20px">
-    <div class="contenedor mundo">
-      <div class="mundo-arte" id="mundo-arte" aria-hidden="true"></div>
-      <div>
-        <header class="cabeza">
-          <h2 id="mundo-t">A whole sky to explore</h2>
-          <p>Rebuilt from the original data, so the world works the way it did, and smoother wherever the original got in the way.</p>
-        </header>
-        <ul class="rasgos" id="rasgos"></ul>
+  <section class="seccion cielo-suave" id="world" aria-labelledby="mundo-t">
+    <div class="contenedor">
+      <header class="cabeza centro">
+        <svg class="ornamento" viewBox="0 0 180 14" aria-hidden="true"><path d="M0 7H74M106 7H180" stroke="currentColor" stroke-width="1.2"/><path d="M90 1L96 7L90 13L84 7Z" fill="currentColor"/><circle cx="78" cy="7" r="2" fill="currentColor"/><circle cx="102" cy="7" r="2" fill="currentColor"/></svg>
+        <h2 id="mundo-t">A whole sky to explore</h2>
+        <p>Rebuilt from the original data, so the world works the way it did, and smoother wherever the original got in the way.</p>
+      </header>
+      <div class="mundo">
+        <ul class="rasgos izq" id="rasgos-izq"></ul>
+        <div class="mundo-arte"><img src="/site/img/spellsword.webp" alt="" width="900" height="1440" loading="lazy"></div>
+        <ul class="rasgos" id="rasgos-der"></ul>
       </div>
     </div>
   </section>
 
-  <section class="seccion" id="events" aria-labelledby="eventos-t" style="padding-top:40px">
+  <section class="seccion" id="events" aria-labelledby="eventos-t">
     <div class="contenedor">
       <header class="cabeza fila-cabeza">
         <div><h2 id="eventos-t">This week in the skies</h2>
@@ -80,7 +86,7 @@
     </div>
   </section>
 
-  <section class="seccion" style="padding-top:40px" aria-label="Hall of fame and news">
+  <section class="seccion rosada" aria-label="Hall of fame and news">
     <div class="contenedor dos-col">
       <div>
         <header class="cabeza fila-cabeza" style="margin-bottom:26px"><h2 style="margin:0">Hall of fame</h2><a class="boton secundario chico" href="/rankings">All rankings</a></header>
@@ -93,12 +99,12 @@
     </div>
   </section>
 
-  <section class="seccion" style="padding-top:20px">
+  <section class="seccion" style="padding-top:40px">
     <div class="contenedor">
       <div class="banda" id="banda">
         <div class="texto"><h2>Ready to spread your wings?</h2><p>Free, in the browser, on any computer. Your progress is saved on the server, so you can pick it up anywhere.</p>
           <a class="boton primario grande" href="/play"><svg class="play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg>Play now</a></div>
-        <div class="trio" id="trio" aria-hidden="true"></div>
+        <div class="elenco" id="elenco" aria-hidden="true"></div>
       </div>
     </div>
   </section>

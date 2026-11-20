@@ -1,0 +1,7 @@
+{
+  "name": "remao-arte",
+  "version": "0.2.0",
+  "description": "Paint anime splash-art illustrations in SVG in the Angels Online style, and build and verify the REMAO website with them.",
+  "author": { "name": "REMAO" },
+  "keywords": ["svg", "illustration", "anime", "splash art", "website", "remao"]
+}

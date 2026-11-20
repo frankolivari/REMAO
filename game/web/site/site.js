@@ -1,8 +1,7 @@
 // Lo comun del sitio: la cabecera y el pie (se arman aca para no repetirlos en cada pagina), el tema claro / oscuro,
 // el parallax del cielo (data-prof = cuanto se mueve cada capa), el cielo de las paginas interiores con su personaje,
 // la sesion (token en localStorage, el mismo que usa el juego para entrar directo) y un markdown chiquito para las
-// noticias. El arte (personajes, mascotas, islas) esta en arte.js.
-import { angel, mascota, MAR_NUBES } from './arte.js';
+// noticias. El arte (personajes y fondos pintados) sale de arte/*.js, renderizado a img/*.webp con tools/arte_render.py.
 document.documentElement.classList.add('js');
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -39,21 +38,13 @@ function temaActual() { return leer('remao_tema') || (matchMedia('(prefers-color
 function aplicarTema(t) { document.documentElement.dataset.tema = t; }
 if (leer('remao_tema')) aplicarTema(leer('remao_tema'));
 
-// ------------------------------------------------------------------ arte (SVG propio)
-export const ALAS = `<svg viewBox="0 0 68 48" aria-hidden="true"><g fill="currentColor" stroke="#2f2a55" stroke-width="2.2" stroke-linejoin="round">
-  <path d="M33 30c-6-12-17-20-31-22 4 5 6 9 6 13-3 0-5 0-7-1 4 6 10 9 17 10-3 1-6 1-9 0 6 5 14 6 24 0z"/>
-  <path d="M35 30c6-12 17-20 31-22-4 5-6 9-6 13 3 0 5 0 7-1-4 6-10 9-17 10 3 1 6 1 9 0-6 5-14 6-24 0z"/>
-  <circle cx="34" cy="34" r="5"/></g></svg>`;
-export const NUBE = (w, extra = '') => `<svg class="nube-svg ${extra}" viewBox="0 0 220 110" style="width:${w}px" aria-hidden="true">
-  <path d="M40 92c-20 0-34-12-34-28 0-15 13-27 30-27 3-18 20-31 40-31 16 0 30 8 37 21 5-3 11-4 17-4 21 0 37 15 38 34 13 2 22 12 22 22 0 9-9 13-20 13z"/></svg>`;
-const TABLA_NUBE = `<svg viewBox="0 0 150 72" aria-hidden="true">
-  <path class="relleno" d="M22 66c-12 0-19-8-19-17 0-8 6-15 15-16 1-12 11-21 24-21 6 0 11 2 15 5 5-8 13-13 23-13 13 0 24 9 26 21 2-1 5-1 7-1 13 0 23 9 23 21 0 12-9 21-21 21z"/>
-  <ellipse class="brillo" cx="52" cy="22" rx="12" ry="4"/></svg>`;
-export function cartel(texto, href, largo) {
-  return `<a class="cartel" href="${href}" style="--largo:${largo}px">
-    <svg class="sogas" viewBox="0 0 90 ${largo}" preserveAspectRatio="none" aria-hidden="true"><line x1="25" y1="0" x2="25" y2="${largo}"/><line x1="65" y1="0" x2="65" y2="${largo}"/></svg>
-    <span class="tablon">${TABLA_NUBE}<span>${esc(texto)}</span></span></a>`;
-}
+// ------------------------------------------------------------------ el emblema: dos alas de plumas doradas y una gema
+const ala = `<path d="M44 30C40 20 31 12 18 8C10 6 4 7 1 9C7 11 11 14 13 17C8 16 4 17 2 19C8 20 13 22 15 25C11 25 8 27 7 29C13 29 18 30 21 33C19 34 18 36 18 38C25 37 31 36 36 36Z"/>
+  <path d="M44 30C36 24 26 20 13 17M44 30C36 27 26 25 15 25M44 31C36 30 28 30 21 33" fill="none" stroke="#9a6418" stroke-width=".9" opacity=".6"/>`;
+export const ALAS = `<svg viewBox="0 0 88 50" aria-hidden="true"><defs><linearGradient id="remao-oro" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f2c45a"/><stop offset="1" stop-color="#c9822a"/></linearGradient></defs>
+  <g fill="url(#remao-oro)" stroke="#9a6418" stroke-width="1.2" stroke-linejoin="round">${ala}<g transform="translate(88 0) scale(-1 1)">${ala}</g>
+  <path d="M44 22L50 31L44 42L38 31Z" fill="#7fd0ff" stroke="#2a6aae"/></g><path d="M44 25L47 31L44 30Z" fill="#fff"/></svg>`;
 
 // ------------------------------------------------------------------ cabecera y pie
 const PAGINAS = [['/', 'Home'], ['/news', 'News'], ['/rankings', 'Rankings'], ['/database', 'Database']];
@@ -91,7 +82,7 @@ async function cabecera() {
 function pie() {
   const p = $('#pie');
   if (!p) return;
-  p.innerHTML = `${mascota('pompon')}<div class="contenedor">
+  p.innerHTML = `<div class="contenedor">
     <div class="pie-fila">
       <a class="marca" href="/">${ALAS}<span>REMAO</span></a>
       <nav>${PAGINAS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}<a href="/account">Account</a><a href="/play">Play</a></nav>
@@ -106,15 +97,15 @@ function pie() {
 const BASE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 1, 6: 1, 7: 2, 8: 2, 9: 3, 10: 3, 11: 4, 12: 4, 13: 13, 14: 13, 15: 13, 16: 16, 17: 16, 18: 16 };
 const DIBUJO = { 1: 'warrior', 2: 'hunter', 3: 'mage', 4: 'priest', 13: 'spellsword', 16: 'fighter' };
 export const dibujoDeClase = (id) => DIBUJO[BASE[id]] || 'warrior';
-export const busto = (id) => `<span class="busto">${angel(dibujoDeClase(id), { recorte: 'cara', etiqueta: '' })}</span>`;
+export const retrato = (k) => `/site/img/retrato_${k}.webp`;
+export const figura = (k) => `/site/img/${k}.webp`;
+export const busto = (id) => `<span class="busto"><img src="${retrato(dibujoDeClase(id))}" alt="" width="54" height="54" loading="lazy"></span>`;
 
-// el cielo bajito de las paginas interiores: nubes, un personaje (data-angel) y una mascota (data-mascota)
+// la cabecera pintada de las paginas interiores, con el personaje de data-angel asomando a la derecha
 function cieloChico() {
   const c = $('.cielo-chico');
   if (!c) return;
-  if (c.dataset.angel) c.insertAdjacentHTML('beforeend', angel(c.dataset.angel, { etiqueta: '' }));
-  if (c.dataset.mascota) c.insertAdjacentHTML('beforeend', mascota(c.dataset.mascota, { clase: 'flota' }));
-  c.insertAdjacentHTML('beforeend', `<div class="mar-nubes">${MAR_NUBES}</div>`);
+  if (c.dataset.angel) c.insertAdjacentHTML('beforeend', `<img class="figura" src="${figura(c.dataset.angel)}" alt="" width="900" height="1440">`);
 }
 
 // parallax: cada .capa[data-prof] se corre con el scroll (y un poco con el mouse) segun su profundidad
