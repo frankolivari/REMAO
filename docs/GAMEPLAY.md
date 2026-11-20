@@ -136,6 +136,12 @@ itself once you own the other 24 of that page. Click a runestone to equip it or 
 depends on your rune energy: sacrifice permanent costumes in **Increase rune power** (body 3, feet 1, weapon 7,
 back 10, others 2 energy).
 
+## Event instances (AL2 TW layer)
+
+With the AL2 TW layer on, a floor pad in Dark Palace (east of the other world-map pads, around 216,122) opens the
+**Event Special Instance** page: Easy (Lv 50, the New Year challenge with the Angel Teacher), Normal (Lv 150) and Hard
+(Lv 200, the Celebration Cakes and their King). Each run is your own copy, like any other instance.
+
 ## Season pass (AL2 TW layer)
 
 With the AL2 TW layer on, **Pass** appears in the System group of the menu dock during a season. Daily and weekly

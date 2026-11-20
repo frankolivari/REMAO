@@ -113,11 +113,33 @@ def disparadores_servidor(c, mid):
 RADIO_DISPARADOR = 16        # (h) casillas entre el monstruo con guion y los generadores que saca
 
 
+# (h) Placas de piso (地板點, como las de 195,133 / 202,130 / 209,126 que abren las paginas 7 / 8 / 9 del mapa del mundo)
+# para eventos que ningun objeto dispara. Dark Palace (44): el evento 8 (OPEN_PARAMAP_SELECT 38: Hell Dragon's Lair)
+# esta en MAO sin placa; el 9 (pagina 53: las instancias de evento 449-451 de AL2 TW) lo agrega la capa AL2 TW (su
+# map044 lo trae, tambien sin placa: AL2 la prende desde el servidor en sus eventos). Van siguiendo la fila de placas.
+# {mapa: [(x, y, evento, regla que la prende o None)]}
+OBJETOS_XY = {44: [(188, 133, 8, None), (216, 122, 9, 'al2tw_activo')]}
+EVENTOS_EXTRA = {44: {9: ('al2tw_activo', '<事件 編號="9" 游標="0" 觸發器="1"><觸發器 編號="0" 觸發="3" 次數="0" 動作="1">'
+                                         '<動作 編號="66"><參數 數值="53"/></動作></觸發器></事件>')}}
+
+
+def _prendida(c, regla):
+    if not regla:
+        return True
+    try:
+        return bool(c.regla(regla)) if hasattr(c, 'regla') else False
+    except Exception:
+        return False
+
+
 def objetos(c, mid):
     out = []
     for tag, ev in OBJETOS.get(int(mid), ()):
         for x, y in c.punto(mid, tag):
             out.append({'x': x, 'y': y, 'evento': ev, 'nombre': f'TAG {tag} (h)', 'parche': True})
+    for x, y, ev, regla in OBJETOS_XY.get(int(mid), ()):
+        if _prendida(c, regla):
+            out.append({'x': x, 'y': y, 'evento': ev, 'nombre': '地板點(一般) (h)', 'parche': True})
     return out
 
 
@@ -188,7 +210,12 @@ _CON_MAPA = {('動作', '3'), ('條件', '50'), ('條件', '65'), ('條件', '66
 
 def eventos_xml(c, mid, xml):
     p = prestado(c, mid)
-    return _cambiar_param(xml, _CON_MAPA, p[1]) if p else xml
+    if p:
+        xml = _cambiar_param(xml, _CON_MAPA, p[1])
+    for ev, (regla, bloque) in EVENTOS_EXTRA.get(int(mid), {}).items():
+        if _prendida(c, regla) and f'<事件 編號="{ev}"' not in xml:
+            xml = xml.replace('</root>', bloque + '</root>', 1)
+    return xml
 
 
 def guion_xml(c, mid, xml):
