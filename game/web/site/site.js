@@ -1,7 +1,7 @@
 // Lo comun del sitio: la cabecera y el pie (se arman aca para no repetirlos en cada pagina), el tema claro / oscuro,
 // el parallax del cielo (data-prof = cuanto se mueve cada capa), el cielo de las paginas interiores con su personaje,
 // la sesion (token en localStorage, el mismo que usa el juego para entrar directo) y un markdown chiquito para las
-// noticias. El arte (personajes y fondos pintados) sale de arte/*.js, renderizado a img/*.webp con tools/arte_render.py.
+// noticias. El arte (splash de clases y fondos) esta en img/*.webp: generado con IA (tools/generar_arte.py, tools/arte_render.py).
 document.documentElement.classList.add('js');
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -101,11 +101,11 @@ export const retrato = (k) => `/site/img/retrato_${k}.webp`;
 export const figura = (k) => `/site/img/${k}.webp`;
 export const busto = (id) => `<span class="busto"><img src="${retrato(dibujoDeClase(id))}" alt="" width="54" height="54" loading="lazy"></span>`;
 
-// la cabecera pintada de las paginas interiores, con el personaje de data-angel asomando a la derecha
+// la cabecera pintada de las paginas interiores, con el splash del personaje de data-angel en un marco de arco
 function cieloChico() {
   const c = $('.cielo-chico');
   if (!c) return;
-  if (c.dataset.angel) c.insertAdjacentHTML('beforeend', `<img class="figura" src="${figura(c.dataset.angel)}" alt="" width="900" height="1440">`);
+  if (c.dataset.angel) c.insertAdjacentHTML('beforeend', `<img class="figura" src="${figura(c.dataset.angel)}" alt="" width="896" height="1200">`);
 }
 
 // parallax: cada .capa[data-prof] se corre con el scroll (y un poco con el mouse) segun su profundidad

@@ -1,127 +1,69 @@
-"""Renderiza el arte del sitio (game/web/site/arte/*.js) a WebP para las paginas.
+"""Pasa el arte del sitio de arte_generado/*.png (generado con tools/generar_arte.py o con Antigravity / la app de
+Gemini a partir de arte_generado/PROMPTS.md) a game/web/site/img/*.webp: los splash de cada clase, sus retratos
+(recorte de la cara segun tools/arte_recortes.json), la portada de dia y de noche y el fondo de las paginas
+interiores (si falta la version de noche se arma oscureciendo la de dia).
 
-Cada dibujo se pinta en Chromium (Playwright) con fondo transparente al doble de tamano y despues se le da el acabado
-de los splash: un borde de luz (rim light) del lado contrario a la luz principal y un resplandor suave (bloom) en las
-zonas mas claras. El resultado queda en game/web/site/img/<nombre>.webp.
-
-Uso:
-  python3 tools/arte_render.py                  # todos
-  python3 tools/arte_render.py warrior mage     # solo esos
-  python3 tools/arte_render.py --vista warrior  # ademas una vista sobre cielo en /tmp para revisar
-
-Necesita un servidor estatico sobre game/web (por ejemplo python3 -m http.server 8096 --bind 127.0.0.1) o el del juego;
-la URL base se cambia con REMAO_ARTE_URL.
+Uso:  python3 tools/arte_render.py
 """
-import asyncio
-import io
-import os
+import json
 import pathlib
-import sys
 
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / 'game' / 'web' / 'site' / 'img'
-URL = os.environ.get('REMAO_ARTE_URL', 'http://127.0.0.1:8096/site/index.html')
-
-# nombre -> (modulo, expresion JS que devuelve el svg, ancho, alto)
-DIBUJOS = {k: ('personajes.js', f"m.personaje('{k}')", 600, 960)
-           for k in ('warrior', 'hunter', 'mage', 'priest', 'spellsword', 'fighter')}
-# los fondos: (modulo, expresion, ancho, alto, escala) sin acabado de personaje
-FONDOS = {
-    'portada_dia': ('escenas.js', "m.fondoPortada('dia')", 1920, 1080),
-    'portada_noche': ('escenas.js', "m.fondoPortada('noche')", 1920, 1080),
-    'interior_dia': ('escenas.js', "m.fondoInterior('dia')", 1920, 520),
-    'interior_noche': ('escenas.js', "m.fondoInterior('noche')", 1920, 520),
-}
-DIBUJOS.update(FONDOS)
 
 
-def acabado(im: Image.Image) -> Image.Image:
-    """Rim light y bloom sobre un RGBA con fondo transparente."""
-    im = im.convert('RGBA')
-    a = im.getchannel('A')
-    # contorno exterior: el alfa dilatado menos el propio, en marron oscuro (linea gruesa afuera, finas adentro)
-    duro = a.point(lambda v: 255 if v > 90 else 0)
-    contorno = ImageChops.subtract(duro.filter(ImageFilter.MaxFilter(5)), duro).filter(ImageFilter.GaussianBlur(0.6))
-    tinta = Image.new('RGBA', im.size, (74, 44, 40, 0))
-    tinta.putalpha(contorno.point(lambda v: int(v * 0.9)))
-    im = Image.alpha_composite(tinta, im)
-    a = im.getchannel('A')
-    # borde de luz: lo que queda del alfa al correrlo hacia abajo-izquierda (la luz principal viene de arriba-izquierda,
-    # el contraluz ilumina el borde derecho y superior)
-    corrido = ImageChops.offset(a, -5, 4)
-    borde = ImageChops.subtract(a, corrido).filter(ImageFilter.GaussianBlur(2.2))
-    luz = Image.new('RGBA', im.size, (236, 248, 255, 0))
-    luz.putalpha(borde.point(lambda v: int(v * 0.55)))
-    im = Image.alpha_composite(im, luz)
-    # bloom: las zonas claras, desenfocadas, sumadas en modo pantalla y recortadas al dibujo
-    rgb = im.convert('RGB')
-    claro = rgb.point(lambda v: max(0, (v - 200) * 4)).filter(ImageFilter.GaussianBlur(14))
-    pantalla = ImageChops.screen(rgb, claro.point(lambda v: int(v * 0.35)))
-    out = Image.merge('RGBA', (*pantalla.split(), a))
-    # gradacion de color: sombras un poco mas frias y luces un poco mas calidas, y un grano finisimo de pintura
-    import numpy as np
-    px = np.asarray(out, dtype=np.float32)
-    rgb = px[..., :3] / 255.0
-    lum = (rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32))[..., None]
-    rgb += (1 - lum) ** 2 * np.array([-0.02, -0.012, 0.035], dtype=np.float32)
-    rgb += lum ** 3 * np.array([0.025, 0.012, -0.02], dtype=np.float32)
-    rgb += (np.random.default_rng(7).standard_normal(rgb.shape[:2])[..., None] * 0.008).astype(np.float32)
-    px[..., :3] = np.clip(rgb, 0, 1) * 255
-    out = Image.fromarray(px.astype(np.uint8), 'RGBA')
-    a = out.getchannel('A')
-    # sin bruma en los bordes: el alfa muy bajo se borra y se desvanece cerca del marco (los halos desenfocados que
-    # tocan el borde dejaban un rectangulo visible sobre fondos lisos)
-    a = a.point(lambda v: 0 if v < 10 else v)
-    marco = Image.new('L', im.size, 0)
-    m = 24
-    marco.paste(255, (m, m, im.size[0] - m, im.size[1] - m))
-    marco = marco.filter(ImageFilter.GaussianBlur(m / 2))
-    a = ImageChops.multiply(a, marco)
-    out.putalpha(a)
-    return out
-
-
-async def renderizar(nombres, vista=False):
-    from playwright.async_api import async_playwright
+# arte_generado/<pieza>.png -> game/web/site/img/*.webp. Las clases traen fondo (son splash completos): la figura va
+# a 900 de ancho y el retrato sale del recuadro de la cara de tools/arte_recortes.json (x, y, lado en fraccion de la
+# imagen); sin recuadro, un cuadrado arriba al centro.
+def procesar_generado():
+    gen = RAIZ / 'arte_generado'
+    rec = json.loads((RAIZ / 'tools' / 'arte_recortes.json').read_text()) if (RAIZ / 'tools' / 'arte_recortes.json').exists() else {}
     SALIDA.mkdir(parents=True, exist_ok=True)
-    async with async_playwright() as p:
-        b = await p.chromium.launch()
-        for n in nombres:
-            mod, expr, w, h = DIBUJOS[n]
-            fondo = n in FONDOS
-            pg = await b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1 if fondo else 2)
-            await pg.goto(URL)
-            await pg.evaluate(f"""async () => {{ const m = await import('/site/arte/{mod}?v=' + Date.now());
-              document.head.innerHTML = '<style>html,body{{margin:0;background:transparent}} svg{{display:block;width:{w}px;height:{h}px}}</style>';
-              document.body.innerHTML = {expr}; }}""")
-            await pg.wait_for_timeout(200)
-            png = await pg.screenshot(omit_background=True)
-            await pg.close()
-            im = Image.open(io.BytesIO(png))
-            if fondo:
-                im = im.convert('RGB')
-                im.save(SALIDA / f'{n}.webp', 'WEBP', quality=84, method=6)
-                print(n, im.size, (SALIDA / f'{n}.webp').stat().st_size // 1024, 'KB')
-                if vista:
-                    im.save(f'/tmp/claude-0/cap/vista_{n}.png')
-                continue
-            im = acabado(im)
-            # la figura a 1,5x (900 x 1440) y el retrato de la cara (para pestanas, rankings y la cuenta)
-            im.resize((im.size[0] * 3 // 4, im.size[1] * 3 // 4), Image.LANCZOS).save(SALIDA / f'{n}.webp', 'WEBP', quality=88, method=6)
-            cara = im.crop((150 * 2, (60 + 96) * 2, 450 * 2, (60 + 396) * 2)).resize((320, 320), Image.LANCZOS)
-            cara.save(SALIDA / f'retrato_{n}.webp', 'WEBP', quality=88, method=6)
-            print(n, im.size, (SALIDA / f'{n}.webp').stat().st_size // 1024, 'KB')
-            if vista:
-                fondo = Image.new('RGBA', im.size, (0, 0, 0, 255))
-                for y in range(im.size[1]):
-                    t = y / im.size[1]
-                    fondo.paste((int(110 + 120 * t), int(190 + 50 * t), 255, 255), (0, y, im.size[0], y + 1))
-                Image.alpha_composite(fondo, im).convert('RGB').save(f'/tmp/claude-0/cap/vista_{n}.png')
-        await b.close()
+
+    def guardar(im, nombre, ancho, q=86):
+        im = im.convert('RGB')
+        if im.size[0] > ancho:
+            im = im.resize((ancho, round(im.size[1] * ancho / im.size[0])), Image.LANCZOS)
+        im.save(SALIDA / f'{nombre}.webp', 'WEBP', quality=q, method=6)
+        print(nombre, im.size, (SALIDA / f'{nombre}.webp').stat().st_size // 1024, 'KB')
+        return im
+
+    def noche(im):
+        # una version nocturna a partir del dia: mas oscuro, azul y con el contraste de las luces conservado
+        import numpy as np
+        px = np.asarray(im.convert('RGB'), dtype=np.float32) / 255
+        lum = px @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        px = px * 0.42 + lum[..., None] ** 2 * 0.25
+        px = px * np.array([0.78, 0.82, 1.25], dtype=np.float32)
+        return Image.fromarray((np.clip(px, 0, 1) * 255).astype('uint8'))
+
+    for f in sorted(gen.glob('*.png')):
+        n = f.stem
+        if n == 'referencia' or '.v' in n:
+            continue
+        im = Image.open(f)
+        if n == 'portada':
+            guardar(im, 'portada_dia', 2400, 84)
+            if not (gen / 'portada_noche.png').exists():
+                guardar(noche(im), 'portada_noche', 2400, 84)
+        elif n == 'portada_noche':
+            guardar(im, 'portada_noche', 2400, 84)
+        elif n == 'interior':
+            guardar(im, 'interior_dia', 2400, 84)
+            if not (gen / 'interior_noche.png').exists():
+                guardar(noche(im), 'interior_noche', 2400, 84)
+        elif n == 'interior_noche':
+            guardar(im, 'interior_noche', 2400, 84)
+        elif n.startswith('clase_'):
+            k = n[6:]
+            fig = guardar(im, k, 1000, 86)
+            x, y, lado = rec.get(k, (0.32, 0.06, 0.36))
+            W, H = fig.size
+            cara = fig.crop((round(x * W), round(y * H), round((x + lado) * W), round(y * H + lado * W))).resize((320, 320), Image.LANCZOS)
+            cara.save(SALIDA / f'retrato_{k}.webp', 'WEBP', quality=88, method=6)
 
 
 if __name__ == '__main__':
-    args = [x for x in sys.argv[1:] if not x.startswith('--')]
-    asyncio.run(renderizar(args or list(DIBUJOS), vista='--vista' in sys.argv))
+    procesar_generado()

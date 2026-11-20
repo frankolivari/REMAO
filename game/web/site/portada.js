@@ -1,7 +1,7 @@
 // La portada: el arte de pantalla completa con tres personajes y petalos que caen, la presentacion de las clases
 // (figura grande + retratos), el mundo (rasgos alrededor de un personaje), la semana de eventos (/api/site/eventos)
 // con los duenos de las ciudades, el salon de la fama (/api/site/ranking) y las ultimas noticias.
-// Las imagenes salen de img/*.webp (tools/arte_render.py las pinta desde arte/*.js).
+// Las imagenes salen de img/*.webp (arte generado con IA, ver tools/generar_arte.py y tools/arte_render.py).
 import { $, $$, api, fmt, esc, resumenMd, yo, busto, figura, retrato, ALAS } from './site.js';
 
 // ------------------------------------------------------------------ el hero
@@ -40,7 +40,7 @@ function verClase(k, foco) {
   const [, nombre, lema, texto, datos, c, ct] = CLASES.find((x) => x[0] === k);
   const panel = $('#clases-panel');
   panel.style.setProperty('--c', c); panel.style.setProperty('--c-texto', ct);
-  $('#escenario').innerHTML = `<img class="entra" src="${figura(k)}" alt="The ${nombre}, with full armour and weapon" width="900" height="1440">`;
+  $('#escenario').innerHTML = `<img class="entra" src="${figura(k)}" alt="The ${nombre}, with full armour and weapon" width="896" height="1200">`;
   $('#ficha-clase').innerHTML = `<h3>${nombre}</h3><p class="lema">${lema}</p><p>${texto}</p>
     <dl class="datos-clase">${datos.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
   $$('.retrato').forEach((b) => { const si = b.dataset.k === k; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
@@ -126,7 +126,3 @@ const CASTILLO = '<svg class="i" viewBox="0 0 24 24"><path d="M4 21V10h3v2h2v-2h
     }).join('') : '<li class="vacio-caja">No news yet. Game Masters post them from the CMS.</li>';
   } catch (e) { caja.innerHTML = '<li class="vacio-caja">The news could not be loaded.</li>'; }
 })();
-
-// ------------------------------------------------------------------ la banda final: los seis juntos
-const ELENCO = [['hunter', 0, 1], ['fighter', 15, 2], ['warrior', 30, 4], ['priest', 46, 3], ['mage', 61, 2], ['spellsword', 76, 1]];
-$('#elenco').innerHTML = ELENCO.map(([k, x, z]) => `<img src="${figura(k)}" alt="" width="900" height="1440" loading="lazy" style="left:${x}%;z-index:${z}">`).join('');
