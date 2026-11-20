@@ -497,6 +497,8 @@ def contadores(c, p, q):
             nombre = re.sub(r'^\d+\.\s*', '', m.group(1)).strip()
             nombre = re.sub(r'^(Defeat|Kill|Beat|Collect|Obtain)\s+(the\s+)?', '', nombre, flags=re.I).strip().lower()
             item = int(m.group(2))
+            if clave == 'texto_orig' and cant and item not in cant:
+                continue                  # el original es de otra mision (2422-2436): manda el reescrito
             cant.setdefault(item, int(m.group(3)))
             nombres.setdefault(item, []).append(nombre)
     out = []
@@ -508,8 +510,21 @@ def contadores(c, p, q):
     return out
 
 
+def _singular(t):
+    """El singular en ingles de un nombre de monstruo en plural ('Grudge Swordsmen', 'Hammer Octopuses',
+    'Wandering Conches', 'Fireflies', 'Wolves'): solo la ultima palabra."""
+    import re as _re
+    t = _re.sub(r'^(the|a|an)\s+', '', t)
+    for viejo, nuevo in (('men', 'man'), ('ies', 'y'), ('ves', 'f'), ('ches', 'ch'), ('shes', 'sh'), ('sses', 'ss'),
+                         ('xes', 'x'), ('uses', 'us'), ('oes', 'o'), ('s', '')):
+        if t.endswith(viejo) and not t.endswith('ss'):
+            return t[:-len(viejo)] + nuevo
+    return t
+
+
 def nombre_coincide(a, b):
-    """'slarm' ~ 'Slarm', 'water elf' ~ 'Water Elf', 'lily' ~ 'Lily'."""
+    """'slarm' ~ 'Slarm', 'water elf' ~ 'Water Elf', 'lily' ~ 'Lily', 'grudge swordsmen' ~ 'Grudge Swordsman',
+    'hammer octopuses' ~ 'Hammer Octopus', 'wolves' ~ 'Wolf'; mayusculas, guiones y 'the' no cuentan."""
     a, b = a.lower().strip(), b.lower().strip()
     if a == b:
         return True
@@ -518,7 +533,9 @@ def nombre_coincide(a, b):
             return True
         if x.endswith('ves') and x[:-3] + 'f' == y:
             return True
-    return False
+    a, b = (' '.join(t.replace('-', ' ').split()) for t in (a, b))
+    a, b = (t[4:] if t.startswith('the ') else t for t in (a, b))
+    return a == b or _singular(a) == b or a == _singular(b)
 
 
 def pares(a):

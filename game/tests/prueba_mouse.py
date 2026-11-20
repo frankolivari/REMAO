@@ -28,11 +28,14 @@ async def pos(pag):
 
 async def en_pantalla(pag, cond):
     """Coordenadas de pantalla (centro de su caja) de la entidad mas cercana que cumple cond."""
+    # solo las que se ven: el punto tiene que caer en el mapa (el lienzo) y no debajo de una ventana o del seguimiento
     return await pag.evaluate(f'''() => {{ const c = __escena.cam, yo = E.ents.get(E.yo);
       const l = [...E.ents.values()].filter(e => !e.muerto && e.caja && ({cond}))
         .sort((a, b) => Math.hypot(a.x - yo.x, a.y - yo.y) - Math.hypot(b.x - yo.x, b.y - yo.y));
-      if (!l.length) return null; const k = l[0].caja;
-      return [(k.x0 + k.x1) / 2 - c.x, (k.y0 + k.y1) / 2 - c.y, l[0].id, l[0].nombre]; }}''')
+      for (const e of l) {{ const k = e.caja, x = (k.x0 + k.x1) / 2 - c.x, y = (k.y0 + k.y1) / 2 - c.y;
+        const el = document.elementFromPoint(x, y);
+        if (el && el.id === 'lienzo') return [x, y, e.id, e.nombre]; }}
+      return null; }}''')
 
 
 async def main(url):
@@ -77,37 +80,51 @@ async def main(url):
         await pag.wait_for_timeout(1500)
         await pag.wait_for_function('!E.cargando', timeout=60000)
         await pag.wait_for_timeout(1500)
-        m = None
-        for _ in range(3):                    # los monstruos caminan: si el clic no lo toco, otra vez
-            m = await en_pantalla(pag, "e.tipo === 'monstruo'")
-            if m:
-                await pag.mouse.click(m[0], m[1])
-                await pag.wait_for_timeout(300)
-                if await pag.evaluate(f'() => E.objetivo === {m[2]}'):
+        m, av = None, []
+        for intento in range(3):              # los monstruos caminan y otros jugadores / monstruos se los llevan:
+            m = None                          # si el clic no lo toco o el objetivo se fue, otro
+            for _ in range(3):
+                m = await en_pantalla(pag, "e.tipo === 'monstruo'")
+                if m:
+                    await pag.mouse.click(m[0], m[1])
+                    await pag.wait_for_timeout(300)
+                    if await pag.evaluate(f'() => E.objetivo === {m[2]}'):
+                        break
+            for _ in range(30):
+                await pag.wait_for_timeout(500)
+                av = await pag.evaluate('() => (E.avisos || []).map(a => a.texto)')
+                if any('EXP' in t or 'experience' in t for t in av):
                     break
-        for _ in range(30):
-            await pag.wait_for_timeout(500)
-            av = await pag.evaluate('() => (E.avisos || []).map(a => a.texto)')
+                if _ > 6 and not await pag.evaluate('() => E.objetivo && E.ents.has(E.objetivo)'):
+                    break                     # se perdio el objetivo: otro intento
             if any('EXP' in t or 'experience' in t for t in av):
                 break
         ok(m and any('EXP' in t or 'experience' in t for t in av), f"clic en un monstruo: lo ataca hasta matarlo ({m and m[3]})")
 
-        m = await en_pantalla(pag, "e.tipo === 'monstruo'")
-        if m:
-            await pag.mouse.click(m[0], m[1])
-            await pag.wait_for_timeout(300)
-        await pag.click('.m-atajo >> nth=0')
-        for _ in range(16):                   # camina hasta quedar a tiro y la lanza
-            await pag.wait_for_timeout(500)
+        for intento in range(3):              # Mighty Slash sobre un objetivo (con el clic o, si no, Tab)
+            m = await en_pantalla(pag, "e.tipo === 'monstruo'")
+            if m:
+                await pag.mouse.click(m[0], m[1])
+                await pag.wait_for_timeout(300)
+            if not await pag.evaluate('() => E.objetivo && E.ents.has(E.objetivo)'):
+                await pag.keyboard.press('Tab')
+                await pag.wait_for_timeout(100)
+            await pag.click('.m-atajo >> nth=0')
+            for _ in range(16):               # camina hasta quedar a tiro y la lanza
+                await pag.wait_for_timeout(500)
+                if await pag.evaluate('() => !!E.cds[1001]'):
+                    break
             if await pag.evaluate('() => !!E.cds[1001]'):
                 break
         ok(await pag.evaluate('() => !!E.cds[1001]'),
            f"clic en la barra: Mighty Slash se lanza ({await pag.evaluate('() => (E.avisos || []).slice(-2).map(a => a.texto)')})")
 
         await pag.mouse.move(640, 150)
+        await pag.evaluate('() => { E.objetivo = null; }')
         await pag.keyboard.press('Tab')
-        await pag.wait_for_timeout(300)
-        t = await pag.evaluate('() => E.objetivo')
+        # el elegido puede morir enseguida (el ataque sigue): vale que Tab haya elegido uno en los primeros 300 ms
+        t = await pag.evaluate('''() => new Promise((ok) => { const t0 = performance.now(); const f = () => {
+            if (E.objetivo) return ok(E.objetivo); if (performance.now() - t0 > 300) return ok(null); setTimeout(f, 10); }; f(); })''')
         n = await pag.evaluate('''() => { const yo = E.ents.get(E.yo); return [...E.ents.values()].filter(e => e.tipo === 'monstruo' && !e.muerto).map(e => Math.round(Math.hypot(e.x - yo.x, e.y - yo.y))).sort((a, b) => a - b).slice(0, 5); }''')
         ok(t, f'Tab elige el monstruo mas cercano (distancias: {n})')
 
