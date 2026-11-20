@@ -158,7 +158,7 @@ def _cuenta(cms, metodo, ruta, d, usuario):
     pt = cms.mundo.partidas
     if ruta == '/api/cuenta' and metodo == 'GET':
         clases = {x['id']: x['nombre'] for x in cms.c.clases()}
-        pjs = [{'nombre': p['nombre'], 'nivel': p.get('nivel'), 'clase': clases.get(p.get('clase'), ''),
+        pjs = [{'nombre': p['nombre'], 'nivel': p.get('nivel'), 'clase': clases.get(p.get('clase'), ''), 'clase_id': p.get('clase', 0),
                 'mapa': (cms.c.mapa(p.get('mapa')) or {}).get('nombre') if p.get('mapa') else ''} for p in pt.lista(usuario)]
         return 200, {'usuario': usuario, 'gm': cms.es_gm(usuario), 'ag': pt.ag(usuario), 'bonus': pt.bonus(usuario), 'personajes': pjs}
     if ruta == '/api/cuenta/clave' and metodo == 'POST':

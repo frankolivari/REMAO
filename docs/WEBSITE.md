@@ -8,7 +8,7 @@ The game server also serves the public website:
 
 | Path | Page |
 |---|---|
-| `/` | Landing page: the sky with parallax clouds, floating islands and hanging cloud signs, features, live numbers, the battle calendar (next Holy Battlefield, city wars with the guild that holds each city, True or False; `/api/site/eventos`), latest news |
+| `/` | Landing page: the hero (a floating island with a warrior, a priest and a mage, their pets and the section links as hanging cloud signs), the six classes with a portrait selector, the world, the week of scheduled battles as a day grid (Holy Battlefield, city wars, True or False; `/api/site/eventos`) with the guild that holds each city, a Hall of Fame preview and the latest news |
 | `/news` | All news posts (written in the [CMS](CMS.md), Markdown) |
 | `/rankings` | Top characters by level, wealth and achievements, and top guilds |
 | `/database` | Search every item, monster and map; item pages show attributes and where to get it (Item Mall, NPC shops, monsters); monster pages show stats, drops and maps |
@@ -18,25 +18,33 @@ The game server also serves the public website:
 
 ## Design
 
-The design follows the same line as the RE:AO website: minimal, two inks that swap between light and dark (white and an
-almost-black grey), Poppins, pill buttons and generous spacing. On top of that it is decorated in the cartoony style of
-Angels Online: a sky with clouds in three parallax depths (they follow the scroll and, slightly, the mouse), a sun by day and
-a moon with twinkling stars by night, floating islands, and the section links as cloud signs hanging from ropes that
-sway. Grey bands get a cloud edge.
+The site is drawn like an illustrated storybook of the Angels Online sky at dawn. The characters carry it:
+**six original chibi angels, one per starting class** (Warrior, Hunter, Mage, Priest, Spellsword, Fighter), plus three
+pets (a winged cloud puff, a star bunny and a baby dragon) and floating islands with a small temple. They appear in the
+hero, in the class selector (big figure plus round portraits), in the Hall of Fame and the account page (each character
+gets the portrait of its base class), at the top of every inner page and in the closing banner.
 
-All the art is original SVG drawn in code; **the website ships no asset from the game client**. Item icons on the
-database pages are served by the game server from your local resource store, like the game itself.
+- **Type**: Marcellus (classical, like the inscriptions on a temple of the gods) for titles, M PLUS Rounded 1c for text.
+- **Colour**: indigo ink `#2f2a55` (the same line as the drawings), halo gold `#f4c24e`, dawn rose, lilac and sky blue.
+  The dark theme turns the sky into a night with stars and a moon.
+- **Ink line**: buttons, tabs, portraits and the search field share the characters' ink outline and a short drop,
+  like stickers, so the interface and the art read as one.
+- **Motion**: one orchestrated moment (the three heroes drop onto the island in turn), then only gentle idling: wings
+  flap, the priest levitates, the signs sway, clouds drift with parallax. Everything stops with `prefers-reduced-motion`.
 
-Motion respects `prefers-reduced-motion`, and the theme follows the system unless the visitor picks one with the
-moon button.
+All the art is original SVG drawn in code (`arte.js`); **the website ships no asset from the game client**. Item icons
+on the database pages are served by the game server from your local resource store, like the game itself.
+
+The theme follows the system unless the visitor picks one with the moon button.
 
 ## Files
 
 ```
 game/web/site/
-  site.css       design tokens (light + dark), components, sky, signs
-  site.js        header, footer, theme, parallax, reveal-on-scroll, session helpers, tiny Markdown
-  portada.js     the landing page sky and live data
+  arte.js        the art: angel(class), portrait crops, pets, the floating island, the cloud edge
+  site.css       design tokens (light + dark), components, sky, signs, class stage, week grid
+  site.js        header, footer, theme, parallax, inner-page skies, class portraits, session helpers, tiny Markdown
+  portada.js     the landing page: hero scene, class selector, world, week grid, Hall of Fame, news
   index.html  news.html  rankings.html  database.html  account.html
 ```
 

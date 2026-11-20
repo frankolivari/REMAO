@@ -6,12 +6,12 @@
 <title>Account · REMAO</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/site/site.css">
 <script type="module" src="/site/site.js"></script>
 <script type="module">
-  import { $, api, esc, fmt, ponerToken, token, NUBE } from '/site/site.js';
-  $('#nubes').innerHTML = `<div style="position:absolute;left:6%;top:22%">${NUBE(210, 'flota')}</div><div style="position:absolute;right:5%;top:44%">${NUBE(200, 'flota lenta')}</div>`;
+  import { $, api, esc, fmt, ponerToken, token, busto } from '/site/site.js';
   let crear = location.hash === '#register';
 
   function formulario(msg = '') {
@@ -40,9 +40,9 @@
     const d = await api('/api/cuenta');
     $('#titulo').textContent = d.usuario;
     $('#caja').innerHTML = `
-      <div class="fila-cabeza cabeza" style="margin-bottom:24px"><div><p class="sup">Account</p><h2 style="margin:6px 0 0">Your characters</h2></div>
+      <div class="fila-cabeza cabeza" style="margin-bottom:24px"><div><h2 style="margin:6px 0 0">Your characters</h2></div>
         <div class="saldo"><span>Angel Gold <b>${fmt(d.ag)}</b></span><span>Bonus <b>${fmt(d.bonus)}</b></span></div></div>
-      <div class="pjs">${d.personajes.length ? d.personajes.map((p) => `<div class="pj"><b>${esc(p.nombre)}</b><small>Level ${p.nivel} ${esc(p.clase)}${p.mapa ? ' · ' + esc(p.mapa) : ''}</small></div>`).join('')
+      <div class="pjs">${d.personajes.length ? d.personajes.map((p) => `<div class="pj">${busto(p.clase_id)}<div><b>${esc(p.nombre)}</b><small>Level ${p.nivel} ${esc(p.clase)}${p.mapa ? `, in ${esc(p.mapa)}` : ''}</small></div></div>`).join('')
         : '<div class="vacio-caja" style="grid-column:1/-1">No characters yet: create one when you enter the game.</div>'}</div>
       <p style="margin:26px 0 60px;display:flex;gap:10px;flex-wrap:wrap">
         <a class="boton primario grande" href="/play">Play</a>
@@ -70,8 +70,8 @@
 <a class="saltar" href="#contenido">Skip to content</a>
 <header class="cabecera" id="cabecera"></header>
 <main id="contenido">
-  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
-    <p class="sup">REMAO</p><h1 id="titulo">Account</h1></section>
+  <section class="cielo-chico" data-angel="hunter" data-mascota="estrella"><div class="contenedor">
+    <h1 id="titulo">Account</h1></div></section>
   <section class="seccion" style="padding-top:50px"><div class="contenedor" id="caja"></div></section>
 </main>
 <footer class="pie" id="pie"></footer>

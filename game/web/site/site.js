@@ -1,6 +1,8 @@
 // Lo comun del sitio: la cabecera y el pie (se arman aca para no repetirlos en cada pagina), el tema claro / oscuro,
-// las animaciones al bajar (.rev), el parallax del cielo (data-prof = cuanto se mueve cada capa), la sesion
-// (token en localStorage, el mismo que usa el juego para entrar directo) y un markdown chiquito para las noticias.
+// el parallax del cielo (data-prof = cuanto se mueve cada capa), el cielo de las paginas interiores con su personaje,
+// la sesion (token en localStorage, el mismo que usa el juego para entrar directo) y un markdown chiquito para las
+// noticias. El arte (personajes, mascotas, islas) esta en arte.js.
+import { angel, mascota, MAR_NUBES } from './arte.js';
 document.documentElement.classList.add('js');
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -38,7 +40,7 @@ function aplicarTema(t) { document.documentElement.dataset.tema = t; }
 if (leer('remao_tema')) aplicarTema(leer('remao_tema'));
 
 // ------------------------------------------------------------------ arte (SVG propio)
-export const ALAS = `<svg viewBox="0 0 68 48" aria-hidden="true"><g fill="currentColor">
+export const ALAS = `<svg viewBox="0 0 68 48" aria-hidden="true"><g fill="currentColor" stroke="#2f2a55" stroke-width="2.2" stroke-linejoin="round">
   <path d="M33 30c-6-12-17-20-31-22 4 5 6 9 6 13-3 0-5 0-7-1 4 6 10 9 17 10-3 1-6 1-9 0 6 5 14 6 24 0z"/>
   <path d="M35 30c6-12 17-20 31-22-4 5-6 9-6 13 3 0 5 0 7-1-4 6-10 9-17 10 3 1 6 1 9 0-6 5-14 6-24 0z"/>
   <circle cx="34" cy="34" r="5"/></g></svg>`;
@@ -60,7 +62,7 @@ async function cabecera() {
   if (!c) return;
   const aqui = location.pathname.replace(/\/$/, '') || '/';
   c.innerHTML = `<div class="contenedor cabecera-fila">
-    <a class="marca" href="/">${ALAS}<span>REMAO</span></a>
+    <a class="marca" href="/" aria-label="REMAO home">${ALAS}<span>REMAO</span></a>
     <nav class="nav" id="nav">${PAGINAS.map(([h, n]) => `<a href="${h}"${h === aqui ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
     <div class="acciones-cab">
       <span class="chip" id="chip-estado" title="Players online"><span class="punto off"></span><span>…</span></span>
@@ -89,7 +91,7 @@ async function cabecera() {
 function pie() {
   const p = $('#pie');
   if (!p) return;
-  p.innerHTML = `<div class="contenedor">
+  p.innerHTML = `${mascota('pompon')}<div class="contenedor">
     <div class="pie-fila">
       <a class="marca" href="/">${ALAS}<span>REMAO</span></a>
       <nav>${PAGINAS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}<a href="/account">Account</a><a href="/play">Play</a></nav>
@@ -99,12 +101,21 @@ function pie() {
   </div>`;
 }
 
-// ------------------------------------------------------------------ animaciones
-function revelar() {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.rev').forEach((x) => io.observe(x));
+// ------------------------------------------------------------------ personajes
+// la clase base de cada clase (las avanzadas se dibujan como su clase de origen) y su dibujo
+const BASE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 1, 6: 1, 7: 2, 8: 2, 9: 3, 10: 3, 11: 4, 12: 4, 13: 13, 14: 13, 15: 13, 16: 16, 17: 16, 18: 16 };
+const DIBUJO = { 1: 'warrior', 2: 'hunter', 3: 'mage', 4: 'priest', 13: 'spellsword', 16: 'fighter' };
+export const dibujoDeClase = (id) => DIBUJO[BASE[id]] || 'warrior';
+export const busto = (id) => `<span class="busto">${angel(dibujoDeClase(id), { recorte: 'cara', etiqueta: '' })}</span>`;
+
+// el cielo bajito de las paginas interiores: nubes, un personaje (data-angel) y una mascota (data-mascota)
+function cieloChico() {
+  const c = $('.cielo-chico');
+  if (!c) return;
+  if (c.dataset.angel) c.insertAdjacentHTML('beforeend', angel(c.dataset.angel, { etiqueta: '' }));
+  if (c.dataset.mascota) c.insertAdjacentHTML('beforeend', mascota(c.dataset.mascota, { clase: 'flota' }));
+  c.insertAdjacentHTML('beforeend', `<div class="mar-nubes">${MAR_NUBES}</div>`);
 }
-export function revelarNuevos(raiz) { $$('.rev:not(.vis)', raiz).forEach((x) => x.classList.add('vis')); }
 
 // parallax: cada .capa[data-prof] se corre con el scroll (y un poco con el mouse) segun su profundidad
 function parallax() {
@@ -159,4 +170,4 @@ export const resumenMd = (md, n = 220) => {
 };
 
 // los modulos corren con el documento ya armado
-cabecera(); pie(); revelar(); parallax();
+cabecera(); pie(); cieloChico(); parallax();

@@ -6,12 +6,12 @@
 <title>Rankings · REMAO</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/site/site.css">
 <script type="module" src="/site/site.js"></script>
 <script type="module">
-  import { $, $$, api, esc, fmt, NUBE } from '/site/site.js';
-  $('#nubes').innerHTML = `<div style="position:absolute;left:8%;top:24%">${NUBE(200, 'flota')}</div><div style="position:absolute;right:4%;top:40%">${NUBE(240, 'flota lenta')}</div>`;
+  import { $, $$, api, esc, fmt, busto } from '/site/site.js';
   const TIPOS = { nivel: ['Level', 'Character', 'Class', 'Level'], riqueza: ['Wealth', 'Character', 'Class', 'Gold'],
     logros: ['Achievements', 'Character', 'Class', 'Achievements'], gremios: ['Guilds', 'Guild', 'Leader', 'Members'],
     dota: ['DotA', 'Character', 'Class', 'Wins · win rate · kills'] };
@@ -26,7 +26,7 @@
       const fila = (x, i) => tipo === 'gremios'
         ? `<td class="pos">${medalla(i)}</td><td><img class="emblema" alt="" loading="lazy" onerror="this.remove()"
             src="${x.logo ? `/api/ui/icono/${800 + x.logo}/normal.png` : `/api/gremio/logo/${x.id}.png?v=${x.logo_v || 0}`}"> ${esc(x.nombre)} <span class="tenue chico">Lv ${x.nivel}</span></td><td>${esc(x.lider || '—')}</td><td class="der num">${fmt(x.miembros)}</td>`
-        : `<td class="pos">${medalla(i)}</td><td><b>${esc(x.nombre)}</b></td><td>${esc(x.clase_nombre || '')}</td>
+        : `<td class="pos">${medalla(i)}</td><td><span class="quien">${busto(x.clase)}<b>${esc(x.nombre)}</b></span></td><td>${esc(x.clase_nombre || '')}</td>
            <td class="der num">${tipo === 'riqueza' ? fmt(x.oro) : tipo === 'logros' ? fmt(x.logros)
              : tipo === 'dota' ? `${fmt(x.dota_v)} <span class="tenue chico">· ${Math.round((100 * x.dota_v) / Math.max(1, x.dota_p))}% · ${fmt(x.dota_k)} kills</span>`
              : `${x.nivel} <span class="tenue chico">· ${fmt(x.exp)} exp</span>`}</td>`;
@@ -44,8 +44,8 @@
 <a class="saltar" href="#contenido">Skip to content</a>
 <header class="cabecera" id="cabecera"></header>
 <main id="contenido">
-  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
-    <p class="sup">Hall of fame</p><h1>Rankings</h1><p>The strongest, richest and most accomplished angels of this server.</p></section>
+  <section class="cielo-chico" data-angel="warrior" data-mascota="estrella"><div class="contenedor">
+    <h1>Rankings</h1><p>The strongest, richest and most accomplished angels of this server.</p></div></section>
   <section class="seccion" style="padding-top:50px"><div class="contenedor" style="text-align:center">
     <div class="pestanas" id="pestanas" role="tablist"></div>
     <table class="tabla" id="tabla" style="text-align:left"></table>

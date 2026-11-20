@@ -6,17 +6,17 @@
 <title>News · REMAO</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/site/site.css">
 <script type="module" src="/site/site.js"></script>
 <script type="module">
-  import { $, api, esc, fecha, markdown, NUBE } from '/site/site.js';
-  $('#nubes').innerHTML = `<div style="position:absolute;left:4%;top:30%">${NUBE(220, 'flota lenta')}</div><div style="position:absolute;right:6%;top:18%">${NUBE(180, 'flota')}</div>`;
+  import { $, api, esc, fecha, markdown } from '/site/site.js';
   const caja = $('#lista');
   try {
     const l = await api('/api/site/noticias?n=50');
     caja.innerHTML = l.length ? l.map((n) => `<article class="noticia-entera rev vis" id="n${n.id}">
-      <div class="meta tenue chico"><span class="etiqueta">${esc(n.etiqueta || 'News')}</span> · ${fecha(n.fecha)}${n.autor ? ' · ' + esc(n.autor) : ''}</div>
+      <div class="meta tenue chico"><span class="etiqueta">${esc(n.etiqueta || 'News')}</span><span>${fecha(n.fecha)}</span>${n.autor ? `<span>by ${esc(n.autor)}</span>` : ''}</div>
       <h2>${esc(n.titulo)}</h2><div class="md">${markdown(n.cuerpo)}</div></article>`).join('')
       : '<div class="vacio-caja">No news yet.</div>';
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
@@ -27,8 +27,8 @@
 <a class="saltar" href="#contenido">Skip to content</a>
 <header class="cabecera" id="cabecera"></header>
 <main id="contenido">
-  <section class="cielo-chico"><div class="capa" id="nubes" data-prof="0.2" style="position:absolute;inset:0"></div>
-    <p class="sup">REMAO</p><h1>News</h1><p>Updates, events and patch notes.</p></section>
+  <section class="cielo-chico" data-angel="priest" data-mascota="pompon"><div class="contenedor">
+    <h1>News</h1><p>Updates, events and patch notes.</p></div></section>
   <section class="seccion" style="padding-top:50px"><div class="contenedor" id="lista"></div></section>
 </main>
 <footer class="pie" id="pie"></footer>
