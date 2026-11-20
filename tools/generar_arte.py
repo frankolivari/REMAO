@@ -26,7 +26,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / 'arte_generado'
 API = 'https://generativelanguage.googleapis.com/v1beta'
 # en orden de preferencia; se usa el primero que la cuenta tenga
-MODELOS = ['gemini-3-pro-image', 'gemini-3-pro-image-preview', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image']
+MODELOS = ['gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview']
 
 ESTILO = (
     'Official key art illustration for the anime fantasy MMORPG Angels Online / Myth Angels Online, in the exact '
