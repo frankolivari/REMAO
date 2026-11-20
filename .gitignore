@@ -56,3 +56,7 @@ node_modules/
 export_ao/eventdef_mao.json
 game/tests/auditoria_*.json
 game/tests/recorrido_etapas.json
+
+# arte generado con IA (crudo) y la clave del servicio
+.clave_gemini
+arte_generado/
