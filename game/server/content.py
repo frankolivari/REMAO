@@ -367,10 +367,20 @@ class Contenido:
             return json.loads(r['datos']) if r else {}
         return self._c(('mapa_datos', int(i)), f)
 
+    def _de(self, mapa):
+        """El mapa del que sale la data de `mapa` (parches.PRESTADOS: el 69 usa la del 68) o el mismo."""
+        import parches
+        p = parches.prestado(self, mapa)
+        return p[0] if p else int(mapa)
+
     def spawns(self, mapa):
         import parches
         def f():
-            out = [self._json(d, 'datos') for d in self.q('select * from spawns where mapa=?', (int(mapa),))]
+            de = self._de(mapa)
+            out = [self._json(d, 'datos') for d in self.q('select * from spawns where mapa=?', (de,))]
+            if de != int(mapa):
+                for d in out:
+                    d['id'], d['mapa'] = parches.ID_PRESTADO + d['id'], int(mapa)
             for d in out:                     # el nombre corregido (traducciones.py): el del NPC o del monstruo
                 if d.get('nombre') and d.get('tipo') in ('npc', 'monstruo'):
                     d['nombre'] = _tr.campo('npc' if d['tipo'] == 'npc' else 'monstruo', d['ref'], 'nombre', d['nombre'])
@@ -385,7 +395,7 @@ class Contenido:
         def f():
             out = {}
             for r in self.q("select i, f from mpc_objetos where mapa=? and clase in ('generador','generador_npc')",
-                            (int(mapa),)):
+                            (self._de(mapa),)):
                 k = json.loads(r['f'] or '[]')
                 out[r['i']] = k[17] if len(k) > 17 else 0
             return out
@@ -397,7 +407,7 @@ class Contenido:
         las tres marcas TAG-棕 de la entrada)."""
         def f():
             out = {}
-            for r in self.q("select x, y, f from mpc_objetos where mapa=? and clase='marca'", (int(mapa),)):
+            for r in self.q("select x, y, f from mpc_objetos where mapa=? and clase='marca'", (self._de(mapa),)):
                 k = json.loads(r['f'] or '[]')
                 if len(k) > 4:
                     out.setdefault(k[4] >> 8, []).append((r['x'], r['y']))
@@ -405,8 +415,20 @@ class Contenido:
         return self._c(('ptsmarca', int(mapa)), f).get(int(tag), [])
 
     def portales(self, mapa):
-        return self._c(('por', int(mapa)), lambda: [self._json(d, 'condicion') for d in self.q(
-            'select * from portales where mapa=?', (int(mapa),))])
+        def f():
+            import parches
+            p = parches.prestado(self, mapa)
+            out = [self._json(d, 'condicion') for d in self.q('select * from portales where mapa=?', (p[0] if p else int(mapa),))]
+            if p:                             # las salidas del otro mapa llevan a la ciudad de este (TAG 2)
+                for d in out:
+                    d['mapa'] = int(mapa)
+                    if d.get('destino') in p[1]:
+                        d['destino'] = p[1][d['destino']]
+                        pt = self.punto(d['destino'], d.get('punto') or 2)
+                        if pt:
+                            d['dx'], d['dy'] = pt[0]
+            return out
+        return self._c(('por', int(mapa)), f)
 
     def grafo_portales(self):
         """{mapa: [(destino, x, y), ...]}: las salidas caminando (para el auto-tracking de NPC)."""
@@ -419,32 +441,34 @@ class Contenido:
 
     def punto(self, mapa, pid):
         return self._c(('punto', int(mapa), int(pid)), lambda: [(r['x'], r['y']) for r in self.q(
-            'select x, y from puntos where mapa=? and id=? order by k', (int(mapa), int(pid)))])
+            'select x, y from puntos where mapa=? and id=? order by k', (self._de(mapa), int(pid)))])
 
     def ruta_patrulla(self, mapa, rid):
         return self._c(('ruta', int(mapa), int(rid)), lambda: [(r['x'], r['y']) for r in self.q(
-            'select x, y from rutas where mapa=? and id=? order by k', (int(mapa), int(rid)))])
+            'select x, y from rutas where mapa=? and id=? order by k', (self._de(mapa), int(rid)))])
 
     def guion(self, mapa):
         def f():
-            r = self.q1('select xml from guiones where mapa=?', (int(mapa),))
+            r = self.q1('select xml from guiones where mapa=?', (self._de(mapa),))
             if not r:
                 return None
             import script
+            import parches
             try:
-                return script.Guion(r['xml'])
+                return script.Guion(parches.guion_xml(self, mapa, r['xml']))
             except Exception:
                 return None
         return self._c(('guion', int(mapa)), f)
 
     def eventos(self, mapa):
         def f():
-            r = self.q1('select xml from eventos where mapa=?', (int(mapa),))
+            r = self.q1('select xml from eventos where mapa=?', (self._de(mapa),))
             if not r:
                 return None
             import script
+            import parches
             try:
-                return script.Eventos(r['xml'])
+                return script.Eventos(parches.eventos_xml(self, mapa, r['xml']))
             except Exception:
                 return None
         return self._c(('eventos', int(mapa)), f)
@@ -460,7 +484,7 @@ class Contenido:
             # las marcas TAG-* tambien traen evento (Temple of Glory: la TAG-白 de 270,39 con el
             # 碰撞 que lleva al TAG 14 donde esta el Sun king)
             for r in self.q("select x, y, nombre, f, clase from mpc_objetos where mapa=? and clase in ('otro','casa','marca')",
-                            (int(mapa),)):
+                            (self._de(mapa),)):
                 k = json.loads(r['f'] or '[]')
                 e = k[6] if len(k) > 6 else 0
                 if e and e in ev.ev:

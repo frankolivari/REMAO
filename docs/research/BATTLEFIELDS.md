@@ -58,7 +58,7 @@ NPC factions (`monster.xml`/`sheet1.xml` DEFINE): 城戰防守方 = 101, 城戰�
 | 66 | Battlefield of Athens | map066 | music/27.ogg | 人數 1000, 副本入口 1, 所屬主城 1, 不懲罰 (no death penalty), 不可標記 (no markers) |
 | 67 | Battlefield of Glory City | map067 | 27.ogg | same, city 6 |
 | 68 | Battlefield of Moonlit Land | map068 | 27.ogg | same, city 17 |
-| 69 | Battlefield of Dark Palace | map069 | 27.ogg | same, city 44. **No guion, no events, no spawns (33 mpc objects only): not playable from data.** No sign-up NPC on map 44. |
+| 69 | Battlefield of Dark Palace | map069 | 27.ogg | same, city 44. **No guion, no events, no spawns (33 mpc objects only): not playable from data.** No sign-up NPC on map 44. REMAO `(h)`: its walkable tiles match map 68's at 98%, so it borrows 68's data (`parches.PRESTADOS`) and Lady Justice on 44 gets the city-war menu (`parches.INSCRIPCION`). |
 | 70–77 | Battlefield reserved map | map066 | 27.ogg | city 1. **guion/eventos byte-identical to 66** (exit to map 1, C65/C66 refer to 66/67). |
 
 `server/main_maps.xml`: 66 and 67 are on map server 1 (with 1, 6). Map 67 scripts = map 66 with map ids swapped (exit to map 6, C65 on 67). Map 68 is a different, older/prototype layout (TeamID checks instead of sign-up checks, a debug option, costs 350).

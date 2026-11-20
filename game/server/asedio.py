@@ -27,7 +27,7 @@ import content as _contenido
 
 log = logging.getLogger('asedio')
 
-CIUDAD = {66: 1, 67: 6, 68: 17}            # mapa de guerra -> ciudad (所屬主城)
+CIUDAD = {66: 1, 67: 6, 68: 17, 69: 44}    # mapa de guerra -> ciudad (所屬主城); el 69 con la data del 68 (parches.PRESTADOS)
 DEF, ATA, NEU, SIN = 3, 4, 999, -2
 NOMBRE_LADO = {DEF: 2721, ATA: 2720, NEU: 2722}
 BASE = {DEF: 102, ATA: 104, NEU: 101}
@@ -41,8 +41,9 @@ REGLAS = {
     'as_salida_s': 30,                      # (h) 2715: los atacantes se van a los N s
     # ---- la formacion defensiva y los muros (h: la data trae los NPC y la ventana, no donde ni cuanto cuestan)
     'as_formacion': True,                   # False: gana el lado con mas puntos (como antes)
-    'as_formacion_tag': {'66': 20, '67': 20, '68': 20},
-    'as_muros_tag': {'66': [41, 44, 50], '67': [41, 44, 50], '68': [41, 44, 47]},
+    'as_formacion_tag': {'66': 20, '67': 20, '68': 20, '69': 20},
+    'as_muros_tag': {'66': [41, 44, 50], '67': [41, 44, 50], '68': [41, 44, 47], '69': [41, 44, 47]},
+    'as_dark_palace': True,                 # (h) la guerra de Dark Palace (69): la data es la del 68 (parches.PRESTADOS)
     'as_sprite_formacion': 43337,           # 0 = el de la data (42502, que el cliente no tiene)
     'as_sprite_muro': 43357,                # 0 = el de la data (60127)
     'as_combate_min': 60,                   # 40796: el defensor gana si aguanta 60 minutos
@@ -65,7 +66,7 @@ for _k, _v in REGLAS.items():
 
 
 def es_mapa(mid):
-    return int(mid) in CIUDAD
+    return int(mid) in CIUDAD and (int(mid) != 69 or _contenido.REGLAS.get('as_dark_palace', True) is not False)
 
 
 def _pt(mundo):
@@ -329,7 +330,7 @@ def al_entrar(s):
 
 # ---- la formacion defensiva y los muros (h; ver el comienzo del archivo)
 def _k(mid):
-    return {66: 0, 67: 1, 68: 2}.get(int(mid), 0)
+    return {66: 0, 67: 1, 68: 2, 69: 3}.get(int(mid), 0)
 
 
 def tags_muros(c, mid):

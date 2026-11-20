@@ -194,7 +194,7 @@ day), then returns to the Battlefront Area. You can play again one hour later. P
 When a battlefield opens its sign-up or starts, a card appears at the top right with the time left and a **Go**
 button that walks you to Lady Justice.
 
-Wednesdays and Saturdays 20:00–22:00 in the Battlefields of Athens, Glory City and Moonlit Land. From 18:00 a guild
+Wednesdays and Saturdays 20:00–22:00 in the Battlefields of Athens, Glory City, Moonlit Land and Dark Palace. From 18:00 a guild
 officer signs the guild up as attacker with **Lady Justice** in the capital; the guild that owns the city defends. During
 the war, members enter from Lady Justice and appear at their side's base. Killing the other side's soldiers, guards,
 golems and training masters gives points to your side, and the Guardian / Watcher sell reinforcements for points and

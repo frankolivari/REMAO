@@ -52,6 +52,27 @@ CONTADORES = {299: {137}}
 
 ID_BASE = 9_000_000          # ids de las filas de spawns agregadas (lejos de los de content.db)
 
+# (h) Mapas sin data que toman la de otro con la misma forma. El Battlefield of Dark Palace (69, la guerra de ciudades
+# de Dark Palace, 44) trae en MAO solo el .mpc con el dibujo: sin guion, sin eventos, sin generadores, sin marcas
+# (docs/research/BATTLEFIELDS.md). Sus casillas caminables son el 98 % de las del Battlefield of Moonlit Land (68),
+# asi que toma del 68 los generadores (soldados, guardias, el Guardian / Watcher, la enfermeria), las marcas TAG, las
+# rutas, el guion y los eventos; las salidas y la vuelta van a Dark Palace (44) en vez de Moonlit Land (17).
+# {mapa: (de donde, {ciudad de alla: ciudad de aca}, regla que lo prende)}
+PRESTADOS = {69: (68, {17: 44}, 'as_dark_palace')}
+ID_PRESTADO = 8_000_000      # + el id de la fila de spawns del otro mapa
+
+
+def prestado(c, mid):
+    """(mapa del que sale la data, {ciudad: ciudad}) o None."""
+    p = PRESTADOS.get(int(mid))
+    if not p:
+        return None
+    try:
+        activo = c.regla(p[2]) if hasattr(c, 'regla') else True
+    except Exception:
+        activo = True
+    return (p[0], p[1]) if activo is None or activo else None
+
 
 def disparadores_servidor(c, mid):
     """(h) Monstruos fijos con guion del servidor (monster.xml AI >= 200, no 王) parados al lado de
@@ -135,3 +156,97 @@ def spawns(c, mid):
                     'datos': {'evento': s['evento'], 'grupo': s['grupo'], 'por_evento': True, 'una_vez': True,
                               'parche': True, 'tras_grupo': s.get('tras_grupo'), 'demora': s.get('demora')}})
     return out
+
+
+# (h) La inscripcion de Dark Palace: Lady Justice (2024) esta en el 44 pero su menu (nodo 21) solo trae el Holy
+# Battlefield. Se le agregan las dos opciones de la guerra de ciudades (40782 inscribirse, 40801 entrar) con los nodos
+# del menu de Moonlit Land (17, nodo 32), los mismos textos, cambiando el mapa 68 por el 69.
+# {ciudad: (mapa de guerra, nodo del menu aca, ciudad de la que se copia, su nodo, {mapa: mapa}, regla)}
+INSCRIPCION = {44: (69, 21, 17, 32, {68: 69}, 'as_dark_palace')}
+_OFFSET_NODO = 5_000_000
+
+
+def _cambiar_param(xml, tags_codigos, mapeo):
+    """En los <條件>/<動作> de `tags_codigos` ({(tag, codigo)}), el primer 參數 si esta en `mapeo`."""
+    import re as _re
+    def f(m):
+        bloque = m.group(0)
+        tag, cod = m.group(1), m.group(2)
+        if (tag, cod) not in tags_codigos:
+            return bloque
+        def g(mm):
+            v = int(mm.group(1))
+            return f'<參數 數值="{mapeo[v]}"' if v in mapeo else mm.group(0)
+        return _re.sub(r'<參數 數值="(-?\d+)"', g, bloque, count=1)
+    return _re.sub(r'<(條件|動作) 編號="(\d+)"[^>]*>.*?</\1>', f, xml, flags=_re.S)
+
+
+# las acciones / condiciones que llevan un mapa como primer parametro (eventdef.xml): 3 CHANGE_MAP, 50 BATTLEFIELD_STATE,
+# 65 BF4_GULDSIGN, 66 BF4_ISMAPOWNER, 84 GOTO_BATTLEFIELD, 97 GOTO_BATTLEFIELD_AUTO_TEAMID, 103 BATTLEFIELD4_SIGN_GUILD
+_CON_MAPA = {('動作', '3'), ('條件', '50'), ('條件', '65'), ('條件', '66'), ('動作', '84'), ('動作', '97'), ('動作', '103')}
+
+
+def eventos_xml(c, mid, xml):
+    p = prestado(c, mid)
+    return _cambiar_param(xml, _CON_MAPA, p[1]) if p else xml
+
+
+def guion_xml(c, mid, xml):
+    """El guion de `mid` con los parches: el de un mapa prestado lleva sus ciudades; el de una ciudad con INSCRIPCION
+    suma el menu de la guerra de ciudades."""
+    p = prestado(c, mid)
+    if p:
+        xml = _cambiar_param(xml, _CON_MAPA, p[1])
+    ins = INSCRIPCION.get(int(mid))
+    if not ins:
+        return xml
+    guerra, nodo, ciudad_src, nodo_src, mapeo, regla = ins
+    try:
+        if hasattr(c, 'regla') and c.regla(regla) is False:
+            return xml
+    except Exception:
+        pass
+    import re as _re
+    import xml.etree.ElementTree as ET
+    r = c.q1('select xml from guiones where mapa=?', (int(ciudad_src),)) if hasattr(c, 'q1') else None
+    if not r:
+        return xml
+    try:
+        raiz = ET.fromstring(r['xml'])
+    except ET.ParseError:
+        return xml
+    nodos = {n.get('編號'): n for n in raiz if n.tag == '對話'}
+    menu = nodos.get(str(nodo_src))
+    if menu is None:
+        return xml
+    # las opciones del menu de alla que no estan en el de aca, y todo lo que cuelga de ellas
+    opciones = [o for o in menu.findall('選項') if o.get('訊息') not in ('40778', '5034')]
+    pila = [o.get('下一句') for o in opciones]
+    vistos = []
+    while pila:
+        i = pila.pop()
+        if not i or i == '0' or i in vistos or i not in nodos:
+            continue
+        vistos.append(i)
+        for e in nodos[i].iter():
+            if e.get('下一句'):
+                pila.append(e.get('下一句'))
+    nuevo = {i: str(_OFFSET_NODO + int(i)) for i in vistos}
+
+    def renumerar(t):
+        return _re.sub(r'下一句="(\d+)"', lambda m: f'下一句="{nuevo.get(m.group(1), m.group(1))}"', t)
+    clonados = []
+    for i in vistos:
+        t = ET.tostring(nodos[i], encoding='unicode')
+        t = _re.sub(r'^<對話 編號="\d+"', f'<對話 編號="{nuevo[i]}"', t)
+        clonados.append(_cambiar_param(renumerar(t), _CON_MAPA, mapeo))
+    ops = ''.join(renumerar(ET.tostring(o, encoding='unicode')) for o in opciones)
+    # las opciones nuevas antes de "Leave" (5034) en el nodo del menu de aca
+    m = _re.search(rf'<對話 編號="{nodo}"[^>]*>.*?</對話>', xml, flags=_re.S)
+    if not m:
+        return xml
+    bloque = m.group(0)
+    k = bloque.find('<選項 訊息="5034"')
+    bloque2 = bloque[:k] + ops + bloque[k:] if k >= 0 else bloque
+    xml = xml[:m.start()] + bloque2 + xml[m.end():]
+    return xml.replace('</root>', ''.join(clonados) + '</root>', 1)
