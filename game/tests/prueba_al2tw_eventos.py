@@ -31,8 +31,11 @@ def ok(cond, que):
 def main():
     sys.path.insert(0, str(RAIZ / 'server'))
     import sources
-    if sources.dir_al2tw() is None:
-        print('  (sin el cliente AL2 TW junto al repo ni REMAO_AL2TW: no hay mapas 449-451, se saltea)')
+    import sqlite3
+    db = sqlite3.connect(f"file:{RAIZ / 'game' / 'content' / 'content.db'}?mode=ro", uri=True)
+    hay = db.execute('select count(*) from mapas where id in (449, 450, 451)').fetchone()[0] == 3
+    if sources.dir_al2tw() is None or not hay:
+        print('  (sin el cliente AL2 TW o sin import_al2tw.py en content.db: no hay mapas 449-451, se saltea)')
         print('FALLOS: 0')
         return
     datos = pathlib.Path(tempfile.mkdtemp())
