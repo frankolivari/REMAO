@@ -89,7 +89,8 @@ def main():
         ok(any('Zeus permanently' in t for t in avisos(a)), 'la carta de heroe (使用公式 48): Zeus para siempre (3449)')
 
         # ---- la sala
-        a.mandar({'t': 'dota', 'a': 'crear', 'nombre': 'Prueba', 'clave': 'abc', 'gente': 5, 'nivel': 10, 'repetir': False})
+        a.mandar({'t': 'dota', 'a': 'crear', 'nombre': 'Prueba', 'clave': 'abc', 'gente': 5, 'nivel': 10, 'repetir': False,
+                  'modo': 1})
         lb = a.esperar('dota_lobby', cond=lambda m: m.get('mia'))
         ok(lb and lb['mia']['equipos']['1'][0]['nombre'] == 'Dotero' and lb['host'], 'crea la sala y es el host (equipo 1)')
         sala = lb['mia']['id']
@@ -200,6 +201,15 @@ def main():
         ok(ex and ex[-1]['exp'] > 0, f"EXP de heroe por el neutral ({ex and ex[-1]['exp']})")
         og = a.todos('dota_oro')
         ok(og and 30 <= og[0]['n'] <= 36, f"oro del neutral (3263: 33 +- 2): {og and og[0]['n']}")
+
+        # ---- modo moral (3332): 50 por lado al empezar; matar sube la del equipo y el dano de sus heroes
+        est = [m for m in a.todos('dota_estado') if not m.get('nada')]
+        ok(est and est[-1].get('moral') == [50, 50], f"modo moral: 50 por lado ({est and est[-1].get('moral')})")
+        a.recibidos.clear()
+        chat(a, '/dota moral 1 10', 0.8)
+        est = [m for m in a.todos('dota_estado') if not m.get('nada')]
+        ok(est and est[-1].get('moral') == [60, 50] and any('morale has risen to 60' in t for t in avisos(a)),
+           f"3383: la moral sube a 60 ({est and est[-1].get('moral')}, {avisos(a)[-1:]})")
 
         # ---- morir y renacer
         a.recibidos.clear()

@@ -160,7 +160,7 @@ Available to GM accounts, or to everyone when the server runs with `--debug`:
 action), `/evento id trigger` (run a map event), `/campo map inscripcion|combate|fin [minutes]` (force a battlefield
 phase), `/matar_todo`, `/matar_elfo` (Guardian tests), `/ref slot n` (set the +N of a bag item), `/regla name value`
 (change a rule until restart; `/regla al2tw_activo 1` shows the AL2 TW layer), `/dota tiempo N | oro N | exp N | tp id |
-ir x y | fin [team]` (inside a DotA match).
+ir x y | fin [team] | moral team N` (inside a DotA match).
 
 ## DotA
 
@@ -182,6 +182,9 @@ base heals you. Your hero earns **gold** every second and by defeating soldiers,
 - **⚑** calls reinforcements from a barracks for gold and KP (3 per kind, one more every 40 seconds).
 - When your hero falls it rises again at your base after a few seconds. **⎋** leaves the match (you lose your DotA
   gold and must wait 2 hours).
+- **Morale mode** (chosen when creating the match): each team starts at 50 morale (⚑ next to the score). Defeating
+  an enemy hero (+5), tower (+10) or barracks (+15) raises your team's morale and lowers theirs by the same amount;
+  each point above 50 adds 0.4 % to your team's damage, each point below takes it away.
 
 At the end every player gets EXP, skill EXP and Medals of Honor by level band (plus a reward for the first win of the
 day), then returns to the Battlefront Area. You can play again one hour later. Practice matches give no rewards.

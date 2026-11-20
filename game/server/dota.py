@@ -62,6 +62,15 @@ REGLAS = {
     'dota_salas_max': 20,                    # (h) partidas a la vez (3343)
     'dota_fuente_pct': 7,                    # la fuente (2403, 12833): 7 % de vida y MP por segundo a 20 casillas
     'dota_heroes_pagos': [],                 # (h) heroes 需購買 (piden la carta 10490-10530); en hero.xml todos son gratis
+    # Modo moral (3332): el cliente solo trae el nombre y los avisos 3383 "Our morale is increased to %d" / 3384
+    # "dropped to %d"; las cifras son (h). Cada equipo arranca en dota_moral_inicial, sube cuando mata y baja cuando
+    # pierde, y el dano de sus heroes y unidades cambia dota_moral_pct % por cada punto lejos del inicial.
+    'dota_moral_inicial': 50,
+    'dota_moral_max': 100,
+    'dota_moral_heroe': 5,                   # (h) matar / perder un heroe
+    'dota_moral_torre': 10,                  # (h) tirar / perder una torre
+    'dota_moral_cuartel': 15,                # (h) tirar / perder un cuartel
+    'dota_moral_pct': 0.4,                   # (h) % de dano por punto: 100 de moral = +20 %, 0 = -20 %
 }
 for _k, _v in REGLAS.items():
     _contenido.REGLAS.setdefault(_k, _v)
@@ -333,6 +342,7 @@ class Sala:
         self.olas = {1: {}, 2: {}}              # fila -> olas que salieron
         self.ganador = None
         self.vivos_n = 0
+        self.moral = {1: 0, 2: 0}              # modo moral (modo 1): se pone en _empezar
 
     @property
     def practica(self):
@@ -698,6 +708,8 @@ def _empezar(sala):
     sala.mapa, sala.clave_mapa = mapa, clave
     sala.estado = 'juego'
     sala.t0 = time.time()
+    if sala.modo == 1:
+        sala.moral = {1: R(c, 'dota_moral_inicial'), 2: R(c, 'dota_moral_inicial')}
     sala.ultimo_s = -1
     d = datos()
     for t in (1, 2):
@@ -822,7 +834,8 @@ def mandar_estado(s):
               'skills': skills, 'items': items, 'equipo': t, 'st': sala.st.get(s.p.get('id')),
               'attr': {k: round(d.get(k, 0), 1) for k in ('agi', 'con', 'mnd')},
               'stats': {'atk': d.get('atk', 0), 'def': d.get('def', 0), 'vel_atk': round(1000 / max(1, d.get('intervalo_ms', 1000)), 2)},
-              'tiempo': int(time.time() - sala.t0), 'refuerzos': _refuerzos_vista(sala, t), 'practica': sala.practica})
+              'tiempo': int(time.time() - sala.t0), 'refuerzos': _refuerzos_vista(sala, t), 'practica': sala.practica,
+              'moral': [sala.moral[1], sala.moral[2]] if sala.modo == 1 else None})
 
 
 def mandar_reloj(s, sala, seg):
@@ -836,7 +849,8 @@ def mandar_reloj(s, sala, seg):
     s.mandar({'t': 'dota_reloj', 'oro': int(dt['oro']), 'kp': dt['kp'], 'tiempo': seg,
               'cds': [max(0, round(s.j.cds.get(('dota', i), 0) - ahora, 1)) for i in range(4)],
               'quedan': [st[0] for _, st in sorted(sala.refuerzos[t].items())], 'st': sala.st.get(s.p.get('id')),
-              'marcador': [sum(sala.st.get(pid, {}).get('k', 0) for pid in sala.equipos[x]) for x in (1, 2)]})
+              'marcador': [sum(sala.st.get(pid, {}).get('k', 0) for pid in sala.equipos[x]) for x in (1, 2)],
+              'moral': [sala.moral[1], sala.moral[2]] if sala.modo == 1 else None})
 
 
 def _refuerzos_vista(sala, t):
@@ -1118,7 +1132,7 @@ def al_recibir(u, atacante, dano):
             if antes > umbral >= despues:
                 _avisar_equipo(u.mapa.dota, u.bando, _txt(u.mapa.mundo.c, 3425, u.nombre, umbral,
                                                           defecto="%s's HP is below %s%%!"), 'malo')
-    return dano
+    return dano_moral(u.mapa, atacante, dano)
 
 
 def _avisar_equipo(sala, t, texto, tipo='sistema'):
@@ -1130,6 +1144,54 @@ def _avisar_equipo(sala, t, texto, tipo='sistema'):
 def _avisar_todos(sala, texto, tipo='sistema'):
     for j in _heroes(sala):
         j.sesion.aviso(texto, tipo)
+
+
+# ------------------------------------------------------------------ modo moral
+def cambiar_moral(sala, t, n):
+    """Suma n a la moral del equipo t (modo moral) y le avisa con 3383 / 3384."""
+    if sala is None or sala.modo != 1 or t not in (1, 2) or not n:
+        return
+    c = sala.mundo.c
+    antes = sala.moral[t]
+    sala.moral[t] = max(0, min(R(c, 'dota_moral_max'), antes + n))
+    if sala.moral[t] == antes:
+        return
+    if n > 0:
+        _avisar_equipo(sala, t, _txt(c, 3383, sala.moral[t], defecto='Our morale has risen to %d'), 'sistema')
+    else:
+        _avisar_equipo(sala, t, _txt(c, 3384, sala.moral[t], defecto='Our morale has dropped to %d'), 'malo')
+
+
+def factor_moral(sala, t):
+    """El multiplicador de dano del equipo t: 1 fuera del modo moral."""
+    if sala is None or sala.modo != 1 or t not in (1, 2):
+        return 1.0
+    c = sala.mundo.c
+    return max(0.1, 1 + (sala.moral[t] - R(c, 'dota_moral_inicial')) * float(R(c, 'dota_moral_pct')) / 100)
+
+
+def _equipo_de_atacante(sala, atacante):
+    import world as _w
+    if atacante is None:
+        return None
+    if isinstance(atacante, _w.Jugador):
+        return sala.equipo(atacante.p.get('id'))
+    b = getattr(atacante, 'bando', None)
+    if b in (1, 2):
+        return b
+    dueno = getattr(atacante, 'dueno', None)                  # invocaciones y mascotas del heroe
+    if dueno is not None and hasattr(dueno, 'p'):
+        return sala.equipo(dueno.p.get('id'))
+    return None
+
+
+def dano_moral(mapa, atacante, dano):
+    """El dano con la moral del equipo del atacante (unidades y heroes del DotA)."""
+    sala = getattr(mapa, 'dota', None)
+    if sala is None or sala.modo != 1 or not dano:
+        return dano
+    f = factor_moral(sala, _equipo_de_atacante(sala, atacante))
+    return max(1, int(round(dano * f))) if f != 1.0 else dano
 
 
 # ------------------------------------------------------------------ muertes y premios
@@ -1213,6 +1275,10 @@ def murio(mapa, e, asesino):
         _avisar_equipo(sala, e.bando, _txt(c, 3389, e.nombre, quien, defecto='Our %s was destroyed by %s.'), 'malo')
         if tk in (1, 2):
             _avisar_equipo(sala, tk, f'The enemy {e.nombre} was destroyed!', 'sistema')
+        if e.clase in ('torre', 'cuartel'):
+            n = R(c, 'dota_moral_torre' if e.clase == 'torre' else 'dota_moral_cuartel')
+            cambiar_moral(sala, 3 - e.bando, n)
+            cambiar_moral(sala, e.bando, -n)
         if e.clase == 'base':
             terminar(sala, 3 - e.bando)
 
@@ -1249,6 +1315,8 @@ def heroe_murio(s):
             _dar_exp(h.sesion, exp // 2 // max(1, len(ayuda)))
         texto = _txt(c, 3385 if sala.equipo(apid) == 1 else 3386, asesino.nombre, j.nombre, defecto='[Team %s] %s > %s')
         _avisar_todos(sala, texto, 'sistema')
+        cambiar_moral(sala, sala.equipo(apid), R(c, 'dota_moral_heroe'))
+        cambiar_moral(sala, t, -R(c, 'dota_moral_heroe'))
     else:
         quien = getattr(j, 'asesino', '') or '?'
         _avisar_todos(sala, _txt(c, 3390, j.nombre, quien, defecto='%s was knocked down by %s.'), 'sistema')
@@ -1675,7 +1743,7 @@ def gm(s, args):
     """Comandos de GM para probar: /dota tiempo N (el reloj de la partida), oro N, exp N, fin [equipo ganador]."""
     sala = sala_de(s.p.get('id'))
     if sala is None or sala.estado != 'juego' or not args:
-        return s.aviso('/dota tiempo N | oro N | exp N | fin [1|2] (inside a match)', 'sistema')
+        return s.aviso('/dota tiempo N | oro N | exp N | fin [1|2] | moral TEAM N (inside a match)', 'sistema')
     k, n = args[0], _i(args[1]) if len(args) > 1 else 0
     if k == 'tiempo':
         sala.t0 = time.time() - n
@@ -1692,6 +1760,8 @@ def gm(s, args):
             s.entrar_mapa(MAPA, int(e.x) + 1, int(e.y), llave=False, dota=sala.clave_mapa)
     elif k == 'ir' and len(args) > 2:
         s.entrar_mapa(MAPA, n, _i(args[2]), llave=False, dota=sala.clave_mapa)
+    elif k == 'moral' and len(args) > 2:            # /dota moral EQUIPO N: suma N a la moral (modo moral)
+        cambiar_moral(sala, n, _i(args[2]))
     mandar_estado(s)
 
 

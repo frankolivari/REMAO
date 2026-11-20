@@ -1086,6 +1086,7 @@ class Jugador(Ent):
         self.ultimo_combate = time.monotonic()
         if self.p.get('dota'):
             _dota.golpe_a_heroe(self, atacante)          # las asistencias
+            dano = _dota.dano_moral(self.mapa, atacante, dano)   # el modo moral
         self.asesino = atacante.nombre if atacante else ''
         self.asesino_j = atacante if isinstance(atacante, Jugador) else None
         self.asesino_mid = atacante.m.get('id') if isinstance(atacante, Monstruo) else None

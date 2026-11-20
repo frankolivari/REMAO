@@ -39,7 +39,7 @@ al('dota_estado', (m) => {
   if (m.nada) { E.dotaEst = null; E.dotaTienda = null; E.dotaRef = false; return; }
   E.dotaEst = { ...m, recibido: performance.now() };
 });
-al('dota_reloj', (m) => { if (E.dotaEst) Object.assign(E.dotaEst, { oro: m.oro, kp: m.kp, tiempo: m.tiempo, st: m.st, marcador: m.marcador,
+al('dota_reloj', (m) => { if (E.dotaEst) Object.assign(E.dotaEst, { oro: m.oro, kp: m.kp, tiempo: m.tiempo, st: m.st, marcador: m.marcador, moral: m.moral,
   cdsReloj: m.cds, cdsT: performance.now(), quedan: m.quedan }); });
 al('dota_exp', (m) => { if (E.dotaEst) Object.assign(E.dotaEst, m); });
 al('dota_tienda', (m) => { E.dotaTienda = m; });
@@ -95,6 +95,8 @@ function Crear() {
       ${[1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120].map((n) => html`<option value=${n}>${n}</option>`)}</select></label>
     <label>Type<select value=${f.gente} onChange=${(ev) => set('gente', +ev.target.value)}>
       <option value="5">5 vs 5</option><option value="1">Practice (solo, no rewards)</option></select></label>
+    <label>Mode<select value=${f.modo} onChange=${(ev) => set('modo', +ev.target.value)}>
+      <option value="0">Normal</option><option value="1">Morale (kills and towers change your team's damage)</option></select></label>
     <label class="dt-check"><input type="checkbox" checked=${f.repetir} onChange=${(ev) => set('repetir', ev.target.checked)} /> Teammates can pick the same hero</label>
     <div class="fila"><button onClick=${() => { mandar({ t: 'dota', a: 'crear', ...f }); E.dotaCrear = null; avisar(); }}>Create</button>
       <button class="secundario" onClick=${() => { E.dotaCrear = null; avisar(); }}>Cancel</button></div>
@@ -118,12 +120,12 @@ export function DotaLobbyWnd() {
         <div class="fila"><b>Matches</b><span class="espacio"></span>
           <button class="secundario chico" title="Refresh" onClick=${() => mandar({ t: 'dota', a: 'lista' })}>↻</button>
           <button class="secundario chico" disabled=${!!w.mia} onClick=${() => mandar({ t: 'dota', a: 'rapido' })}>Quick join</button>
-          <button class="chico" disabled=${!!w.mia} onClick=${() => { E.dotaCrear = { nombre: '', clave: '', nivel: 1, gente: 5, repetir: true }; avisar(); }}>New match</button></div>
+          <button class="chico" disabled=${!!w.mia} onClick=${() => { E.dotaCrear = { nombre: '', clave: '', nivel: 1, gente: 5, modo: 0, repetir: true }; avisar(); }}>New match</button></div>
         ${w.espera > 0 ? html`<div class="dt-espera">You can play again in ${mmss(w.espera)}.</div>` : ''}
         <div class="dt-salas">${w.salas.length ? w.salas.map((s) => html`<div class=${'dt-sala-f' + (w.mia && w.mia.id === s.id ? ' mia' : '')} key=${s.id}
             onDblClick=${() => !w.mia && s.estado === 'espera' && unirse(s)}>
           <span class="n">${s.clave ? '🔒 ' : ''}${s.nombre}</span>
-          <span>${s.gente === 1 ? 'Practice' : `${s.gente} vs ${s.gente}`}</span>
+          <span>${s.gente === 1 ? 'Practice' : `${s.gente} vs ${s.gente}`}${s.modo === 1 ? ' · Morale' : ''}</span>
           <span>${s.n} / ${s.gente * 2}</span><span>Lv ${s.nivel}+</span>
           <span class="tenue">${s.estado === 'espera' ? 'Waiting' : 'In progress'}</span>
           ${!w.mia && s.estado === 'espera' ? html`<button class="chico" onClick=${() => unirse(s)}>Join</button>` : html`<span></span>`}</div>`)
@@ -268,9 +270,9 @@ export function DotaHud() {
   const mk = d.marcador || [0, 0];
   return html`
     <div class="dt-arriba">
-      <span class="e1">Team 1 <b>${mk[0]}</b></span>
+      <span class="e1">Team 1 <b>${mk[0]}</b>${d.moral ? html`<i class="dt-moral" title="Team 1 morale">⚑ ${d.moral[0]}</i>` : ''}</span>
       <span class="dt-reloj">${mmss(d.tiempo || 0)}</span>
-      <span class="e2"><b>${mk[1]}</b> Team 2</span>
+      <span class="e2">${d.moral ? html`<i class="dt-moral" title="Team 2 morale">⚑ ${d.moral[1]}</i>` : ''}<b>${mk[1]}</b> Team 2</span>
     </div>
     <div class="dt-barra">
       <div class="dt-yo">

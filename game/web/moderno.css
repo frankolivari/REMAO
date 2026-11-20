@@ -1829,3 +1829,4 @@ b.rn-cal0 { color: #fff; } b.rn-cal1 { color: #6fb8ff; } b.rn-cal2 { color: #ffd
 .em-lista { display: grid; grid-template-columns: repeat(10, 30px); gap: 4px; max-height: 104px; overflow-y: auto; }
 .em-celda { position: relative; width: 30px; height: 30px; border-radius: 7px; background: rgba(0,0,0,.2); }
 .em-celda img, .em-casilla img { left: 3px !important; top: 3px !important; }
+.dt-moral { font-style: normal; font-size: 11px; margin: 0 8px; padding: 1px 6px; border-radius: 8px; background: rgba(255,255,255,.12); }
