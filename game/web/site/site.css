@@ -139,7 +139,11 @@ body.con-cielo .cabecera:not(.bajo) { background: transparent; border-color: tra
 /* ------------------------------------------------------------------ portada: el arte de pantalla completa */
 .portada { position: relative; isolation: isolate; overflow: hidden; margin-top: calc(-1 * var(--alto-cabecera));
   min-height: min(900px, max(700px, 100vh)); display: flex; align-items: center; }
-.portada .fondo { position: absolute; inset: -40px 0 0; z-index: -3; background: var(--img-portada) 70% 40% / cover no-repeat; }
+.portada { background: var(--img-interior) center 30% / cover no-repeat, var(--fondo); }
+/* el key art a la derecha, con su altura y apoyado abajo, fundido hacia el texto y hacia el cielo de arriba */
+.portada .fondo { position: absolute; right: 0; bottom: 0; width: 74%; height: 88%; z-index: -3; background: var(--img-portada) right bottom / auto 100% no-repeat;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%), linear-gradient(transparent, #000 14%); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 22%), linear-gradient(transparent, #000 14%); mask-composite: intersect; }
 .portada::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--velo-portada); }
 .portada::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; z-index: 1; pointer-events: none;
   background: linear-gradient(transparent, var(--fondo)); }
@@ -167,8 +171,8 @@ body.con-cielo .cabecera:not(.bajo) { background: transparent; border-color: tra
   .portada-texto { padding: 110px 0 0; text-align: center; margin: 0 auto; }
   .lema-logo { justify-content: center; }
   .portada .acciones { justify-content: center; }
-  .portada .fondo { position: relative; order: 2; inset: auto; z-index: 0; width: 100%; aspect-ratio: 1376 / 768; min-height: 260px;
-    background-position: 72% 50%; background-size: cover; -webkit-mask: linear-gradient(transparent, #000 18%); mask: linear-gradient(transparent, #000 18%); }
+  .portada .fondo { position: relative; order: 2; inset: auto; z-index: 0; width: 100%; height: auto; aspect-ratio: 1376 / 768; min-height: 260px;
+    background-position: 60% 50%; background-size: cover; -webkit-mask: linear-gradient(transparent, #000 18%); mask: linear-gradient(transparent, #000 18%); }
   .portada-texto { padding-bottom: 10px; }
 }
 @media (max-width: 520px) {
