@@ -77,7 +77,7 @@ def perfil(c=None):
     except Exception:
         pass
     return {'propio': True, 'titulo': 'REMAO', 'nombre': d.get('nombre') or 'Starfall Vale', 'ciudad': d.get('ciudad') or 'Brightwater',
-            'guia': d.get('guia') or 'Elder Maren', 'avanzada': False,
+            'guia': d.get('guia') or 'Elder Maren', 'avanzada': False, 'diario': 'Quest Journal',
             'pie': 'REMAO, an independent fan-made web MMORPG. This world, its art and its music were made for REMAO.'}
 
 if MUNDO == 'propio':

@@ -162,3 +162,12 @@ export const resumenMd = (md, n = 220) => {
 
 // los modulos corren con el documento ya armado
 cabecera(); pie(); cieloChico(); parallax();
+
+// El mundo que sirve el servidor: con el mundo propio (Starfall Vale) los textos marcados con data-propio cambian.
+fetch('/api/mundo.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
+  if (!m || !m.propio) return;
+  for (const el of document.querySelectorAll('[data-propio]')) {
+    const v = el.dataset.propio;
+    el.textContent = v === 'nombre' ? m.nombre : v;
+  }
+}).catch(() => {});

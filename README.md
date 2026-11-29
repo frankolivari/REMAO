@@ -8,32 +8,39 @@ network protocol — and rebuilds the game as a Python server plus a browser cli
 behaves like the original wherever the original's data says how, and that is clearly better where it does not:
 a modern interface, smooth rendering, sensible controls and tooling around it (website and CMS).
 
-> **No IGG / MAO content is part of this repository.** All graphics, sounds and game data are read from a copy
-> of the original client that you own, converted once into a local resource store that stays on your machine
-> (see [docs/ASSETS.md](docs/ASSETS.md)). Nothing derived from the client is ever committed.
+> **No IGG / MAO content is part of this repository.** Out of the box REMAO serves its own small world,
+> **Starfall Vale**, whose maps, characters, monsters, items, quests, art, music and sounds were all made for REMAO
+> (see [docs/OWN_WORLD.md](docs/OWN_WORLD.md)). The Myth Angels Online content is an optional local pack: its
+> graphics, sounds and data are read from a copy of the original client that you own and never leave your machine
+> (see [docs/ASSETS.md](docs/ASSETS.md)).
 
-![The REMAO website](docs/img/website.png)
+![Starfall Vale](docs/img/own_world_town.jpg)
 
 ---
 
 ## Quick start
 
 ```bash
-# 1. Python 3.10+ (no third-party packages needed for the game server)
-python3 --version
-
-# 2. Point REMAO at your Myth Angels Online client once and build the resource store
-#    (repeat the command until it prints LISTO / done; it resumes where it stopped)
-python3 tools/export_resources.py exportar --cliente-mao /path/to/MAO
-
-# 3. Run the server: website at http://127.0.0.1:8095/, the game at /play, the CMS at /cms
+# Python 3.10+ (no third-party packages needed for the game server)
 ./run_game.sh
 ```
 
-After step 2 the client folder is no longer needed. Full instructions, options and troubleshooting:
-**[docs/SETUP.md](docs/SETUP.md)**.
+Website at http://127.0.0.1:8095/, the game at `/play`, the CMS at `/cms`. With nothing else installed this runs
+Starfall Vale.
 
-## What is in the game
+### Optional: the Myth Angels Online pack
+
+If you own the original client, REMAO can serve the original game instead:
+
+```bash
+# build the resource store from your client once (repeat until it prints LISTO / done; it resumes)
+python3 tools/export_resources.py exportar --cliente-mao /path/to/MAO
+./run_game.sh            # REMAO_MUNDO=auto picks the MAO pack when it is present
+```
+
+Full instructions, options and troubleshooting: **[docs/SETUP.md](docs/SETUP.md)**.
+
+## What is in the game (with the Myth Angels Online pack)
 
 - The whole world of the original: 393 maps with their objects, collisions, NPCs, monster generators, portals,
   map events and scripted dialogues; 152 instances (stages) with their own copies, timers, scores and rewards.
@@ -55,6 +62,7 @@ The detailed, system-by-system status lives in **[docs/SYSTEMS.md](docs/SYSTEMS.
 | Document | What it covers |
 |---|---|
 | [docs/SETUP.md](docs/SETUP.md) | Installing, building the resource store, running, configuration, troubleshooting |
+| [docs/OWN_WORLD.md](docs/OWN_WORLD.md) | Starfall Vale, REMAO's own world: content, how its art and sound are made, editing it |
 | [docs/ASSETS.md](docs/ASSETS.md) | How the original client is converted once into `resources/` and why nothing of it is committed |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Server, web client, content database, rendering pipeline, network messages |
 | [docs/GAMEPLAY.md](docs/GAMEPLAY.md) | Controls, keybinding presets, interface, GM / debug commands |

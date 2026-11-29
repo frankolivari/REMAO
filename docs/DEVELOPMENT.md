@@ -41,13 +41,21 @@ Audits: `auditar_mapas.py` (map consistency), `auditar_efectos.py` / `auditar_ha
 `recorrer_etapas.py` (clears every instance with a GM bot). Browser tests use Playwright (`prueba_mouse.py`,
 `capturas.py`).
 
+## The own world
+
+Starfall Vale (`game/mundo`, `game/server/propio.py`) runs on the same engine as the MAO pack. Its data is written
+in `game/mundo/datos/*.json` and loaded with the same import steps as MAO's tables, so every system reads it the same
+way. See [OWN_WORLD.md](OWN_WORLD.md). When a system needs MAO-only files (the DotA battlefield, the client windows,
+`magic.so`), it must degrade quietly in the own world: check `mao.MUNDO` or catch the missing file.
+
 ## Texts and translation
 
 The client's English is a machine translation. REMAO never edits `content.db` for that: `game/server/traducciones.py`
 puts a layer in front of every text the game shows.
 
 1. Item and skill descriptions are unwrapped (the client breaks lines by hand at about 40 characters).
-2. The glossary in `game/content/traducciones.json` fixes recurring wording everywhere ("physical strength" → HP,
+2. The glossary in `game/content/traducciones.json` (part of the local MAO pack: it rewrites IGG text, so it is not
+   in the repository) fixes recurring wording everywhere ("physical strength" → HP,
    "esoteric grid" → Mystery slot, the many spellings of the Diamond, "props" → items…).
 3. Per-text overrides by type and id: the curated ones in the same file (the beginner tutorial is rewritten there)
    and the CMS corrections (`cms.db`, table `traducciones`), which win.
@@ -71,7 +79,7 @@ The Taiwanese client of 天使之戀2 (AL2 TW 8.1.2.1, [survey](research/AL2_TW_
 - **Content**: `python3 game/content/import_al2tw.py` (after `import_mao.py`) builds `corpus/content_al2tw.db` from
   the AL2 paks and adds the new rows to `content.db`, each one listed in the table `capas` so the layer can be turned
   off or removed (`--quitar`). `--solo-en` only reapplies the translation.
-- **Translation**: the rows are Traditional Chinese. `game/content/al2tw_en.json` holds the provisional English
+- **Translation**: the rows are Traditional Chinese. `game/content/al2tw_en.json` (local, not in the repository) holds the provisional English
   (names, descriptions, quest and dialogue text, made with MAO's English as translation memory); the import writes
   it into the rows and keeps the Chinese in `datos._zh`. GMs correct names from the CMS (*Translation*).
 - **Numbers**: quest and stage rewards are multiplied like MAO's update22 did to its own rows (`FACTORES` in the

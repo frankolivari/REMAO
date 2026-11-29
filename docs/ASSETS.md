@@ -4,7 +4,9 @@
 
 ## Principle
 
-REMAO ships **code only**. Everything that comes from the original client — sprites, maps, music, sounds, data
+REMAO ships **code and its own world**. Starfall Vale's art, music and sounds (`game/mundo/arte/`) were made for REMAO
+by the tools in `tools/arte3d`, `tools/mundo` and `tools/sonido` and are part of the repository
+([OWN_WORLD.md](OWN_WORLD.md)). Everything that comes from the original client — sprites, maps, music, sounds, data
 tables, UI layouts — is IGG's property and is read from a copy of the client the player owns. To make the game
 independent of that copy, the client is converted **once** into a local store, `resources/`, that is never
 committed (see [`.gitignore`](../.gitignore)).

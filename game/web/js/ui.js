@@ -696,7 +696,7 @@ function QuestsM() {
     <span class="qd-nv">${q.nivel ? `Lv ${q.nivel}` : ''}</span><span class="qd-n"><${Texto} t=${q.nombre} /></span>${sub ? html`<small><${Texto} t=${sub} /></small>` : ''}</button>`;
   const pasos = (pag === 0 && sel && sel.pasos) || [];
   const seguido = !(E.ventanas.seguimiento && E.ventanas.seguimiento.oculto);
-  return html`<${Ventana} id="quests" titulo="Angel Diary" ancho=${Math.min(760, innerWidth - 30)} x0=${20} y0=${110} cerrar=${() => abrir('quests', false)}>
+  return html`<${Ventana} id="quests" titulo=${MUNDO.diario} ancho=${Math.min(760, innerWidth - 30)} x0=${20} y0=${110} cerrar=${() => abrir('quests', false)}>
     <div class="qd">
       <div class="m-pestanas"><button class=${pag === 0 ? 'activa' : ''} onClick=${() => { E.questPag = 0; avisar(); }}>In progress (${qs.length})</button>
         <button class=${pag === 1 ? 'activa' : ''} onClick=${() => { E.questPag = 1; avisar(); }}>Available (${disp.length})</button></div>

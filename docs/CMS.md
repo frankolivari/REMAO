@@ -38,7 +38,7 @@ public server**. The CMS and the website share the same sign-in; the token is ke
 | Change | Stored in | Notes |
 |---|---|---|
 | Content rows | `game/data/cms.db` (table `cambios`) **and** applied to `game/content/content.db` | Every edit is journaled. On start the server re-applies the journal, so edits survive re-importing the client data |
-| Text corrections | `game/data/cms.db` (table `traducciones`) | On top of the curated layer shipped in `game/content/traducciones.json` (glossary and rewritten tutorials) |
+| Text corrections | `game/data/cms.db` (table `traducciones`) | On top of the curated layer in `game/content/traducciones.json` (part of the local MAO pack, not in the repository) |
 | Rules | `game/data/reglas.json` | Only the rules you changed; the rest keep their defaults from `content.py` |
 | News, audit | `game/data/cms.db` | |
 | Accounts, characters, AG | `game/data/saves.db` | Online characters are edited live, offline ones in the database |

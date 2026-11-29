@@ -220,7 +220,7 @@ function SeguirM() {
         const k = Math.max(0, pasos.findIndex((p) => p.actual));
         const p = pasos[k];
         return html`<div class="q">
-          <div class="n" title="Open in the Angel Diary" onClick=${() => { E.questSel = q.id; E.questPag = 0; abrir('quests', true); }}>${q.nivel ? `[Lv.${q.nivel}] ` : ''}<${Texto} t=${q.nombre} /></div>
+          <div class="n" title=${`Open in the ${MUNDO.diario}`} onClick=${() => { E.questSel = q.id; E.questPag = 0; abrir('quests', true); }}>${q.nivel ? `[Lv.${q.nivel}] ` : ''}<${Texto} t=${q.nombre} /></div>
           ${p ? html`<div class="p" title=${p.npc ? `Click to walk to ${p.npc}${p.lugar ? ` (${p.lugar})` : ''}` : ''}
             onClick=${() => p.npc && seguirNpc(p.npc, p.lugar)}>${/^\s*\d+\s*[.、]/.test(p.texto) ? '' : `${k + 1}. `}<${Texto} t=${p.texto} />${p.npc ? html` <span class="ir">➜</span>` : ''}</div>` : ''}</div>`;
       })}
@@ -342,7 +342,7 @@ const ICONO_DOCK = {
 // nombres cortos para el rotulo del grupo (el tooltip del cliente es largo: "Item decomposition and fusion")
 const CORTO = { 126: 'Options', 55902: 'Quests', 125: 'World map', 45001: 'Decompose & Fuse', 45002: 'Pets', 45003: 'Monster Manual',
   60189: 'Achievements', 61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Star System', 45004: 'Angel Baby', 12600: 'Item Mall',
-  119: 'Angel Diary', 124: 'Character', 117: 'Backpack', 118: 'Skills', 45000: 'Crafting', 122: 'Team', 120: 'Friends', 123: 'Guild',
+  get 119() { return MUNDO.diario; }, 124: 'Character', 117: 'Backpack', 118: 'Skills', 45000: 'Crafting', 122: 'Team', 120: 'Friends', 123: 'Guild',
   121: 'Emotes', runas: 'Runestones', pase: 'Season Pass' };
 const DOCK_ACC = { 122: 'equipo', 117: 'bolsa', 118: 'habilidades', 124: 'ficha', 55902: 'quests', 119: 'quests', 125: 'mapa', 120: 'amigos', 123: 'gremio',
   45002: 'mascotas', 121: 'emotes', 12600: 'mall', 59105: 'oro', 45003: 'jefes', 60189: 'logros', 45000: 'fabricar', 45001: 'descomp',

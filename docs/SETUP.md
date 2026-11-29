@@ -8,10 +8,15 @@
 |---|---|
 | Python | 3.10 or newer. The server only uses the standard library. |
 | Browser | A current Chrome, Edge, Firefox or Safari. WebGL is used for the optional HD-2D filter. |
-| Disk | About 4 GB for the resource store, plus up to 1 GB of decoded caches. |
-| The original client | A Myth Angels Online (天使之戀2 Online 7.7.8.4) installation, needed **once**. |
 
-## 1. Build the resource store (once)
+That is all REMAO needs: `./run_game.sh` serves **Starfall Vale**, REMAO's own world ([OWN_WORLD.md](OWN_WORLD.md)).
+
+## The Myth Angels Online pack (optional)
+
+To play the original game's content you need a Myth Angels Online (天使之戀2 Online 7.7.8.4) installation, about
+4 GB of disk for the resource store and up to 1 GB of decoded caches.
+
+### 1. Build the resource store (once)
 
 REMAO never reads the client while it runs. Instead, `tools/export_resources.py` copies everything it needs
 from the client's `.pak` archives into `resources/`, a content-addressed store that lives next to the code and
@@ -32,12 +37,16 @@ python3 tools/export_resources.py verificar    # compare the store against the .
 If `--cliente-mao` is omitted the tool looks in `$MAO_CLIENTE`, `~/Downloads/MAO`, `../MAO` and
 `../_MAO_Original_Client`.
 
-## 2. The content database
+### 2. The content database
 
 `game/content/content.db` holds every data table of the client (items, monsters, NPCs, maps, quests, shops,
 skills…) translated into columns the server uses. It is built from the client's XML by
-`game/content/import_mao.py`; `run_game.sh` builds it automatically the first time. Like the store, it is
-derived from IGG data and is not committed.
+`game/content/import_mao.py`; `run_game.sh` builds it automatically the first time it finds the client. Like the
+store, it is derived from IGG data and is not committed.
+
+The curated English layers for MAO's own texts (`game/content/traducciones.json`, and `game/content/al2tw_en.json`
+for the AL2 TW import) are part of the local pack too: they rewrite IGG text, so they are not in the repository.
+Put them in `game/content/` if you have them; without them the client's own English is shown.
 
 ## 3. Run
 
@@ -49,6 +58,7 @@ python3 game/server/main.py --debug            # enables GM / debug chat command
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `REMAO_MUNDO` | `auto` | `propio` (Starfall Vale), `mao` (the MAO pack) or `auto` (the MAO pack when it is installed) |
 | `MAO_PUERTO` / `--puerto` | `8095` | HTTP + WebSocket port |
 | `MAO_HOST` / `--host` | `127.0.0.1` | Interface to listen on. Keep it local unless you know what you are sharing. |
 | `MAO_DEBUG` / `--debug` | off | GM commands for everyone (see [GAMEPLAY.md](GAMEPLAY.md#gm-and-debug-commands)) |
@@ -56,7 +66,8 @@ python3 game/server/main.py --debug            # enables GM / debug chat command
 | `MAO_CLIENTE` | auto | Client folder, only used when there is no store |
 | `AO_CACHE_FUENTES` | `web_cache/sources/` | Where decoded sprites, maps and icons are cached |
 
-Player data (accounts, characters) lives in `game/data/saves.db`.
+Player data (accounts, characters) lives in `game/data/saves.db` (MAO pack) or `game/data_mundo/saves.db`
+(Starfall Vale); `MAO_DATOS` moves it.
 
 ## Troubleshooting
 

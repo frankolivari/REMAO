@@ -29,7 +29,7 @@ function Inicio() {
     <ol class="gd-pasos">
       <li><b>Talk to ${MUNDO.guia}</b> in ${MUNDO.ciudad}. Click an NPC to talk; your first quests come from there.</li>
       <li><b>Move</b> by clicking the ground (hold the button to keep walking) or with the arrow keys. Click the <b>minimap</b> or the <b>World map</b> ${Kb('mapa')} to walk to a spot.</li>
-      <li><b>Follow your quests</b> in the Angel Diary ${Kb('quests')}. The tracker on the right shows the current step of each quest; click it to open the diary.</li>
+      <li><b>Follow your quests</b> in the ${MUNDO.diario} ${Kb('quests')}. The tracker on the right shows the current step of each quest; click it to open the diary.</li>
       <li><b>Fight</b>: click a monster to attack it. ${Kb('objetivo')} selects the nearest one and ${Kb('atacar')} attacks it.</li>
       <li><b>Equip</b> what you find: open the Backpack ${Kb('bolsa')} and click an item to use or equip it. Right click an item for more options.</li>
       <li><b>Change map</b> by walking onto the glowing floor points at the edge of each area.</li>
@@ -86,7 +86,7 @@ function Combate() {
 function Progreso() {
   return html`<div class="gd-pag">
     <ul>
-      <li><b>Quests</b> are the fastest way to level up early on. NPCs in every town have work for you; the Angel Diary ${Kb('quests')} lists what each quest asks for.</li>
+      <li><b>Quests</b> are the fastest way to level up early on. NPCs in every town have work for you; the ${MUNDO.diario} ${Kb('quests')} lists what each quest asks for.</li>
       ${MUNDO.avanzada ? html`<li><b>Advanced class</b>: at level 80, visit the <b>Eye of the Sky</b> to take your class's advanced class. Its skills appear in the <b>2nd Job</b> tab of the Skills window.</li>` : ''}
       <li><b>Instances</b> are private copies of dungeons for you or your team. Higher difficulties give more EXP and better drops. You can enter the same instance up to 4 times every 2 hours.</li>
       <li><b>Equipment</b> can be enhanced (+1, +2…), fitted with gems and refined with green attributes. The Monster Manual ${Kb('jefes')} shows where each boss lives and what it drops.</li>
