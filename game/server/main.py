@@ -57,7 +57,7 @@ class Servidor:
 
     async def correr(self):
         srv = await asyncio.start_server(self._atender, self.host, self.puerto)
-        log.info('MAO web en http://%s:%s/', self.host, self.puerto)
+        log.info('REMAO is running: open http://%s:%s/ in your browser (close this window to stop it)', self.host, self.puerto)
         async with srv:
             await srv.serve_forever()
 

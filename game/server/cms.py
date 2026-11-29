@@ -264,7 +264,7 @@ class CMS:
     def reglas(self):
         import content
         f = self.dir / 'reglas.json'
-        propias = json.loads(f.read_text()) if f.exists() else {}
+        propias = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
         notas = self._notas_reglas()
         out = []
         for k, v in sorted(self.c.reglas.items()):
@@ -295,7 +295,7 @@ class CMS:
         if k not in content.REGLAS:
             raise ValueError('unknown rule')
         f = self.dir / 'reglas.json'
-        propias = json.loads(f.read_text()) if f.exists() else {}
+        propias = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
         if quitar:
             propias.pop(k, None)
             self.c.reglas[k] = content.REGLAS[k]
@@ -311,7 +311,7 @@ class CMS:
                 v = json.loads(v)
             propias[k] = v
             self.c.reglas[k] = v
-        f.write_text(json.dumps(propias, ensure_ascii=False, indent=1))
+        f.write_text(json.dumps(propias, ensure_ascii=False, indent=1), encoding='utf-8')
         self.c._cache.clear()
         self.auditar(autor, 'rule', {'k': k, 'v': None if quitar else v})
 

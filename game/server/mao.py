@@ -118,7 +118,7 @@ else:
             for suf in ('', '_t6'):
                 f = A.CACHE / 'icon' / f'{int(n)}{suf}'
                 if f.with_suffix('.png').exists():
-                    return f.with_suffix('.png').read_bytes(), _json.loads(f.with_suffix('.json').read_text())
+                    return f.with_suffix('.png').read_bytes(), _json.loads(f.with_suffix('.json').read_text(encoding='utf-8'))
             raise KeyError(f'icono {n}')
         A.icono_png = _icono_cache
         A.objetos_obd = lambda: {}

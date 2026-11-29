@@ -38,7 +38,7 @@ def chardef(A):
         t = A.leer('setting/chardef.xml').decode('utf-8', errors='replace')
     except Exception:
         if cache.exists():               # sin el cliente (solo la cache)
-            _CD = json.loads(cache.read_text())
+            _CD = json.loads(cache.read_text(encoding='utf-8'))
             return _CD
         raise
 
@@ -78,7 +78,7 @@ def chardef(A):
            'capas': list(CAPAS), 'sonidos': sonidos}
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(_CD, ensure_ascii=False))
+        cache.write_text(json.dumps(_CD, ensure_ascii=False), encoding='utf-8')
     except OSError:
         pass
     return _CD

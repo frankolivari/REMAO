@@ -55,7 +55,7 @@ def _version_elegida():  # r40 version
     if v is None:
         datos = pathlib.Path(os.environ.get('AO_DATOS') or RAIZ / 'game' / 'data')
         try:
-            v = json.loads((datos / 'version.json').read_text()).get('hasta')
+            v = json.loads((datos / 'version.json').read_text(encoding='utf-8')).get('hasta')
         except (OSError, ValueError, AttributeError):
             v = None
     bajos = [n.lower() for n in _pk.ORDEN]
@@ -96,7 +96,7 @@ def _json_cache(f):
     """Lee un JSON de web_cache/, o None si no esta, esta vacio o roto."""
     try:
         if f.exists() and f.stat().st_size:
-            return json.loads(f.read_text())
+            return json.loads(f.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         pass
     return None
@@ -130,7 +130,7 @@ def indice():
         firma = _firma_paks()
         if f.exists():
             try:
-                d = json.loads(f.read_text())
+                d = json.loads(f.read_text(encoding='utf-8'))
                 if d.get('firma') == firma or not firma:
                     _INDICE = {k: tuple(v) for k, v in d['entradas'].items()}
                     return _INDICE
@@ -296,7 +296,7 @@ def _cacheado(nombre, generar):
         try:
             png = png_f.read_bytes()
             if png[:8] == b'\x89PNG\r\n\x1a\n':
-                return png, json.loads(meta_f.read_text())
+                return png, json.loads(meta_f.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             pass                      # a medio escribir: se vuelve a generar
     png, meta = generar()
@@ -627,7 +627,7 @@ def _apariencias_pipeline():
         return {}
     if _PIPE['mtime'] != mt:
         try:
-            _PIPE['d'] = json.loads(f.read_text())
+            _PIPE['d'] = json.loads(f.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             _PIPE['d'] = {}
         _PIPE['mtime'] = mt
@@ -1261,7 +1261,7 @@ def _sprite_pipeline(sid):
     if _SPR_PIPE is None:
         _SPR_PIPE = {}
         try:
-            d = json.loads((CACHE / 'pipeline' / 'v1' / 'sprites.json').read_text())
+            d = json.loads((CACHE / 'pipeline' / 'v1' / 'sprites.json').read_text(encoding='utf-8'))
             for grupo in d.values():
                 for k, v in (grupo or {}).items():
                     if v and v.get('shp') and str(k).isdigit():

@@ -128,7 +128,7 @@ class Contenido:
             f = pathlib.Path(datos) / 'reglas.json'
             if f.exists():
                 try:
-                    self.reglas.update(json.loads(f.read_text()))
+                    self.reglas.update(json.loads(f.read_text(encoding='utf-8')))
                 except ValueError:
                     pass
 

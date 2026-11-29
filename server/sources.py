@@ -452,7 +452,7 @@ def crcs(fuente: str) -> dict:
         f = cache(fuente) / 'crc_paks.json'
         firma = A._firma_paks()
         try:
-            d = json.loads(f.read_text())
+            d = json.loads(f.read_text(encoding='utf-8'))
             if d.get('firma') == firma or not firma:
                 _CRC[fuente] = d['crc']
                 return _CRC[fuente]
