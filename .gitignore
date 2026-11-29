@@ -67,3 +67,4 @@ game/tests/recorrido_etapas.json
 # arte generado con IA (crudo) y la clave del servicio
 .clave_gemini
 arte_generado/
+remao_log.txt

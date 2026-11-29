@@ -398,11 +398,22 @@ def main():
     ap.add_argument('--puerto', type=int, default=int(os.environ.get('MAO_PUERTO', 8095)))
     ap.add_argument('--debug', action='store_true', default=bool(os.environ.get('MAO_DEBUG')))
     a = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s', force=True)
+    # a la consola y a remao_log.txt (en la carpeta del juego): si algo falla, ese archivo es lo que hay que mandar
+    formato = '%(asctime)s %(name)s %(levelname)s %(message)s'
+    manejadores = [logging.StreamHandler()]
+    try:
+        manejadores.append(logging.FileHandler(AQUI.parents[1] / 'remao_log.txt', encoding='utf-8'))
+    except OSError:
+        pass
+    logging.basicConfig(level=logging.INFO, format=formato, handlers=manejadores, force=True)
+    log.info('REMAO starting (Python %s, %s)', sys.version.split()[0], sys.platform)
     try:
         asyncio.run(main_async(a))
     except KeyboardInterrupt:
         pass
+    except BaseException:
+        log.exception('The server stopped because of an error. Send remao_log.txt to whoever gave you the game.')
+        raise
 
 
 if __name__ == '__main__':

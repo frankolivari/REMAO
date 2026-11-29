@@ -2629,7 +2629,10 @@ class Mundo:
                     log.exception('tarea programada')
             for mid, m in list(self.mapas.items()):
                 if m.jugadores():
-                    m.tick(ahora, dt)
+                    try:
+                        m.tick(ahora, dt)
+                    except Exception:                # un mapa con un error no puede tirar el servidor entero
+                        log.exception('tick del mapa %s', mid)
                 elif m.vacio_desde and ahora - m.vacio_desde > (self.c.regla('etapa_vacia_s') if m.etapa else DORMIR_S):
                     del self.mapas[mid]          # se duerme: la proxima vez se despierta entero (una etapa, de cero)
                     if isinstance(mid, str):
