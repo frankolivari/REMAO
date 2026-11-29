@@ -262,6 +262,8 @@ function Retrato({ capas, ancho = 120, alto = 150, escala = 1 }) {
 export function Personajes() {
   const [creando, setCreando] = useState(false);
   const lista = E.personajes || [];
+  // mientras se crea, la lista no se dibuja: los paneles son translucidos y se veia a traves del dialogo
+  if (creando) return html`<div class="pantalla-pj"><${Crear} cerrar=${() => setCreando(false)} /></div>`;
   return html`<div class="pantalla-pj">
     <h2>Choose your character</h2>
     <div class="pjs">
@@ -273,7 +275,6 @@ export function Personajes() {
       </div>`)}
       ${lista.length < (E.maxPj || 3) ? html`<div class="pj nuevo" onClick=${() => setCreando(true)}><span class="mas">+</span>New character</div>` : ''}
     </div>
-    ${creando ? html`<${Crear} cerrar=${() => setCreando(false)} />` : ''}
   </div>`;
 }
 
@@ -284,7 +285,11 @@ function Crear({ cerrar }) {
   const [color, setColor] = useState(0);
   const [piel, setPiel] = useState(0);
   const [clase, setClase] = useState(0);
+  const [antes, setAntes] = useState(null);         // cuantos personajes habia al mandar (null: sin mandar)
   const d = DOLL.d;
+  // el servidor contesta con la lista nueva (se cierra) o con un aviso de error (se muestra aca)
+  if (antes != null && (E.personajes || []).length > antes) { setTimeout(cerrar, 0); }
+  const nombreOk = /^[A-Za-z0-9_]{3,16}$/.test(nombre);
   if (!d) return html`<div class="caja crear">Loading…</div>`;
   const pelos = d.pelo[genero] || [];
   const capas = [{ id: d.cuerpo[genero], e: '裸體', ...(piel && (d.piel[piel][0] || d.piel[piel][1]) ? { t: d.piel[piel].join(',') } : {}) },
@@ -295,7 +300,8 @@ function Crear({ cerrar }) {
     <div class="crear-fila">
       <${Retrato} capas=${capas} ancho=${170} alto=${230} escala=${1.5} />
       <div class="crear-opciones">
-        <label>Name<input value=${nombre} maxLength="16" onInput=${(e) => setNombre(e.target.value)} /></label>
+        <label>Name<input value=${nombre} maxLength="16" onInput=${(e) => { setNombre(e.target.value); E.errorCrear = ''; }} /></label>
+        <div class=${'chico-txt ' + (nombre && !nombreOk ? 'malo' : 'tenue')}>3 to 16 letters, numbers or _ (no spaces).</div>
         <div class="fila">Gender
           <button class=${genero === 'b' ? '' : 'secundario'} onClick=${() => { setGenero('b'); setPelo(0); }}>Boy</button>
           <button class=${genero === 'g' ? '' : 'secundario'} onClick=${() => { setGenero('g'); setPelo(0); }}>Girl</button></div>
@@ -308,8 +314,10 @@ function Crear({ cerrar }) {
     <div class="crear-clase"><div class="tenue">Class</div><${ElegirClase} clase=${clase} setClase=${setClase} /></div>
     <div class="tenue">${MUNDO.propio ? `You start in ${MUNDO.ciudad}. Elder Maren by the fountain will tell you where to begin.`
       : 'You start in Celestial Athens. At higher levels each class can take an advanced class in the Eye of the Sky.'}</div>
-    <div class="fila"><button disabled=${!clase} onClick=${() => { mandar({ t: 'crear_pj', nombre, genero, pelo, color_pelo: color, piel, clase }); cerrar(); }}>Create</button>
-      <button class="secundario" onClick=${cerrar}>Cancel</button></div>
+    ${E.errorCrear ? html`<div class="malo">${E.errorCrear}</div>` : ''}
+    <div class="fila"><button disabled=${!clase || !nombreOk} title=${!nombreOk ? 'Type a valid name first' : !clase ? 'Choose a class first' : ''}
+        onClick=${() => { E.errorCrear = ''; setAntes((E.personajes || []).length); mandar({ t: 'crear_pj', nombre, genero, pelo, color_pelo: color, piel, clase }); }}>Create</button>
+      <button class="secundario" onClick=${() => { E.errorCrear = ''; cerrar(); }}>Cancel</button></div>
   </div>`;
 }
 

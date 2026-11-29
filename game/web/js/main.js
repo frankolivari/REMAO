@@ -45,7 +45,10 @@ al('mall', (m) => { E.mall = m; });
 al('ag', (m) => { E.ag = m.ag; if (m.bonus != null) E.bonus = m.bonus; });
 al('mall_bolsa', (m) => { E.mallBolsa = m.bolsa; E.mallFav = m.fav; });
 al('mall_probador', (m) => { E.mallProbador = m.capas; });
-al('aviso', (m) => aviso(m.texto, m.tipo));
+al('aviso', (m) => {
+  if (E.pantalla === 'personajes' && m.tipo === 'malo') E.errorCrear = m.texto;     // (en la pantalla de personajes no hay HUD)
+  aviso(m.texto, m.tipo);
+});
 al('chat', (m) => { if (m.canal !== 'susurro' && m.de && E.amigos && (E.amigos.negra || []).some((n) => n.toLowerCase() === String(m.de).toLowerCase())) return; E.chat.push({ canal: m.canal, de: m.de, a: m.a, mio: !!m.yo, texto: m.texto, t: Date.now() }); if (E.chat.length > 200) E.chat.shift(); });
 al('dialogo', (m) => { E.dialogo = m; E.tienda = null; const v = E.ventanas.dialogo || (E.ventanas.dialogo = {}); v.abierta = true; v.z = ++E.zTop; });
 al('dialogo_fin', () => { E.dialogo = null; });
