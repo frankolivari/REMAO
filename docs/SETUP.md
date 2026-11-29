@@ -21,6 +21,11 @@ the account name, sign in again and open http://127.0.0.1:8095/cms.
 To play the original game's content you need a Myth Angels Online (天使之戀2 Online 7.7.8.4) installation, about
 4 GB of disk for the resource store and up to 1 GB of decoded caches.
 
+If someone who has the client gives you a ready-made pack (`REMAO_MAO_pack.zip`: `resources/`, `content.db` and
+the English layers, made with `zip -0` from their copy), you can skip steps 1 and 2: extract it into the REMAO folder
+(on Windows, put it in Downloads and double-click `install_mao_pack.bat`). The pack is IGG data: share it privately,
+never in the repository.
+
 ### 1. Build the resource store (once)
 
 REMAO never reads the client while it runs. Instead, `tools/export_resources.py` copies everything it needs
