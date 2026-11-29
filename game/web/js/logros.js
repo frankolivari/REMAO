@@ -131,6 +131,12 @@ export function abrirTitulos() { if (!E.logros) mandar({ t: 'logros' }); st().ti
 // Lo mismo que la 60001 (las 6 categorias x 3 subcategorias, los mismos filtros de visibilidad, el premio, los titulos y
 // las estadisticas) en HTML: todas las de la subcategoria en una lista con su barra de progreso, una busqueda en todas,
 // el % de cada categoria y el resumen arriba.
+// sin los textos del cliente (el mundo propio): los nombres de las categorias, subcategorias y bonos
+const CAT_EN = ['General', 'Instances', 'Quests', 'Systems', 'Luck', 'Other'];
+const SUB_EN = ['General', 'Character', 'Skills', 'Normal', 'Extra', 'Special', 'Main story', 'Side quests', 'Other', 'Combat',
+  'Happiness', 'Events', 'Treasure', 'Equipment', 'Mystery', 'Pets', 'Mounts', 'Exploration'];
+const BONO_EN = ['Max HP', 'Attack', 'Defense', 'Accuracy', 'Block', 'Critical', 'Attack speed', 'Fire resistance', 'Lightning resistance',
+  'Direct damage', 'Max MP', 'Magic attack', 'Magic defense', 'Agility', 'Constitution', 'Spirit', 'Move speed', 'Ice resistance', 'Shadow resistance'];
 const BONO_T = [561, 2129, 2114, 2117, 2125, 2126, 594, 2122, 2121, 2266, 562, 2115, 2116, 2118, 2119, 2120, 2128, 2123, 2124];
 const limpiar = (t) => String(t || '').replace(/\/c([$#][0-9a-fA-F]+|\*)/g, '').trim();
 function LogrosM() {
@@ -142,8 +148,11 @@ function LogrosM() {
   const cat = L.catalogo || [];
   const vis = cat.filter((d) => d.vis > 0);
   const hechos = vis.filter((d) => hecho(d.id));
-  const nombreSub = (k) => texto(60014 + k) || `#${k + 1}`;
-  const nombreCat = (m) => texto(PRINCIPAL[m]) || `#${m + 1}`;
+  const nombreSub = (k) => texto(60014 + k) || SUB_EN[k] || `#${k + 1}`;
+  const nombreCat = (m) => texto(PRINCIPAL[m]) || CAT_EN[m] || `#${m + 1}`;
+  // las subcategorias sin logros no se muestran (el mundo propio tiene pocas); si la elegida quedo vacia, la primera con algo
+  const conLogros = new Set(vis.map((d) => d.sub));
+  if (conLogros.size && !conLogros.has(u.sub)) u.sub = Math.min(...conLogros);
   const pct = (l) => (l.length ? Math.round(100 * l.filter((d) => hecho(d.id)).length / l.length) : 0);
   const busca = q.trim().toLowerCase();
   const lista = busca ? vis.filter((d) => (d.nombre + ' ' + d.desc).toLowerCase().includes(busca) && (!d.antes || hecho(d.antes) || hecho(d.id)) && !(u.ocultar && hecho(d.id)))
@@ -151,7 +160,7 @@ function LogrosM() {
   const medallas = [0, 1, 2, 3].map((dd) => vis.filter((d) => d.dif === dd && hecho(d.id)).length);
   const conTitulo = cat.filter((d) => d.titulo && hecho(d.id)).sort((a, b) => a.id - b.id);
   const premio = (d) => {
-    const bonos = d.bonos.filter(([t]) => t >= 0).map(([t, v]) => `${T(BONO_T[t])} +${v}`);
+    const bonos = d.bonos.filter(([t]) => t >= 0).map(([t, v]) => `${T(BONO_T[t]) || BONO_EN[t]} +${v}`);
     return { bonos, item: d.premio, titulo: d.titulo ? limpiar(d.titulo) : '' };
   };
   const tarjeta = (d) => {
@@ -185,8 +194,9 @@ function LogrosM() {
       <div class="lg-cuerpo">
         <nav class="lg-nav">${[0, 1, 2, 3, 4, 5].map((m) => {
           const deCat = vis.filter((d) => Math.floor(d.sub / 3) === m);
+          if (!deCat.length) return null;
           return html`<div class="lg-cat"><div class="lg-cat-n"><span>${nombreCat(m)}</span><small>${pct(deCat)}%</small></div>
-            ${[0, 1, 2].map((j) => { const k = m * 3 + j, deSub = vis.filter((d) => d.sub === k);
+            ${[0, 1, 2].filter((j) => conLogros.has(m * 3 + j)).map((j) => { const k = m * 3 + j, deSub = vis.filter((d) => d.sub === k);
               return html`<button class=${!busca && u.sub === k ? 'activa' : ''} onClick=${() => { u.sub = k; setQ(''); avisar(); }}>
                 ${nombreSub(k)}<span>${deSub.filter((d) => hecho(d.id)).length}/${deSub.length}</span></button>`; })}</div>`;
         })}</nav>

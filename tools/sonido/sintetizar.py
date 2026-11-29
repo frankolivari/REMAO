@@ -274,6 +274,41 @@ def voz(f0, dur, formantes, semilla=0, ruidoso=0.0):
     return x * env(len(t), 0.01, 0.05, 0.8, dur * 0.4)
 
 
+# las vocales de los emotes: formantes (Hz, ganancia); el genero los corre un poco
+VOCALES = {'a': [(800, 1.0), (1250, 0.6)], 'o': [(520, 1.0), (900, 0.6)], 'e': [(480, 1.0), (1900, 0.5)],
+           'm': [(280, 1.0), (1100, 0.15)], 'i': [(320, 1.0), (2300, 0.5)]}
+# las silabas de cada emote: (inicio s, duracion s, tono al empezar, tono al terminar (x f0), vocal)
+EMOTES = {
+    0: [(0, 0.12, 1.0, 1.05, 'm'), (0.16, 0.16, 1.2, 1.3, 'm')],                              # Happy
+    1: [(0, 0.09, 1.25, 1.2, 'a'), (0.13, 0.09, 1.2, 1.15, 'a'), (0.26, 0.11, 1.15, 1.05, 'a')],  # Laugh
+    2: [(0, 0.38, 1.05, 1.0, 'o')],                                                            # Love ("aww")
+    3: [(0, 0.45, 1.1, 0.75, 'o')],                                                            # Sad
+    4: [(0, 0.22, 0.8, 0.72, 'm'), (0.24, 0.12, 0.85, 0.7, 'a')],                              # Angry
+    5: [(0, 0.2, 1.05, 1.55, 'o')],                                                            # Surprised
+    6: [(0, 0.26, 0.95, 1.4, 'm')],                                                            # Huh?
+    7: [(0, 0.12, 1.15, 1.1, 'e'), (0.18, 0.28, 1.05, 0.85, 'e')],                             # Phew
+    11: [(0, 0.55, 1.25, 0.8, 'a')],                                                           # Sleepy (bostezo)
+    12: [(0, 0.12, 1.0, 1.0, 'a'), (0.15, 0.12, 1.12, 1.12, 'a'), (0.3, 0.18, 1.26, 1.26, 'a')],   # La la la
+    20: [(0, 0.18, 1.1, 1.5, 'a')],                                                            # Idea!
+    22: [(0, 0.1, 1.0, 1.1, 'i'), (0.12, 0.26, 1.35, 1.25, 'e')],                              # Great!
+}
+
+
+def voz_emote(silabas, f0, corrimiento=1.0, semilla=0):
+    """Un emote dicho: silabas con su curva de tono (pulso glotal por dos formantes), un poco de aire."""
+    dur = max(a + d for a, d, *_ in silabas) + 0.08
+    out = np.zeros(int(dur * SR))
+    for a, d, t0, t1, v in silabas:
+        t = t_(d)
+        f = f0 * (t0 + (t1 - t0) * t / d)
+        fase = 2 * np.pi * np.cumsum(f * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * t))) / SR
+        pulso = np.sign(np.sin(fase)) * 0.35 + np.sin(fase)
+        x = sum(bandpass(pulso, fm * corrimiento * 0.85, fm * corrimiento * 1.15) * g for fm, g in VOCALES[v])
+        x += bandpass(ruido(d, semilla), 500, 4000) * 0.04
+        poner(out, x * env(len(t), 0.015, 0.04, 0.85, d * 0.35), a, 1.0)
+    return out
+
+
 def chirrido(dur, f0, f1, semilla=0):
     t = t_(dur)
     f = f0 * (f1 / f0) ** (t / dur)
@@ -304,6 +339,9 @@ def sonidos():
     for i in range(1, 5):
         s[f'b00{i}'] = voz(130 + i * 8, 0.28, [(600, 1.0), (1100, 0.5)], i, 0.1)
         s[f'g00{i}'] = voz(260 + i * 12, 0.26, [(800, 1.0), (1500, 0.5)], i, 0.05)
+    for t, silabas in EMOTES.items():                     # los emotes del jugador: b/g (T + 17)
+        s[f'b{t + 17:03d}'] = voz_emote(silabas, 150, 1.0, t)
+        s[f'g{t + 17:03d}'] = voz_emote(silabas, 290, 1.17, t)
     s['quest1'] = acorde_aviso([72, 76, 79, 84])
     s['quest2'] = acorde_aviso([79, 84, 88, 91], 1.2)
     s['go1'] = acorde_aviso([67, 72], 0.5)

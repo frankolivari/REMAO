@@ -14,7 +14,9 @@
     "hp_base": 110, "hp_por_nivel": 20,
     "mp_base": 55, "mp_por_nivel": 8,
     "atk_base": 8, "atk_por_nivel": 3,
+    "emote_barra_inicial": [0, 1, 2, 3, 4, 5, 6, 10, 11, 7],
     "mall_extra": []
   },
+  "emotes": ["Happy", "Laugh", "Love", "Sad", "Angry", "Surprised", "Huh?", "Phew", "Sleepy", "La la la", "Idea!", "Great!"],
   "niveles": {"max": 60, "exp_base": 60, "exp_crece": 1.32, "exp_lineal": 40, "hab_base": 80, "hab_crece": 1.25}
 }

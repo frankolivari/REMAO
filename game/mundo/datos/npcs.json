@@ -1,5 +1,5 @@
 {
-  "_nota": "Cada NPC: sprite (arte/sprites), mapa, x, y, dir (3 espalda .. 7 de frente; 0-2 espejados) y su dialogo. Un dialogo es un grafo de nodos: 'ramas' [{si: [condiciones], ir: nodo}] (la primera que se cumple), 'hacer' [acciones], 'texto', 'opciones' [[texto, nodo o null para cerrar]], 'sig' (nodo siguiente). El NPC entra por 'inicio'. Condiciones: paso q k, hecha q, curso q, tiene item n, nivel n, clase k (con '!' adelante, negada). Acciones: mision q k, premio q, ver_premio q, dar item n, quitar item n, exp n, oro n, tienda n, viajar mapa punto, renacer punto mapa.",
+  "_nota": "Cada NPC: sprite (arte/sprites), mapa, x, y, dir (3 espalda .. 7 de frente; 0-2 espejados) y su dialogo. Un dialogo es un grafo de nodos: 'ramas' [{si: [condiciones], ir: nodo}] (la primera que se cumple), 'hacer' [acciones], 'texto', 'opciones' [[texto, nodo o null para cerrar]], 'sig' (nodo siguiente). El NPC entra por 'inicio'. Condiciones: paso q k, hecha q, curso q, tiene item n, nivel n, clase k (con '!' adelante, negada). Acciones: mision q k, premio q, ver_premio q, dar item n, quitar item n, exp n, oro n, tienda n, viajar mapa punto, renacer punto mapa, logro id (logros.json).",
   "npcs": [
     {"id": 1, "nombre": "Elder Maren", "sprite": 41001, "mapa": 1, "x": 40, "y": 25, "dir": 7,
      "dialogo": {
@@ -34,7 +34,7 @@
          {"si": [["hecha", 2], ["!curso", 4], ["!hecha", 4], ["nivel", 3]], "ir": "q4_oferta"},
          {"si": [["paso", 4, 0]], "ir": "q4_recordar"},
          {"si": [["paso", 4, 1]], "ir": "q4_fin"}], "sig": "charla"},
-       "q1_fin": {"texto": "So Maren sent you. Good. I've got four guards and a lot of forest.\nTake this, it isn't much, and listen well: the road east leads into the Whisperwood.", "hacer": [["mision", 1, 1], ["premio", 1]], "sig": "q2_oferta"},
+       "q1_fin": {"texto": "So Maren sent you. Good. I've got four guards and a lot of forest.\nTake this, it isn't much, and listen well: the road east leads into the Whisperwood.", "hacer": [["mision", 1, 1], ["premio", 1], ["logro", 6]], "sig": "q2_oferta"},
        "q2_oferta": {"texto": "Moss Slimes keep sliding out of the wood and onto the road. Harmless alone, a nuisance by the dozen. Squash eight of them and the merchants will thank you.",
          "opciones": [["Consider it done.", "q2_acepta"], ["Not now.", null]]},
        "q2_acepta": {"texto": "The east gate is right behind me. The slimes like the damp ground near the edge of the wood.", "hacer": [["mision", 2, 0]], "opciones": [["Off I go.", null]]},
@@ -60,7 +60,7 @@
          "opciones": [["I'll gather some.", "q3_acepta"], ["Show me your goods.", "tienda"], ["Not now.", null]]},
        "q3_acepta": {"texto": "Puffcaps are the little mushrooms that bounce around near the slimes. Bring me six spores!", "hacer": [["mision", 3, 0]], "opciones": [["Back soon.", null]]},
        "q3_recordar": {"texto": "Six Puffcap spores, please! Meanwhile, need anything?", "opciones": [["Show me your goods.", "tienda"], ["Not now.", null]]},
-       "q3_fin": {"texto": "Six spores! You're a treasure. Here, fresh from the pot.", "hacer": [["mision", 3, 1], ["premio", 3]], "opciones": [["Show me your goods.", "tienda"], ["Thanks, Tilda.", null]]}
+       "q3_fin": {"texto": "Six spores! You're a treasure. Here, fresh from the pot.", "hacer": [["mision", 3, 1], ["premio", 3], ["logro", 10]], "opciones": [["Show me your goods.", "tienda"], ["Thanks, Tilda.", null]]}
      }},
 
     {"id": 4, "nombre": "Borin the Smith", "sprite": 41004, "mapa": 1, "x": 22, "y": 28, "dir": 6,
@@ -124,7 +124,7 @@
        "q6_premio4": {"hacer": [["dar", 1324, 1], ["dar", 1334, 1]], "sig": "q6_gracias"},
        "q6_premio13": {"hacer": [["dar", 1325, 1], ["dar", 1335, 1]], "sig": "q6_gracias"},
        "q6_premio16": {"hacer": [["dar", 1326, 1], ["dar", 1336, 1]], "sig": "q6_gracias"},
-       "q6_gracias": {"texto": "You actually did it. The wood feels lighter already.\nBorin sent this gear with me in case someone earned it. It's yours. Elder Maren will want to hear about this.", "hacer": [["mision", 6, 3], ["premio", 6]], "opciones": [["Thank you, Lyra.", null]]},
+       "q6_gracias": {"texto": "You actually did it. The wood feels lighter already.\nBorin sent this gear with me in case someone earned it. It's yours. Elder Maren will want to hear about this.", "hacer": [["mision", 6, 3], ["premio", 6], ["logro", 7]], "opciones": [["Thank you, Lyra.", null]]},
        "despues": {"texto": "The wolves are scattered and the grove is quiet. The steppe lies east of here, past the river. Rest by the fire if you need to.", "opciones": [["Rest here.", "renacer"], ["Farewell.", null]]}
      }},
 
@@ -161,7 +161,7 @@
        "q9_premio4": {"hacer": [["dar", 1532, 1]], "sig": "q9_gracias"},
        "q9_premio13": {"hacer": [["dar", 1542, 1]], "sig": "q9_gracias"},
        "q9_premio16": {"hacer": [["dar", 1552, 1]], "sig": "q9_gracias"},
-       "q9_gracias": {"texto": "Feel that heat? That core will keep my forge going all winter. As promised, a proper weapon, forged with a bit of golem in it.\nThe crypt road is open now. Be careful down there.", "hacer": [["mision", 9, 2], ["premio", 9]], "opciones": [["Thank you.", null]]}
+       "q9_gracias": {"texto": "Feel that heat? That core will keep my forge going all winter. As promised, a proper weapon, forged with a bit of golem in it.\nThe crypt road is open now. Be careful down there.", "hacer": [["mision", 9, 2], ["premio", 9], ["logro", 8]], "opciones": [["Thank you.", null]]}
      }},
 
     {"id": 10, "nombre": "Crypt Warden", "sprite": 41009, "mapa": 4, "x": 40, "y": 62, "dir": 5,
@@ -179,7 +179,7 @@
          "opciones": [["I will end it.", "q10_acepta"], ["I need to prepare.", null]]},
        "q10_acepta": {"texto": "May your light hold. Rest by my lamp before you go further.", "hacer": [["mision", 10, 0], ["renacer", 1, 4]], "opciones": [["Thank you.", null]]},
        "q10_recordar": {"texto": "Five Grave Knights, then the Hollow King in the northern throne room.", "opciones": [["Rest here.", "renacer"], ["Going.", null]]},
-       "q10_fin": {"texto": "The halls are silent. I can hear water dripping for the first time in years.\nYou have done what an order of wardens could not, %1. Brightwater will sing about this. Elder Maren must hear it from you.", "hacer": [["mision", 10, 3], ["premio", 10]], "opciones": [["Rest now, Warden.", null]]},
+       "q10_fin": {"texto": "The halls are silent. I can hear water dripping for the first time in years.\nYou have done what an order of wardens could not, %1. Brightwater will sing about this. Elder Maren must hear it from you.", "hacer": [["mision", 10, 3], ["premio", 10], ["logro", 9]], "opciones": [["Rest now, Warden.", null]]},
        "q11_oferta": {"texto": "The ward lamps keep the lesser dead from rising. Their oil comes from the Lantern Ghouls, of all things. Bring me five measures whenever you can.",
          "opciones": [["I'll bring oil.", "q11_acepta"], ["Not now.", null]]},
        "q11_acepta": {"texto": "The ghouls haunt the eastern halls.", "hacer": [["mision", 11, 0]], "opciones": [["Right.", null]]},

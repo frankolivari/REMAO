@@ -39,7 +39,7 @@ CATEGORIA_RANURA = {'劍': '右手裝備', '弓箭': '右手裝備', '杖': '右
 # condiciones y acciones de los dialogos (los numeros de eventdef.xml que entiende game/server/script.py)
 CONDICION = {'paso': 2, 'hecha': 11, 'curso': 13, 'tiene': 6, 'nivel': 3, 'clase': 42}
 ACCIONES = {'mision': 4, 'premio': 48, 'ver_premio': 71, 'dar': 10, 'quitar': 9, 'exp': 7, 'oro': 19, 'tienda': 14,
-            'viajar': 3, 'renacer': 17}
+            'viajar': 3, 'renacer': 17, 'logro': 108}
 
 
 def _leer(nombre):
@@ -446,14 +446,55 @@ def firma():
     return h.hexdigest()[:16]
 
 
+# los logros: la categoria y las reglas como las nombra achievement.xml (las que mide game/server/logros.py)
+CAT_LOGRO = {'general': ('一般成就', '一般'), 'personaje': ('一般成就', '角色'), 'habilidades': ('一般成就', '技能'),
+             'principal': ('任務成就', '主線'), 'secundaria': ('任務成就', '支線'), 'combate': ('系統成就', '戰鬥'),
+             'botin': ('運氣成就', '打寶'), 'equipo': ('運氣成就', '裝備'), 'mascotas': ('其他成就', '寵物'),
+             'exploracion': ('其他成就', '探索')}
+REGLA_LOGRO = {'nivel': '達指定等級', 'mata': '殺指定怪編號和數量', 'botin': '打到指定物品和數量', 'usa': '使用物品編號和數量',
+               'oro': '擁有遊戲幣', 'habilidades': '學會技能種類和數量', 'sentado': '角色原地坐著',
+               'muere_por': '被指定編號怪物擊殺次數', 'logro': '複合條件依據成就編號'}
+STAT_LOGRO = {'hp': 'HP最大值', 'mp': 'MP最大值', 'atk': '物攻', 'def': '物防', 'matk': '魔攻', 'mdef': '魔防',
+              'precision': '精準', 'bloqueo': '格擋', 'critico': '爆擊'}
+
+
+def filas_logros():
+    out = []
+    for g in _leer('logros.json')['logros']:
+        cat, sub = CAT_LOGRO[g['cat']]
+        d = {'id': _txt(g['id']), 'name': g['nombre'], 'desc': g.get('desc', ''), '主類別': cat, '次類別': sub,
+             '難度': '藍銅銀金'[g.get('dif', 0)], '顯示': '完成後顯示' if g.get('oculto') else '是'}
+        for k, r in enumerate(g.get('reglas') or [], 1):
+            tipo, args = r[0], list(r[1:])
+            if tipo == 'habilidades':
+                args = ['主動技能' if args[0] == 'activas' else '被動技能', args[1]]
+            d[f'規則{k}類別'] = REGLA_LOGRO[tipo]
+            for j, a in enumerate(args, 1):
+                d[f'規則{k}參數{j}'] = _txt(a)
+        for k, (stat, v) in enumerate(g.get('bonos') or []):
+            sufijo = '' if k == 0 else str(k + 1)
+            d[f'附加能力{sufijo}種類'] = STAT_LOGRO[stat]
+            d[f'附加能力{sufijo}數值'] = _txt(v)
+        if g.get('titulo'):
+            d['稱號'] = g['titulo']
+        out.append(d)
+    return out
+
+
+# los 12 emotes del jugador: e -> T de la tabla del motor (game/server/emotes.py); el nombre va en el string 1512 + T
+EMOTE_T = [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 20, 22]
+
+
 def construir(salida=SALIDA, avisar=print):
     T = Textos()
+    for t, nombre in zip(EMOTE_T, _leer('mundo.json').get('emotes') or []):
+        T.filas['string'][1512 + t] = nombre
     hechizos, ramas = filas_hechizos(T)
     monstruos, botin = filas_monstruos()
     mascotas, curva = filas_mascotas()
     tablas = {'class': filas_clases(T), 'magic': hechizos, 'item': filas_items(), 'monster': monstruos,
               'drop': botin, 'shop': filas_tiendas(), 'setting__level': filas_niveles(), 'quest': filas_quests(),
-              'stage': filas_mapas(T), 'pet': mascotas, 'petattrib': curva}
+              'stage': filas_mapas(T), 'pet': mascotas, 'petattrib': curva, 'achievement': filas_logros()}
     # los mapas: NPC (con su entrada al dialogo), generadores, puntos y portales
     mapas = _leer('mapas.json')['mapas']
     npcs = _leer('npcs.json')['npcs']
@@ -477,7 +518,7 @@ def construir(salida=SALIDA, avisar=print):
     db.executescript((AQUI / 'esquema.sql').read_text(encoding='utf-8'))
     with contextlib.redirect_stdout(io.StringIO()):
         for paso in ('imp_textos', 'imp_clases', 'imp_items', 'imp_monstruos', 'imp_botin', 'imp_niveles',
-                     'imp_hechizos', 'imp_ramas', 'imp_quests', 'imp_mapas', 'imp_mascotas'):
+                     'imp_hechizos', 'imp_ramas', 'imp_quests', 'imp_mapas', 'imp_mascotas', 'imp_logros'):
             getattr(im, paso)(corpus.con, db)
     tipo_mon = {m['id']: m for m in _leer('monstruos.json')['monstruos']}
     for m in mapas:

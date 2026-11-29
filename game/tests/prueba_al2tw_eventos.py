@@ -32,8 +32,11 @@ def main():
     sys.path.insert(0, str(RAIZ / 'server'))
     import sources
     import sqlite3
-    db = sqlite3.connect(f"file:{RAIZ / 'game' / 'content' / 'content.db'}?mode=ro", uri=True)
-    hay = db.execute('select count(*) from mapas where id in (449, 450, 451)').fetchone()[0] == 3
+    ruta = pathlib.Path(os.environ.get('MAO_CONTENIDO') or RAIZ / 'game' / 'content' / 'content.db')
+    hay = False
+    if ruta.exists():
+        db = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
+        hay = db.execute('select count(*) from mapas where id in (449, 450, 451)').fetchone()[0] == 3
     if sources.dir_al2tw() is None or not hay:
         print('  (sin el cliente AL2 TW o sin import_al2tw.py en content.db: no hay mapas 449-451, se saltea)')
         print('FALLOS: 0')

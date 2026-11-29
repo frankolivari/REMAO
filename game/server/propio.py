@@ -118,7 +118,11 @@ def ui():
 
 
 def ui_icono(n, estado='normal'):
-    raise KeyError(f'ui {n}')
+    """Los pocos iconos de interfaz que tiene el mundo propio (arte/ui: las medallas de los logros)."""
+    base = ARTE / 'ui' / str(int(n))
+    if not base.with_suffix('.png').exists():
+        raise KeyError(f'ui {n}')
+    return _png_meta(base)
 
 
 # ------------------------------------------------------------------ PNG (sin filtro) y tenido

@@ -274,9 +274,28 @@ def main():
             J.chat(f"/matar {rey['id']}")
             caido = c.esperar('muere', timeout=6, cond=lambda m: m['id'] == rey['id'])
             ok(caido is not None, 'The Hollow King cae')
-        # todos los mapas tienen info, suelo y paso del tamano del mapa
+        # --- logros y emotes
+        J.limpiar('logros')
+        c.mandar({'t': 'logros'})
+        lg = c.esperar('logros', timeout=6)
+        ok(lg is not None and len(lg.get('catalogo') or []) == 25, 'los 25 logros del mundo propio')
+        if lg:
+            ok(lg['prog'].get('6') == 100 or lg['prog'].get(6) == 100, 'logro A Fresh Start (lo da el dialogo de Rook)')
+            ok(lg['prog'].get('7') == 100 or lg['prog'].get(7) == 100, 'logro Guardian of the Wood (Wolves at the Edge)')
+        J.limpiar('emote')
+        c.mandar({'t': 'emote', 'e': 2})
+        em = c.esperar('emote', timeout=4)
+        ok(em is not None and em.get('n') == 14 and em.get('sonido') == 19, 'el emote Love sobre la cabeza, con su sonido')
         import json
         import urllib.request
+        for ruta in ('/api/emot/em014_1.png', '/api/ui/icono/4014/normal.png', '/api/ui/icono/60034/normal.png',
+                     '/api/sonido/b019.wav', '/api/sonido/g019.wav'):
+            try:
+                cod = urllib.request.urlopen(f'http://127.0.0.1:{puerto}{ruta}').status
+            except Exception as e:
+                cod = getattr(e, 'code', e)
+            ok(cod == 200, f'{ruta} existe')
+        # todos los mapas tienen info, suelo y paso del tamano del mapa
         for mid in (1, 2, 3, 4):
             info = json.loads(urllib.request.urlopen(f'http://127.0.0.1:{puerto}/api/mapa/{mid}.json').read())
             suelo = urllib.request.urlopen(f'http://127.0.0.1:{puerto}/api/mapa/{mid}/suelo.bin').read()

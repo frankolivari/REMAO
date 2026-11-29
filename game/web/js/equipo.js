@@ -6,7 +6,7 @@
 import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import htm from 'htm';
-import { E, avisar, abrir, aviso } from './state.js';
+import { E, avisar, abrir, aviso, MUNDO, mundoListo } from './state.js';
 import { al, mandar } from './network.js';
 import { animarRetrato, iconoUI, CASILLA } from './graphics.js';
 import { ganchosEscena, irA } from './scene.js';
@@ -43,7 +43,7 @@ al('pedido_equipo', (m) => { E.pedidoEquipo = { ...m, hasta: performance.now() +
 // el dibujo w091_03 (icono 50143, 131x37) sobre la cabeza y el texto en dos renglones (59652:
 // workrange 2,2,96,33); encima, la informacion (string 2923)
 const FONDO = new Image();
-FONDO.src = iconoUI(50143);
+mundoListo.then(() => { if (!MUNDO.propio) FONDO.src = iconoUI(50143); });
 let cajas = [];                       // [{x0, y0, x1, y1, e}] de este cuadro
 function renglones(t, n = 16) {
   const out = [];

@@ -11,7 +11,7 @@
 // Coordenadas: el motor original tiene la y hacia ARRIBA (como el servidor);
 // la escena, hacia abajo. Los angulos van de 0 a 255 en sentido antihorario
 // desde el este (192 = de frente). La altura z sube el dibujo.
-import { E } from './state.js';
+import { E, MUNDO, mundoListo } from './state.js';
 import { CASILLA, volumenEfectos, dibujarCapas } from './graphics.js';
 
 const VER = 1;
@@ -25,6 +25,8 @@ const deF = (x) => { f32[0] = x; return i32[0]; };
 
 const SCRIPTS = {};
 async function bajarScript(nombre) {           // r41bq: reintenta (503 / la red); un 404 no
+  await mundoListo;
+  if (MUNDO.propio) throw 404;                 // el mundo propio no tiene magic.so / effect.so
   for (let n = 0; ; n++) {
     try {
       const r = await fetch(`/api/script/${nombre}.so?v=${VER}`);

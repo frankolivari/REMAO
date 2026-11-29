@@ -15,14 +15,15 @@
 import { h } from 'preact';
 import { useState, useRef, useEffect } from 'preact/hooks';
 import htm from 'htm';
-import { E, avisar, alFrente, guardarAjustes, CERRABLES } from './state.js';
+import { E, avisar, alFrente, guardarAjustes, CERRABLES, MUNDO, mundoListo } from './state.js';
 import { iconoUI } from './graphics.js';
 import { conTeclas } from './teclas.js';
 
 const html = htm.bind(h);
 
 export const UI = { listo: false, v: {}, i: {}, c: {}, t: {}, p: {}, tam: {} };
-fetch('/api/ui.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+// el mundo propio no tiene las ventanas del cliente: ni se piden
+mundoListo.then(() => (MUNDO.propio ? null : fetch('/api/ui.json').then((r) => (r.ok ? r.json() : null)))).then((d) => {
   if (!d) return;
   UI.v = d.ventanas || {}; UI.i = d.iconos || {}; UI.c = d.colores || {}; UI.t = d.textos || {}; UI.p = d.plantillas || {};
   UI.listo = true; avisar();

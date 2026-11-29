@@ -14,7 +14,8 @@ const ctx = { E: { ents: new Map(), ajustes: { sonido: false }, yo: 1 }, faltan:
 ctx.debug = (...x) => { if (String(x[0]).includes('sin hacer')) ctx.faltan.add(`${String(x[0]).includes('op') ? 'op' : 'N'}${x[x.length - 1]}`); };
 globalThis.__simfx = ctx;
 let s = fs.readFileSync(path.join(RAIZ, 'game/web/js/script_fx.js'), 'utf8')
-  .replace("import { E } from './state.js';", 'const E = globalThis.__simfx.E;')
+  .replace("import { E, MUNDO, mundoListo } from './state.js';",
+    'const E = globalThis.__simfx.E; const MUNDO = { propio: false }; const mundoListo = Promise.resolve();')
   .replace(/import \{ CASILLA[^}]*\} from '\.\/graphics\.js';/,
     'const CASILLA = 32; const volumenEfectos = () => 0; const dibujarCapas = () => null;');
 s = s.split('console.debug(').join('globalThis.__simfx.debug(')

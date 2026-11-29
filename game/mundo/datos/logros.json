@@ -1,0 +1,37 @@
+{
+  "_nota": "Los logros del mundo propio. cat: personaje, habilidades, general, principal, secundaria, combate, botin, equipo, mascotas, exploracion. dif: 0 azul, 1 bronce, 2 plata, 3 oro. reglas (todas tienen que cumplirse, hasta 4): [nivel, N], [mata, monstruo, N], [botin, item, N], [usa, item, N], [oro, N], [habilidades, activas|pasivas, N], [sentado, segundos], [muere_por, monstruo, N], [logro, id]. Sin reglas: lo da un dialogo con la accion [logro, id] (npcs.json). bonos: [[stat, valor]] con stat hp, mp, atk, def, matk, mdef, precision, bloqueo, critico. oculto: no se ve en la lista hasta cumplirlo.",
+  "logros": [
+    {"id": 1, "nombre": "First Steps", "desc": "Reach level 5.", "cat": "personaje", "dif": 0, "reglas": [["nivel", 5]], "bonos": [["hp", 20]]},
+    {"id": 2, "nombre": "Finding Your Feet", "desc": "Reach level 10.", "cat": "personaje", "dif": 1, "reglas": [["nivel", 10]], "bonos": [["hp", 40]]},
+    {"id": 3, "nombre": "Veteran of the Vale", "desc": "Reach level 15.", "cat": "personaje", "dif": 2, "reglas": [["nivel", 15]], "bonos": [["atk", 3], ["mp", 20]], "titulo": "Veteran"},
+    {"id": 4, "nombre": "Hero of Starfall", "desc": "Reach level 20.", "cat": "personaje", "dif": 3, "reglas": [["nivel", 20]], "bonos": [["hp", 100], ["def", 3]], "titulo": "Hero of Starfall"},
+
+    {"id": 5, "nombre": "Well Read", "desc": "Learn all three active skills of your class.", "cat": "habilidades", "dif": 1, "reglas": [["habilidades", "activas", 3]], "bonos": [["mp", 25]]},
+
+    {"id": 6, "nombre": "A Fresh Start", "desc": "Deliver Elder Maren's letter to Captain Rook.", "cat": "principal", "dif": 0, "bonos": [["hp", 10]]},
+    {"id": 7, "nombre": "Guardian of the Wood", "desc": "Drive the Hollow Wolves out of the Whisperwood for Scout Lyra.", "cat": "principal", "dif": 1, "bonos": [["def", 2]]},
+    {"id": 8, "nombre": "Heart of the Steppe", "desc": "Bring a Magma Golem's core back to Borin's forge.", "cat": "principal", "dif": 2, "bonos": [["atk", 2]]},
+    {"id": 9, "nombre": "Silence in the Halls", "desc": "Put the Hollow King to rest and report to the Crypt Warden.", "cat": "principal", "dif": 3, "bonos": [["hp", 60], ["matk", 3]], "titulo": "Lightbringer"},
+    {"id": 10, "nombre": "Good Neighbour", "desc": "Help Tilda restock her potion stall.", "cat": "secundaria", "dif": 0, "bonos": [["mp", 10]]},
+
+    {"id": 11, "nombre": "Slime Smasher", "desc": "Defeat 30 Moss Slimes.", "cat": "combate", "dif": 0, "reglas": [["mata", 1, 30]], "bonos": [["precision", 2]]},
+    {"id": 12, "nombre": "Stump Splitter", "desc": "Defeat the Ancient Stump.", "cat": "combate", "dif": 1, "reglas": [["mata", 7, 1]], "bonos": [["atk", 2]]},
+    {"id": 13, "nombre": "Hound Handler", "desc": "Defeat 25 Ember Hounds.", "cat": "combate", "dif": 1, "reglas": [["mata", 11, 25]], "bonos": [["critico", 1]]},
+    {"id": 14, "nombre": "Golem Breaker", "desc": "Defeat 15 Magma Golems.", "cat": "combate", "dif": 2, "reglas": [["mata", 13, 15]], "bonos": [["def", 3]]},
+    {"id": 15, "nombre": "Rat Catcher", "desc": "Defeat 40 Bone Rats.", "cat": "combate", "dif": 1, "reglas": [["mata", 14, 40]], "bonos": [["bloqueo", 1]]},
+    {"id": 16, "nombre": "Kingsbane", "desc": "Defeat The Hollow King.", "cat": "combate", "dif": 3, "reglas": [["mata", 18, 1]], "bonos": [["atk", 5], ["matk", 5]], "titulo": "Kingsbane"},
+    {"id": 17, "nombre": "Monster Hunter", "desc": "Earn Slime Smasher, Hound Handler, Golem Breaker and Rat Catcher.", "cat": "combate", "dif": 2,
+     "reglas": [["logro", 11], ["logro", 13], ["logro", 14], ["logro", 15]], "bonos": [["hp", 50]], "titulo": "Monster Hunter"},
+    {"id": 18, "nombre": "Bad Day", "desc": "Fall to The Hollow King three times.", "cat": "combate", "dif": 0, "reglas": [["muere_por", 18, 3]], "bonos": [["mdef", 2]], "oculto": true},
+
+    {"id": 19, "nombre": "Shiny!", "desc": "Find a Copper Ring on a Thornling.", "cat": "botin", "dif": 1, "reglas": [["botin", 1601, 1]], "bonos": [["critico", 1]]},
+    {"id": 20, "nombre": "Wolf-Fang", "desc": "Find a Wolf-Fang Charm.", "cat": "botin", "dif": 1, "reglas": [["botin", 1602, 1]], "bonos": [["atk", 1]]},
+    {"id": 21, "nombre": "Steppe Glass", "desc": "Find an Ember Pendant.", "cat": "botin", "dif": 2, "reglas": [["botin", 1603, 1]], "bonos": [["mdef", 2]]},
+    {"id": 22, "nombre": "Crown Jewel", "desc": "Take a Hollow Crown Shard from its owner.", "cat": "botin", "dif": 3, "reglas": [["botin", 1604, 1]], "bonos": [["hp", 30]]},
+
+    {"id": 23, "nombre": "Saving Up", "desc": "Carry 2,000 gold at once.", "cat": "general", "dif": 1, "reglas": [["oro", 2000]], "bonos": [["mp", 15]]},
+    {"id": 24, "nombre": "Take a Breather", "desc": "Sit down and rest for a whole minute.", "cat": "general", "dif": 0, "reglas": [["sentado", 60]], "bonos": [["hp", 10]], "oculto": true},
+
+    {"id": 25, "nombre": "Hatchling", "desc": "Hatch the egg Pip gave you.", "cat": "mascotas", "dif": 0, "reglas": [["usa", 3101, 1]], "bonos": [["hp", 15]]}
+  ]
+}

@@ -27,7 +27,8 @@ export const E = {
 export const MUNDO = { propio: false, titulo: 'Myth Angels', nombre: 'Myth Angels Online', ciudad: 'Celestial Athens',
   guia: 'Beginner Guide', diario: 'Angel Diary', avanzada: true,
   pie: 'A private, non-commercial recreation of Myth Angels Online. Graphics and game data are read from the game client installed on this machine.' };
-fetch('/api/mundo.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+// se resuelve cuando ya se sabe que mundo es (lo que solo existe con el cliente de MAO espera a esto)
+export const mundoListo = fetch('/api/mundo.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d) return;
   Object.assign(MUNDO, d);
   document.title = `${MUNDO.titulo} — ${MUNDO.nombre}`;

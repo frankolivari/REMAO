@@ -205,6 +205,8 @@ class Sesion:
             it = self.c.item(item)
             if it and it.get('ranura'):
                 p['equipo'][it['ranura']] = {'item': item, 'cant': 1}
+        if R('emote_barra_inicial'):            # la barra de emotes ya cargada (el mundo propio; en MAO arranca vacia)
+            p['emote_barra'] = [int(e) for e in R('emote_barra_inicial')][:10]
         d = _pj.derivados(self.c, p)            # con la ropa puesta: vida y MP llenos
         p['hp'], p['mp'] = d['hp_max'], d['mp_max']
         if self.mundo.partidas.crear(self.usuario, p) is None:

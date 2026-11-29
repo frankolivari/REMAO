@@ -273,7 +273,7 @@ html.moderno .wnd-raiz { animation: m-abrir .14s ease-out; }
   border-radius: 14px; animation: m-salir .14s ease-out; white-space: nowrap; }
 .m-salida::after { content: ''; position: absolute; right: -10px; top: 0; bottom: 0; width: 12px; }   /* puente para el raton */
 @keyframes m-salir { from { opacity: 0; transform: translate(10px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
-.m-salida .icono { width: 66px; height: 70px; flex-direction: column; justify-content: flex-start; padding-top: 2px; }
+.m-salida .icono { width: 66px; height: auto; min-height: 70px; padding-bottom: 3px; flex-direction: column; justify-content: flex-start; padding-top: 2px; }
 .m-salida .icono img { max-width: 46px; max-height: 44px; }
 .m-salida .icono .rotulo { margin-top: 2px; font: 600 10.5px/1.1 var(--fuente); color: var(--texto); text-align: center; white-space: normal; text-shadow: 0 1px 2px #000; }
 .m-salida .icono .rotulo small { display: block; font-size: 9px; color: var(--tenue); font-weight: 500; }
@@ -511,6 +511,8 @@ html.moderno .hud-buffs { left: 14px; top: 118px; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 0 2px var(--acento-claro), 0 0 12px rgba(255, 210, 122, .45); }
 .m-dock .icono:hover, .m-grupo.abierto > .icono { background: none !important; }
 .m-salida .icono .rotulo { margin-top: 4px; }
+.m-dock .icono .ic-svg { position: relative; }
+.m-salida .icono .ic-svg { flex: none; margin: 10px 0 8px; }   /* el mismo alto que la medalla, para que el rotulo quede abajo */
 
 /* Options > Controls */
 .m-controles .m-teclas { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }

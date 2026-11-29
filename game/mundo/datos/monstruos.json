@@ -54,7 +54,7 @@
     {"id": 17, "nombre": "Lantern Ghoul", "sprite": 40017, "nivel": 15, "elemento": "不死", "hp": 600, "atk": 56, "atk_var": 10, "def": 12, "mdef": 10,
      "vel_mov": 50, "vel_atk": 55, "rango_mov": 6, "exp": 155, "exp_hab": 155, "agresivo": 7, "oro": 36, "sonido": "ghoul",
      "botin": [[2952, 40, 1], [2014, 30, 1], [1112, 15, 1]]},
-    {"id": 18, "nombre": "The Hollow King", "sprite": 40018, "nivel": 17, "elemento": "不死", "hp": 5200, "atk": 64, "atk_var": 14, "def": 22, "mdef": 18, "matk": 70,
+    {"id": 18, "nombre": "The Hollow King", "sprite": 40018, "nivel": 17, "elemento": "不死", "hp": 5200, "atk": 56, "atk_var": 14, "def": 22, "mdef": 18, "matk": 70,
      "vel_mov": 45, "vel_atk": 45, "rango_mov": 4, "rango_atk": 2, "exp": 2600, "exp_hab": 2600, "agresivo": 9, "oro": 600, "jefe": true, "sonido": "king",
      "hechizos": [4503, 4504], "reaparece": 600,
      "botin": [[1604, 100, 1], [1102, 100, 3], [1112, 100, 3], [1502, 15, 1], [1512, 15, 1], [1522, 15, 1], [1532, 15, 1], [1542, 15, 1], [1552, 15, 1]]}
