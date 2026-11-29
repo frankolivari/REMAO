@@ -13,7 +13,8 @@ That is all REMAO needs: `./run_game.sh` serves **Starfall Vale**, REMAO's own w
 
 On **Windows**, install Python from [python.org](https://www.python.org/downloads/) (tick *Add python.exe to PATH*)
 and double-click `play_windows.bat`: it starts the server and opens http://127.0.0.1:8095/ in the browser. Keep its
-window open while playing.
+window open while playing. To use the CMS, create an account in the game, double-click `make_gm_windows.bat`, type
+the account name, sign in again and open http://127.0.0.1:8095/cms.
 
 ## The Myth Angels Online pack (optional)
 

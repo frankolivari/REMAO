@@ -537,11 +537,16 @@ class CMS:
 
 def principal():
     """python3 game/server/cms.py gm <usuario>: le da GM a una cuenta (para entrar al CMS)."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import mao  # noqa: F401  elige el mundo (y su carpeta de cuentas) igual que el servidor
     import saves
     if len(sys.argv) == 3 and sys.argv[1] == 'gm':
         pt = saves.Partidas()
         pt._q('update cuentas set gm=1 where usuario=?', (sys.argv[2],))
-        print('GM:', sys.argv[2], bool(pt.es_gm(sys.argv[2])))
+        if pt.es_gm(sys.argv[2]):
+            print(f'{sys.argv[2]} is now a Game Master: sign in again and open /cms')
+        else:
+            print(f'There is no account called {sys.argv[2]}: create it in the game first')
     else:
         print(principal.__doc__)
 
