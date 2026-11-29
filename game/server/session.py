@@ -378,7 +378,7 @@ class Sesion:
                      'ancho': mapa.ancho, 'alto': mapa.alto, 'musica': info.get('musica'), 'tipo': info.get('tipo'),
                      'portales': [{'x': p['x'], 'y': p['y'], 'destino': p['destino'],
                                    'nombre': (self.c.mapa(p['destino']) or {}).get('nombre', '')}
-                                  for p in mapa.portales],
+                                  for p in _salidas(mapa.portales)],
                      'objetos_ev': [{'x': o['x'], 'y': o['y']} for o in mapa.objetos_ev],
                      'casas': self.c.casas(mapa.id),
                      'barreras': [list(c) for c in sorted(mapa.bloqueadas)],
@@ -3243,6 +3243,24 @@ ARMA_INICIAL = {1: [5], 2: [12], 3: [8], 4: [6], 13: [9871], 16: [3]}
 # clase. Los otros dos de la serie (16 Round Hat, 19 Gloves) los da el premio
 # de la mision 80 [Novice] Beginner Guide, por eso no van aca.
 ROPA_INICIAL = [17, 18]
+def _salidas(portales):
+    """Los portales para el mapa del cliente: las casillas pegadas que llevan al mismo lugar son una sola salida
+    (los del mundo propio ocupan varias casillas; se deja la del medio)."""
+    grupos = []
+    for p in portales:
+        for g in grupos:
+            if g[0]['destino'] == p['destino'] and any(abs(q['x'] - p['x']) <= 1 and abs(q['y'] - p['y']) <= 1 for q in g):
+                g.append(p)
+                break
+        else:
+            grupos.append([p])
+    out = []
+    for g in grupos:
+        cx, cy = sum(q['x'] for q in g) / len(g), sum(q['y'] for q in g) / len(g)
+        out.append(min(g, key=lambda q: (q['x'] - cx) ** 2 + (q['y'] - cy) ** 2))
+    return out
+
+
 def _nombres_monstruo(c, mid):
     """Los nombres con los que una mision puede nombrar al monstruo (承接 / el texto del paso): el que se ve (con la
     capa de textos), el de content.db y el original en chino de la capa AL2 TW (datos._zh)."""

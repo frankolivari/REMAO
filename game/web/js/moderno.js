@@ -875,9 +875,9 @@ export function OpcionesM() {
   return html`<${Ventana} id="opciones" titulo="Options" ancho=${pag ? 440 : 360}>
     <div class="m-pestanas">${['General', 'Controls'].map((n, i) => html`<button class=${pag === i ? 'activa' : ''} onClick=${() => setPag(i)}>${n}</button>`)}</div>
     ${pag ? html`<${Controles} />` : html`<div class="m-opciones">
-      <h4>Interface</h4>
+      ${MUNDO.propio ? '' : html`<h4>Interface</h4>
       <div class="seg"><button class=${esModerno() ? 'activo' : 'secundario'} onClick=${() => poner('estilo', 'moderno')}>Modern</button>
-        <button class=${!esModerno() ? 'activo' : 'secundario'} onClick=${() => poner('estilo', 'clasico')}>Classic (original windows)</button></div>
+        <button class=${!esModerno() ? 'activo' : 'secundario'} onClick=${() => poner('estilo', 'clasico')}>Classic (original windows)</button></div>`}
       ${esModerno() ? html`<h4>Window color</h4>
       <div class="m-temas">${TEMAS.map(([id, n, p, c, borde, acento]) => html`<button class=${'m-tema' + ((a.tema || 'oceano') === id ? ' elegido' : '')}
           onClick=${() => poner('tema', id)}>
