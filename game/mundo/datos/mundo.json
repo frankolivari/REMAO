@@ -1,0 +1,20 @@
+{
+  "nombre": "Starfall Vale",
+  "ciudad": "Brightwater",
+  "guia": "Elder Maren",
+  "descripcion": "REMAO's own small world: the frontier town of Brightwater, the Whisperwood, the Ember Steppe and the Sunken Crypt.",
+  "reglas": {
+    "mapa_inicial": 1, "punto_inicial": 1,
+    "mapa_revivir": 1, "punto_revivir": 2,
+    "oro_inicial": 150,
+    "nivel_max": 60,
+    "kit_inicial": [[1101, 8], [1111, 4]],
+    "ropa_inicial": [1301, 1311],
+    "arma_inicial": {"1": [1501, 1561], "2": [1511], "3": [1521], "4": [1531], "13": [1541], "16": [1551]},
+    "hp_base": 110, "hp_por_nivel": 20,
+    "mp_base": 55, "mp_por_nivel": 8,
+    "atk_base": 8, "atk_por_nivel": 3,
+    "mall_extra": []
+  },
+  "niveles": {"max": 60, "exp_base": 60, "exp_crece": 1.32, "exp_lineal": 40, "hab_base": 80, "hab_crece": 1.25}
+}

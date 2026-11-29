@@ -5,7 +5,7 @@
 import { h } from 'preact';
 import { useEffect, useRef, useState, useLayoutEffect } from 'preact/hooks';
 import htm from 'htm';
-import { E, avisar, abrir, aviso, guardarAjustes, alFrente } from './state.js';
+import { MUNDO, E, avisar, abrir, aviso, guardarAjustes, alFrente } from './state.js';
 import { mandar, al } from './network.js';
 import { iconoItem, iconoUI } from './graphics.js';
 import { irA } from './scene.js';
@@ -312,6 +312,33 @@ const GRUPOS = [
   [119, [55902, 125, 45003, 60189, 61396]],
   [126, [45004, 'pase']],
 ];
+// el mundo propio no tiene las ventanas del cliente ni el mall, las estrellas, el robot, la academia ni las runas
+const GRUPOS_PROPIO = [
+  [124, [117, 118]],
+  [122, [120, 123, 45002, 121]],
+  [119, [55902, 125, 45003, 60189]],
+  [126, []],
+];
+const gruposDock = () => (MUNDO.propio ? GRUPOS_PROPIO : GRUPOS);
+// iconos propios del dock (cuando no estan los del cliente): trazos de 24 x 24
+const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONO_DOCK = {
+  124: SVG('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>'),
+  117: SVG('<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 12h6"/>'),
+  118: SVG('<path d="M12 3l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>'),
+  122: SVG('<circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><path d="M14 14.5c2.6-.6 5.4.8 6 4.5"/>'),
+  120: SVG('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+  123: SVG('<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>'),
+  45002: SVG('<circle cx="7" cy="10" r="1.8"/><circle cx="12" cy="7" r="1.8"/><circle cx="17" cy="10" r="1.8"/><path d="M8 17c0-2.6 1.8-4.5 4-4.5s4 1.9 4 4.5c0 1.6-1.4 2.5-4 2.5s-4-.9-4-2.5z"/>'),
+  121: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.4 2.1 2 3.5 2s2.5-.6 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/>'),
+  119: SVG('<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/><path d="M9 8h5"/>'),
+  55902: SVG('<path d="M7 3h10v18l-5-3-5 3z"/><path d="M10 8h4M10 11h4"/>'),
+  125: SVG('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  45003: SVG('<path d="M12 3c-4.4 0-7 2.8-7 6.6 0 2.4 1.2 4 2.8 4.9V18h8.4v-3.5c1.6-.9 2.8-2.5 2.8-4.9C19 5.8 16.4 3 12 3z"/><path d="M9.5 10h.01M14.5 10h.01M10 18v3M14 18v3"/>'),
+  60189: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 21h6M10 17h4"/>'),
+  126: SVG('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+};
+
 // nombres cortos para el rotulo del grupo (el tooltip del cliente es largo: "Item decomposition and fusion")
 const CORTO = { 126: 'Options', 55902: 'Quests', 125: 'World map', 45001: 'Decompose & Fuse', 45002: 'Pets', 45003: 'Monster Manual',
   60189: 'Achievements', 61396: 'Academy', 59105: 'Gold Exchange', 70001: 'Star System', 45004: 'Angel Baby', 12600: 'Item Mall',
@@ -332,7 +359,9 @@ function IconoMenu({ id, accion, activo, parpadea, rotulo, sinTip }) {
       onClick=${(ev) => { ev.stopPropagation(); tip(null); if (accion) accion(); else aviso('That is not available yet.', 'malo'); }}
       onMouseMove=${rotulo || sinTip ? null : (ev) => tip(ev, html`<div><b>${nombre}</b>${tecla ? html` <span class="tenue">${tecla}</span>` : ''}</div>`)}
       onMouseLeave=${() => tip(null)}>
-    ${ic ? html`<img src=${iconoUI(ic)} draggable="false" />` : icItem ? html`<img src=${iconoItem(icItem)} draggable="false" />` : ''}
+    ${ic ? html`<img src=${iconoUI(ic)} draggable="false" />` : ICONO_DOCK[id] && (MUNDO.propio || !UI.listo)
+      ? html`<span class="ic-svg" dangerouslySetInnerHTML=${{ __html: ICONO_DOCK[id] }}></span>`
+      : icItem ? html`<img src=${iconoItem(icItem)} draggable="false" />` : ''}
     ${rotulo ? html`<span class="rotulo">${nombre}${tecla ? html`<small>${tecla}</small>` : ''}</span>` : ''}
   </div>`;
 }
@@ -420,7 +449,7 @@ function DockM() {
   const abrirG = (id) => { clearTimeout(cierreDock); if (E.dockGrupo !== id) { E.dockGrupo = id; tip(null); avisar(); } };
   const cerrarG = () => { clearTimeout(cierreDock); cierreDock = setTimeout(() => { E.dockGrupo = null; avisar(); }, 350); };
   return html`<div class="m-panel m-dock m-movil" style=${m.estilo} onMouseDown=${m.arrastrar} onDblClick=${m.reponer} onMouseLeave=${cerrarG}>
-    ${GRUPOS.map(([cab, hijos]) => {
+    ${gruposDock().map(([cab, hijos]) => {
       const abierto = g === cab;
       const algun = hijos.some((h) => aviso2[h]) || hijos.some((h) => activo[h]);
       return html`<div class=${'m-grupo' + (abierto ? ' abierto' : '')} onMouseEnter=${() => abrirG(cab)}>

@@ -86,6 +86,8 @@ def chardef(A):
 
 def muestra(A, bias, clave):
     """Color de muestra (#rrggbb) de un Bias sobre su color clave (para la UI)."""
+    if hasattr(A, 'muestra'):            # el mundo propio tiene su propio tenido (propio.tenir)
+        return A.muestra(bias, clave)
     import sprites as sp
     f = sp.tenir(*bias)
     base = sp.rgb565(bias[1] or clave)
@@ -201,6 +203,8 @@ def capas(A, c, equipo, genero='b', pelo=0, color_pelo=0, piel=0):
     if tapa_pelo < 2:
         pelos = cd['pelo'][genero] or [1001 if genero == 'b' else 1051]
         cp = {'id': pelos[int(pelo or 0) % len(pelos)], 'e': '頭部'}
+        if tapa_pelo == 1 and hasattr(A, 'pelo_bajo_casco'):     # mundo propio: el peinado aplastado bajo el sombrero
+            cp['id'] = A.pelo_bajo_casco(cp['id'])
         if 0 <= int(color_pelo or 0) < len(cd['color_pelo']):
             b = cd['color_pelo'][int(color_pelo)]
             cp['t'] = ','.join(map(str, b)) if (b[0] or b[1]) else '-'

@@ -2,7 +2,7 @@
 import { h } from 'preact';
 import { useEffect, useRef, useState, useLayoutEffect } from 'preact/hooks';
 import htm from 'htm';
-import { E, avisar, abrir, alFrente, guardarAjustes, aviso, usarEstado, CERRABLES } from './state.js';
+import { MUNDO, E, avisar, abrir, alFrente, guardarAjustes, aviso, usarEstado, CERRABLES } from './state.js';
 import { mandar, al } from './network.js';
 import { animarRetrato, iconoItem, iconoUI, DOLL, CASILLA } from './graphics.js';
 import { ElegirClase, VentanaHabilidades, BarraRapida, Buffs, Casteo } from './skills.js';
@@ -238,7 +238,7 @@ export function Login() {
     E.error = ''; mandar({ t: 'entrar', usuario: u, clave: c, crear }); avisar();
   };
   return html`<div class="pantalla-login">
-    <div class="logo">Myth Angels<small>web</small></div>
+    <div class="logo">${MUNDO.titulo}<small>${MUNDO.propio ? MUNDO.nombre : 'web'}</small></div>
     <form class="caja" onSubmit=${(ev) => { ev.preventDefault(); entrar(false); }}>
       <label>Account<input value=${u} onInput=${(e) => setU(e.target.value)} autocomplete="username" /></label>
       <label>Password<input type="password" value=${c} onInput=${(e) => setC(e.target.value)} autocomplete="current-password" /></label>
@@ -247,7 +247,7 @@ export function Login() {
       ${E.error ? html`<div class="malo">${E.error}</div>` : ''}
       ${!E.conectado ? html`<div class="tenue">Connecting to the server…</div>` : ''}
     </form>
-    <div class="pie">A private, non-commercial recreation of Myth Angels Online. Graphics and game data are read from the game client installed on this machine.</div>
+    <div class="pie">${MUNDO.pie}</div>
   </div>`;
 }
 
@@ -306,7 +306,8 @@ function Crear({ cerrar }) {
       </div>
     </div>
     <div class="crear-clase"><div class="tenue">Class</div><${ElegirClase} clase=${clase} setClase=${setClase} /></div>
-    <div class="tenue">You start in Celestial Athens. At higher levels each class can take an advanced class in the Eye of the Sky.</div>
+    <div class="tenue">${MUNDO.propio ? `You start in ${MUNDO.ciudad}. Elder Maren by the fountain will tell you where to begin.`
+      : 'You start in Celestial Athens. At higher levels each class can take an advanced class in the Eye of the Sky.'}</div>
     <div class="fila"><button disabled=${!clase} onClick=${() => { mandar({ t: 'crear_pj', nombre, genero, pelo, color_pelo: color, piel, clase }); cerrar(); }}>Create</button>
       <button class="secundario" onClick=${cerrar}>Cancel</button></div>
   </div>`;
@@ -736,7 +737,7 @@ function Quests() {
   if (esModerno()) return html`<${QuestsM} />`;
   if (UI.listo) return html`<${QuestsWnd} />`;
   return html`<${Ventana} id="quests" titulo="Quests" ancho=${340} x0=${20} y0=${130}>
-    ${!E.quests.length ? html`<div class="tenue">No quests in progress. Talk to the NPCs of Celestial Athens.</div>` : ''}
+    ${!E.quests.length ? html`<div class="tenue">No quests in progress. Talk to the NPCs of ${MUNDO.ciudad}.</div>` : ''}
     ${E.quests.map((q) => html`<div class="quest"><b><${Texto} t=${q.nombre} /></b>
       ${q.pasos.map((p) => html`<div class=${p.hecho ? 'hecho' : p.actual ? 'actual' : 'tenue'}>${p.hecho ? '✓ ' : p.actual ? '▶ ' : ''}<${Texto} t=${p.texto} /></div>`)}</div>`)}
   </${Ventana}>`;

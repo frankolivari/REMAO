@@ -117,6 +117,13 @@ class Contenido:
         self._lock = threading.Lock()
         self._cache = {}
         self.reglas = dict(REGLAS)
+        # las reglas de la propia base (el mundo propio trae las suyas: mapa inicial, kit, ...); reglas.json va encima
+        try:
+            r = self._db.execute("select valor from meta where clave='reglas'").fetchone()
+            if r and r[0]:
+                self.reglas.update(json.loads(r[0]))
+        except (sqlite3.Error, ValueError):
+            pass
         if datos:
             f = pathlib.Path(datos) / 'reglas.json'
             if f.exists():

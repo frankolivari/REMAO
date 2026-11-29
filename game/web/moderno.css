@@ -263,6 +263,8 @@ html.moderno .wnd-raiz { animation: m-abrir .14s ease-out; }
   cursor: pointer; transition: transform .12s, background .12s; }
 .m-dock .icono:hover, .m-grupo.abierto > .icono { background: rgba(var(--rgb-claro), .55); }
 .m-dock .icono img { max-width: 46px; max-height: 46px; pointer-events: none; }
+.m-dock .icono .ic-svg { width: 26px; height: 26px; color: #f3e6c4; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.m-dock .icono .ic-svg svg { width: 100%; height: 100%; display: block; }
 .m-dock .icono.activo::after { content: ''; position: absolute; right: -4px; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 2px; background: var(--acento); }
 .m-dock .icono.parpadea { animation: m-parpadea 1s ease-in-out infinite; }
 .m-dock .icono.apagado { opacity: .45; }

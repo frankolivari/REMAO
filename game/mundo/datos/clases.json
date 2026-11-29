@@ -1,0 +1,15 @@
+[
+  {"id": 0, "nombre": "Novice", "descripcion": "Not yet sworn to any path."},
+  {"id": 1, "nombre": "Warrior", "ramas": ["Onslaught", "Bulwark"],
+   "descripcion": "A front-line fighter in heavy plate who holds the line with sword and shield.\nHigh health and defence; draws enemies away from allies."},
+  {"id": 2, "nombre": "Hunter", "ramas": ["Marksman", "Ranger"],
+   "descripcion": "A sharp-eyed archer who strikes from afar.\nFast attacks, high accuracy and precise critical hits."},
+  {"id": 3, "nombre": "Mage", "ramas": ["Elements", "Arcana"],
+   "descripcion": "A scholar of the elements who bends fire, frost and pure arcane force.\nPowerful spells from range; fragile up close."},
+  {"id": 4, "nombre": "Priest", "ramas": ["Radiance", "Sanctuary"],
+   "descripcion": "A keeper of the dawn light who mends wounds and smites the wicked.\nHeals, blessings and holy magic."},
+  {"id": 13, "nombre": "Spellsword", "ramas": ["Crystal", "Dance"],
+   "descripcion": "A duelist who sings runes into a crystal blade.\nMixes swordplay with elemental magic at close range."},
+  {"id": 16, "nombre": "Fighter", "ramas": ["Force", "Flow"],
+   "descripcion": "A martial artist who fights with fists and fast kicks.\nRelentless combos, high critical rate and a sturdy body."}
+]

@@ -1,0 +1,203 @@
+{
+  "_nota": "Cada NPC: sprite (arte/sprites), mapa, x, y, dir (3 espalda .. 7 de frente; 0-2 espejados) y su dialogo. Un dialogo es un grafo de nodos: 'ramas' [{si: [condiciones], ir: nodo}] (la primera que se cumple), 'hacer' [acciones], 'texto', 'opciones' [[texto, nodo o null para cerrar]], 'sig' (nodo siguiente). El NPC entra por 'inicio'. Condiciones: paso q k, hecha q, curso q, tiene item n, nivel n, clase k (con '!' adelante, negada). Acciones: mision q k, premio q, ver_premio q, dar item n, quitar item n, exp n, oro n, tienda n, viajar mapa punto, renacer punto mapa.",
+  "npcs": [
+    {"id": 1, "nombre": "Elder Maren", "sprite": 41001, "mapa": 1, "x": 40, "y": 25, "dir": 7,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["!curso", 1], ["!hecha", 1]], "ir": "bienvenida"},
+         {"si": [["curso", 1]], "ir": "q1_recordar"},
+         {"si": [["hecha", 6], ["!curso", 7], ["!hecha", 7]], "ir": "q7_oferta"},
+         {"si": [["curso", 7]], "ir": "q7_recordar"},
+         {"si": [["hecha", 10]], "ir": "final"}], "sig": "charla"},
+       "bienvenida": {"texto": "Welcome to Brightwater, %1. Three nights ago a star fell beyond the Whisperwood, and since then the wild things have grown bold.\nWe could use another pair of hands.",
+         "opciones": [["How can I help?", "q1_oferta"], ["Tell me about this place.", "lugar"], ["Maybe later.", null]]},
+       "q1_oferta": {"texto": "Captain Rook keeps the east gate. Go and introduce yourself; he always has work for someone brave.\nAnd take these. Nobody should walk the road with empty pockets.",
+         "hacer": [["mision", 1, 0], ["ver_premio", 1]], "opciones": [["I'll find him.", null]]},
+       "q1_recordar": {"texto": "Captain Rook is at the east gate, past the fountain. You can't miss him; he's the one shouting at the wind.", "opciones": [["Right.", null]]},
+       "lugar": {"texto": "Brightwater grew around the old spring in the square. Tilda sells potions by the fountain, Borin works the forge to the west, Sage Ilsa keeps her books in the north house and young Pip looks after every stray animal in town.",
+         "opciones": [["How can I help?", "q1_oferta"], ["Thank you.", null]]},
+       "q7_oferta": {"texto": "Lyra tells me the stump in the wood has fallen. You have earned some trust, %1.\nForeman Doran's miners camp in the Ember Steppe, east of the wood. I have not heard from him since the star fell. Will you take him this letter?",
+         "opciones": [["I'll deliver it.", "q7_acepta"], ["Not yet.", null]]},
+       "q7_acepta": {"texto": "Follow the forest road east until the trees thin and the ground turns red. Doran's camp has a big orange tent; you will see the smoke.", "hacer": [["mision", 7, 0], ["dar", 2951, 1]], "opciones": [["On my way.", null]]},
+       "q7_recordar": {"texto": "The letter is for Foreman Doran in the Ember Steppe, east of the Whisperwood.", "opciones": [["Right.", null]]},
+       "final": {"texto": "The crypt is quiet again, and the stars look kinder tonight. Brightwater owes you more than it can pay, %1.", "opciones": [["It was an honour.", null]]},
+       "charla": {"texto": "Stay safe out there, %1. Come back to the fountain if you are hurt; the spring has always looked after this town.", "opciones": [["I will.", null]]}
+     }},
+
+    {"id": 2, "nombre": "Captain Rook", "sprite": 41002, "mapa": 1, "x": 66, "y": 31, "dir": 6,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["curso", 1]], "ir": "q1_fin"},
+         {"si": [["hecha", 1], ["!curso", 2], ["!hecha", 2]], "ir": "q2_oferta"},
+         {"si": [["paso", 2, 0]], "ir": "q2_recordar"},
+         {"si": [["paso", 2, 1]], "ir": "q2_fin"},
+         {"si": [["hecha", 2], ["!curso", 4], ["!hecha", 4], ["nivel", 3]], "ir": "q4_oferta"},
+         {"si": [["paso", 4, 0]], "ir": "q4_recordar"},
+         {"si": [["paso", 4, 1]], "ir": "q4_fin"}], "sig": "charla"},
+       "q1_fin": {"texto": "So Maren sent you. Good. I've got four guards and a lot of forest.\nTake this, it isn't much, and listen well: the road east leads into the Whisperwood.", "hacer": [["mision", 1, 1], ["premio", 1]], "sig": "q2_oferta"},
+       "q2_oferta": {"texto": "Moss Slimes keep sliding out of the wood and onto the road. Harmless alone, a nuisance by the dozen. Squash eight of them and the merchants will thank you.",
+         "opciones": [["Consider it done.", "q2_acepta"], ["Not now.", null]]},
+       "q2_acepta": {"texto": "The east gate is right behind me. The slimes like the damp ground near the edge of the wood.", "hacer": [["mision", 2, 0]], "opciones": [["Off I go.", null]]},
+       "q2_recordar": {"texto": "Eight Moss Slimes, near the forest edge. Don't let them touch your boots.", "opciones": [["Right.", null]]},
+       "q2_fin": {"texto": "The road is cleaner already. Nice work, %1. Here, the town pays its debts.", "hacer": [["mision", 2, 2], ["premio", 2]], "opciones": [["Anything else?", "inicio"], ["Thanks.", null]]},
+       "q4_oferta": {"texto": "Bramble Boars have been tearing up the fields south of the forest road. Big, angry and covered in thorns. Six of them should teach the rest some manners.",
+         "opciones": [["I'll handle it.", "q4_acepta"], ["Not now.", null]]},
+       "q4_acepta": {"texto": "They roam the middle of the Whisperwood. Watch the tusks.", "hacer": [["mision", 4, 0]], "opciones": [["Got it.", null]]},
+       "q4_recordar": {"texto": "Six Bramble Boars. They're in the middle of the wood, along the old road.", "opciones": [["Right.", null]]},
+       "q4_fin": {"texto": "Six boars! The farmers will sleep tonight. Wear this ring; it's from my own patrol days.", "hacer": [["mision", 4, 2], ["premio", 4]], "opciones": [["Thank you, Captain.", null]]},
+       "charla": {"texto": "The gate's open, %1. Mind the wolves past the old ruins; they've been bolder since the star fell.", "opciones": [["I'll be careful.", null]]}
+     }},
+
+    {"id": 3, "nombre": "Tilda", "sprite": 41003, "mapa": 1, "x": 34, "y": 35, "dir": 7,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["curso", 3], ["tiene", 2002, 6]], "ir": "q3_fin"},
+         {"si": [["curso", 3]], "ir": "q3_recordar"},
+         {"si": [["!hecha", 3], ["nivel", 2]], "ir": "q3_oferta"}], "sig": "saludo"},
+       "saludo": {"texto": "Potions, bread, a friendly face! What can I get you, %1?", "opciones": [["Show me your goods.", "tienda"], ["Just looking.", null]]},
+       "tienda": {"hacer": [["tienda", 1]]},
+       "q3_oferta": {"texto": "Oh, you look like someone who goes into the woods! My healing tonic needs Puffcap spores and I've run dry. Six would do. I'll pay in potions.",
+         "opciones": [["I'll gather some.", "q3_acepta"], ["Show me your goods.", "tienda"], ["Not now.", null]]},
+       "q3_acepta": {"texto": "Puffcaps are the little mushrooms that bounce around near the slimes. Bring me six spores!", "hacer": [["mision", 3, 0]], "opciones": [["Back soon.", null]]},
+       "q3_recordar": {"texto": "Six Puffcap spores, please! Meanwhile, need anything?", "opciones": [["Show me your goods.", "tienda"], ["Not now.", null]]},
+       "q3_fin": {"texto": "Six spores! You're a treasure. Here, fresh from the pot.", "hacer": [["mision", 3, 1], ["premio", 3]], "opciones": [["Show me your goods.", "tienda"], ["Thanks, Tilda.", null]]}
+     }},
+
+    {"id": 4, "nombre": "Borin the Smith", "sprite": 41004, "mapa": 1, "x": 22, "y": 28, "dir": 6,
+     "dialogo": {
+       "inicio": {"sig": "saludo"},
+       "saludo": {"texto": "Hrm. Swords, bows, staves, plate. All made right here, all made well. What'll it be?", "opciones": [["Show me your wares.", "tienda"], ["Tell me about class gear.", "gear"], ["Nothing today.", null]]},
+       "gear": {"texto": "Every calling has its kit. Vanguard plate for warriors, Ranger leathers, Starweave robes for mages, Dawnkeeper whites for priests, Prismguard for those crystal-blade duelists and Ember gi for the brawlers.\nYou'll need some experience before they fit you right. Level six or so.", "opciones": [["Show me your wares.", "tienda"], ["Thanks.", null]]},
+       "tienda": {"hacer": [["tienda", 2]]}
+     }},
+
+    {"id": 5, "nombre": "Sage Ilsa", "sprite": 41005, "mapa": 1, "x": 50, "y": 20, "dir": 7,
+     "dialogo": {
+       "inicio": {"sig": "saludo"},
+       "saludo": {"texto": "Knowledge is a lamp, %1. Every skill you know grows stronger as you fight: spend skill experience to raise your active skills and skill points to train your passives.\nNew techniques, though, must be read. I keep the books.", "opciones": [["Show me your books.", "tienda"], ["Thank you.", null]]},
+       "tienda": {"hacer": [["tienda", 3]]}
+     }},
+
+    {"id": 6, "nombre": "Pip", "sprite": 41006, "mapa": 1, "x": 55, "y": 40, "dir": 5,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["curso", 5], ["tiene", 2005, 5]], "ir": "q5_fin"},
+         {"si": [["curso", 5]], "ir": "q5_recordar"},
+         {"si": [["!hecha", 5], ["nivel", 4]], "ir": "q5_oferta"},
+         {"si": [["hecha", 5]], "ir": "despues"}], "sig": "saludo"},
+       "saludo": {"texto": "Shh! I'm listening to the egg. ...Nothing. Come back when you're a bit stronger and maybe you can help me!", "opciones": [["Good luck.", null]]},
+       "q5_oferta": {"texto": "I found this mossy egg by the river and it won't hatch! Grandma says Glimmer Moths shed a dust that wakes sleepy things. Could you bring me five pinches?",
+         "opciones": [["Sure, Pip.", "q5_acepta"], ["Not now.", null]]},
+       "q5_acepta": {"texto": "The moths flutter around the north of the Whisperwood. They glow at you! Five, please!", "hacer": [["mision", 5, 0]], "opciones": [["Five pinches.", null]]},
+       "q5_recordar": {"texto": "Did you find the Glimmer Dust? I need five!", "opciones": [["Still looking.", null]]},
+       "q5_fin": {"texto": "It's glowing! It's MOVING! ...Oh. Oh, it likes you more than me. You should keep it. Promise to feed it?", "hacer": [["mision", 5, 1], ["premio", 5]], "opciones": [["I promise.", null]]},
+       "despues": {"texto": "How's the Mosskit? Pets grow when you fight together. Don't forget to feed it!", "opciones": [["It's doing great.", null], ["Do you have more eggs?", "tienda"]]},
+       "tienda": {"hacer": [["tienda", 4]]}
+     }},
+
+    {"id": 7, "nombre": "Town Guard", "sprite": 41010, "mapa": 1, "x": 69, "y": 35, "dir": 6,
+     "dialogo": {
+       "inicio": {"sig": "saludo"},
+       "saludo": {"texto": "The Whisperwood starts past this gate. Slimes and mushrooms near the edge, boars and moths deeper in. Wolves past the ruins. Stay on the road if you're new.", "opciones": [["Thanks.", null]]}
+     }},
+
+    {"id": 8, "nombre": "Scout Lyra", "sprite": 41007, "mapa": 2, "x": 58, "y": 44, "dir": 7,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["paso", 6, 2]], "ir": "q6_fin"},
+         {"si": [["curso", 6]], "ir": "q6_recordar"},
+         {"si": [["!hecha", 6], ["nivel", 5]], "ir": "q6_oferta"},
+         {"si": [["hecha", 6]], "ir": "despues"}], "sig": "saludo"},
+       "saludo": {"texto": "Keep your voice down. Something's stirring in the east of the wood. Get a little stronger and come back; I could use help.", "opciones": [["Rest here?", "renacer"], ["I'll be back.", null]]},
+       "renacer": {"texto": "This camp is as safe as the wood gets. If you fall, you'll wake up by my fire.", "hacer": [["renacer", 2, 2]], "opciones": [["Thanks.", null]]},
+       "q6_oferta": {"texto": "The Hollow Wolves are gathering around an old stump in the south-east. It moves, %1. It's been asleep for centuries and the star woke it.\nThin the pack, eight wolves, then put the stump back to sleep.",
+         "opciones": [["I'm ready.", "q6_acepta"], ["Not yet.", null]]},
+       "q6_acepta": {"texto": "Wolves first. The stump hits hard and slow; keep moving. Bring potions.", "hacer": [["mision", 6, 0]], "opciones": [["Understood.", null]]},
+       "q6_recordar": {"texto": "Eight wolves and the Ancient Stump in the south-east grove. Come back when it's done.", "opciones": [["Right.", "renacer"], ["Going.", null]]},
+       "q6_fin": {"ramas": [
+         {"si": [["clase", 1]], "ir": "q6_premio1"}, {"si": [["clase", 2]], "ir": "q6_premio2"},
+         {"si": [["clase", 3]], "ir": "q6_premio3"}, {"si": [["clase", 4]], "ir": "q6_premio4"},
+         {"si": [["clase", 13]], "ir": "q6_premio13"}, {"si": [["clase", 16]], "ir": "q6_premio16"}], "sig": "q6_gracias"},
+       "q6_premio1": {"hacer": [["dar", 1321, 1], ["dar", 1331, 1]], "sig": "q6_gracias"},
+       "q6_premio2": {"hacer": [["dar", 1322, 1], ["dar", 1332, 1]], "sig": "q6_gracias"},
+       "q6_premio3": {"hacer": [["dar", 1323, 1], ["dar", 1333, 1]], "sig": "q6_gracias"},
+       "q6_premio4": {"hacer": [["dar", 1324, 1], ["dar", 1334, 1]], "sig": "q6_gracias"},
+       "q6_premio13": {"hacer": [["dar", 1325, 1], ["dar", 1335, 1]], "sig": "q6_gracias"},
+       "q6_premio16": {"hacer": [["dar", 1326, 1], ["dar", 1336, 1]], "sig": "q6_gracias"},
+       "q6_gracias": {"texto": "You actually did it. The wood feels lighter already.\nBorin sent this gear with me in case someone earned it. It's yours. Elder Maren will want to hear about this.", "hacer": [["mision", 6, 3], ["premio", 6]], "opciones": [["Thank you, Lyra.", null]]},
+       "despues": {"texto": "The wolves are scattered and the grove is quiet. The steppe lies east of here, past the river. Rest by the fire if you need to.", "opciones": [["Rest here.", "renacer"], ["Farewell.", null]]}
+     }},
+
+    {"id": 9, "nombre": "Foreman Doran", "sprite": 41008, "mapa": 3, "x": 28, "y": 38, "dir": 6,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["curso", 7]], "ir": "q7_fin"},
+         {"si": [["curso", 8], ["tiene", 2008, 8]], "ir": "q8_fin"},
+         {"si": [["curso", 8]], "ir": "q8_recordar"},
+         {"si": [["hecha", 7], ["!hecha", 8]], "ir": "q8_oferta"},
+         {"si": [["paso", 9, 1], ["tiene", 2013, 1]], "ir": "q9_fin"},
+         {"si": [["curso", 9]], "ir": "q9_recordar"},
+         {"si": [["hecha", 8], ["!hecha", 9], ["nivel", 10]], "ir": "q9_oferta"}], "sig": "saludo"},
+       "saludo": {"texto": "Hot work, hot ground, hot tempers. Need supplies? The camp shop's open.", "opciones": [["Show me your supplies.", "tienda"], ["Rest at the camp.", "renacer"], ["Goodbye.", null]]},
+       "tienda": {"hacer": [["tienda", 5]]},
+       "renacer": {"texto": "Grab a bedroll. If the steppe gets you, you'll wake up here.", "hacer": [["renacer", 2, 3]], "opciones": [["Thanks.", null]]},
+       "q7_fin": {"texto": "A letter from Maren? Hah! She still writes like a general.\n...She wants to know if we're alive. We are, barely. Since the star fell, the steppe has been crawling. Tell her thanks, and stick around if you want work.", "hacer": [["mision", 7, 1], ["premio", 7]], "sig": "q8_oferta"},
+       "q8_oferta": {"texto": "My lads handle hot ore with gloves lined with Cinder Scales. The lizards shed them, but they don't give them up politely. Eight scales and I'll make it worth your while.",
+         "opciones": [["Eight scales, coming up.", "q8_acepta"], ["Not now.", null]]},
+       "q8_acepta": {"texto": "The lizards bask on the warm rocks west of camp.", "hacer": [["mision", 8, 0]], "opciones": [["On it.", null]]},
+       "q8_recordar": {"texto": "Eight Cinder Scales. Lizards, west of camp.", "opciones": [["Show me your supplies.", "tienda"], ["Right.", null]]},
+       "q8_fin": {"texto": "Perfect scales. Here, my wife made this pendant from steppe glass. Says it keeps you warm. It does.", "hacer": [["mision", 8, 1], ["premio", 8]], "opciones": [["Thanks, Doran.", null]]},
+       "q9_oferta": {"texto": "Here's the real trouble. Magma Golems block the old road to the Sunken Crypt, and the crypt is where the star's glow keeps coming from.\nBreak three of them and bring me a Molten Core. I'll forge you something worth the burns.",
+         "opciones": [["I'll do it.", "q9_acepta"], ["Not yet.", null]]},
+       "q9_acepta": {"texto": "They're in the south-east, near the lava cracks. Don't let them grab you.", "hacer": [["mision", 9, 0]], "opciones": [["Understood.", null]]},
+       "q9_recordar": {"texto": "Three golems and one Molten Core. South-east, by the lava.", "opciones": [["Right.", null]]},
+       "q9_fin": {"ramas": [
+         {"si": [["clase", 1]], "ir": "q9_premio1"}, {"si": [["clase", 2]], "ir": "q9_premio2"},
+         {"si": [["clase", 3]], "ir": "q9_premio3"}, {"si": [["clase", 4]], "ir": "q9_premio4"},
+         {"si": [["clase", 13]], "ir": "q9_premio13"}, {"si": [["clase", 16]], "ir": "q9_premio16"}], "sig": "q9_gracias"},
+       "q9_premio1": {"hacer": [["dar", 1502, 1]], "sig": "q9_gracias"},
+       "q9_premio2": {"hacer": [["dar", 1512, 1]], "sig": "q9_gracias"},
+       "q9_premio3": {"hacer": [["dar", 1522, 1]], "sig": "q9_gracias"},
+       "q9_premio4": {"hacer": [["dar", 1532, 1]], "sig": "q9_gracias"},
+       "q9_premio13": {"hacer": [["dar", 1542, 1]], "sig": "q9_gracias"},
+       "q9_premio16": {"hacer": [["dar", 1552, 1]], "sig": "q9_gracias"},
+       "q9_gracias": {"texto": "Feel that heat? That core will keep my forge going all winter. As promised, a proper weapon, forged with a bit of golem in it.\nThe crypt road is open now. Be careful down there.", "hacer": [["mision", 9, 2], ["premio", 9]], "opciones": [["Thank you.", null]]}
+     }},
+
+    {"id": 10, "nombre": "Crypt Warden", "sprite": 41009, "mapa": 4, "x": 40, "y": 62, "dir": 5,
+     "dialogo": {
+       "inicio": {"ramas": [
+         {"si": [["paso", 10, 2]], "ir": "q10_fin"},
+         {"si": [["curso", 10]], "ir": "q10_recordar"},
+         {"si": [["hecha", 9], ["!hecha", 10], ["nivel", 12]], "ir": "q10_oferta"},
+         {"si": [["curso", 11], ["tiene", 2952, 5]], "ir": "q11_fin"},
+         {"si": [["curso", 11]], "ir": "q11_recordar"},
+         {"si": [["hecha", 10], ["nivel", 13]], "ir": "q11_oferta"}], "sig": "saludo"},
+       "saludo": {"texto": "Few walk down here willingly. The dead do not rest easy while the star's light leaks through the stones.", "opciones": [["Rest here.", "renacer"], ["Leave.", null]]},
+       "renacer": {"texto": "My lamp will guide you back if you fall.", "hacer": [["renacer", 1, 4]], "opciones": [["Thank you.", null]]},
+       "q10_oferta": {"texto": "Beneath us sleeps a king who ruled these hills when they were green. The fallen star woke him hollow and hungry.\nHis knights guard the halls. Break five of them, then face him in the throne room to the north.",
+         "opciones": [["I will end it.", "q10_acepta"], ["I need to prepare.", null]]},
+       "q10_acepta": {"texto": "May your light hold. Rest by my lamp before you go further.", "hacer": [["mision", 10, 0], ["renacer", 1, 4]], "opciones": [["Thank you.", null]]},
+       "q10_recordar": {"texto": "Five Grave Knights, then the Hollow King in the northern throne room.", "opciones": [["Rest here.", "renacer"], ["Going.", null]]},
+       "q10_fin": {"texto": "The halls are silent. I can hear water dripping for the first time in years.\nYou have done what an order of wardens could not, %1. Brightwater will sing about this. Elder Maren must hear it from you.", "hacer": [["mision", 10, 3], ["premio", 10]], "opciones": [["Rest now, Warden.", null]]},
+       "q11_oferta": {"texto": "The ward lamps keep the lesser dead from rising. Their oil comes from the Lantern Ghouls, of all things. Bring me five measures whenever you can.",
+         "opciones": [["I'll bring oil.", "q11_acepta"], ["Not now.", null]]},
+       "q11_acepta": {"texto": "The ghouls haunt the eastern halls.", "hacer": [["mision", 11, 0]], "opciones": [["Right.", null]]},
+       "q11_recordar": {"texto": "Five Lantern Oil, from the ghouls in the eastern halls.", "opciones": [["Right.", null]]},
+       "q11_fin": {"texto": "The lamps will burn bright. Thank you.", "hacer": [["mision", 11, 1], ["premio", 11]], "opciones": [["Glad to help.", null]]}
+     }},
+
+    {"id": 11, "nombre": "Miner Kett", "sprite": 41011, "mapa": 3, "x": 33, "y": 41, "dir": 5,
+     "dialogo": {
+       "inicio": {"sig": "saludo"},
+       "saludo": {"texto": "Don't mind me. Just counting the days until we can dig again. The crypt road's south-east; the golems sit right on it.", "opciones": [["Good luck.", null]]}
+     }}
+  ],
+  "tiendas": [
+    {"id": 1, "nombre": "Tilda's Stall", "items": [1101, 1102, 1111, 1112, 1121]},
+    {"id": 2, "nombre": "Borin's Forge", "items": [1501, 1511, 1521, 1531, 1541, 1551, 1561, 1301, 1311, 1321, 1331, 1341, 1322, 1332, 1342, 1323, 1333, 1343, 1324, 1334, 1344, 1325, 1335, 1345, 1326, 1336, 1346, 1562, 1601]},
+    {"id": 3, "nombre": "Sage Ilsa's Books", "items": [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010, 3011, 3012]},
+    {"id": 4, "nombre": "Pip's Corner", "items": [3101, 1121]},
+    {"id": 5, "nombre": "Camp Supplies", "items": [1101, 1102, 1111, 1112, 1121]}
+  ]
+}

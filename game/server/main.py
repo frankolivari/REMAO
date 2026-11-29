@@ -250,6 +250,8 @@ class Servidor:
             return await self._json(w, d, cache=True)
         if ruta == '/api/emotes.json':
             return await self._json(w, await ex(self.emotes), cache=True)
+        if ruta == '/api/mundo.json':
+            return await self._json(w, mao.perfil(self.mundo.c), cache=False)
         if ruta == '/api/clases.json':
             return await self._json(w, self.mundo.c.clases())
         # estaticos

@@ -3,7 +3,7 @@
 // de REMAO (el cliente original no trae una guia): cortos, con las teclas que el jugador tiene puestas ahora.
 import { h } from 'preact';
 import htm from 'htm';
-import { E, avisar, abrir } from './state.js';
+import { MUNDO, E, avisar, abrir } from './state.js';
 import { al } from './network.js';
 import { Ventana } from './ui.js';
 import { ACCIONES, GRUPOS_TECLAS, tecla, nombreTecla } from './teclas.js';
@@ -25,9 +25,9 @@ const PAGINAS = [
 
 function Inicio() {
   return html`<div class="gd-pag">
-    <p class="gd-lead">Welcome to Myth Angels Online! This guide covers the essentials. Open it any time with the <b>?</b> button or from <b>Options</b>.</p>
+    <p class="gd-lead">Welcome to ${MUNDO.nombre}! This guide covers the essentials. Open it any time with the <b>?</b> button or from <b>Options</b>.</p>
     <ol class="gd-pasos">
-      <li><b>Talk to the Beginner Guide</b> in Celestial Athens. Click an NPC to talk; your first quests and an <b>Angel Diary</b> come from there.</li>
+      <li><b>Talk to ${MUNDO.guia}</b> in ${MUNDO.ciudad}. Click an NPC to talk; your first quests come from there.</li>
       <li><b>Move</b> by clicking the ground (hold the button to keep walking) or with the arrow keys. Click the <b>minimap</b> or the <b>World map</b> ${Kb('mapa')} to walk to a spot.</li>
       <li><b>Follow your quests</b> in the Angel Diary ${Kb('quests')}. The tracker on the right shows the current step of each quest; click it to open the diary.</li>
       <li><b>Fight</b>: click a monster to attack it. ${Kb('objetivo')} selects the nearest one and ${Kb('atacar')} attacks it.</li>
@@ -87,11 +87,11 @@ function Progreso() {
   return html`<div class="gd-pag">
     <ul>
       <li><b>Quests</b> are the fastest way to level up early on. NPCs in every town have work for you; the Angel Diary ${Kb('quests')} lists what each quest asks for.</li>
-      <li><b>Advanced class</b>: at level 80, visit the <b>Eye of the Sky</b> to take your class's advanced class. Its skills appear in the <b>2nd Job</b> tab of the Skills window.</li>
+      ${MUNDO.avanzada ? html`<li><b>Advanced class</b>: at level 80, visit the <b>Eye of the Sky</b> to take your class's advanced class. Its skills appear in the <b>2nd Job</b> tab of the Skills window.</li>` : ''}
       <li><b>Instances</b> are private copies of dungeons for you or your team. Higher difficulties give more EXP and better drops. You can enter the same instance up to 4 times every 2 hours.</li>
       <li><b>Equipment</b> can be enhanced (+1, +2…), fitted with gems and refined with green attributes. The Monster Manual ${Kb('jefes')} shows where each boss lives and what it drops.</li>
       <li><b>Achievements</b> ${Kb('logros')} reward titles and items for milestones.</li>
-      <li><b>Daily Rewarder</b>: visit this NPC in Celestial Athens every day for a free reward.</li>
+      ${MUNDO.propio ? '' : html`<li><b>Daily Rewarder</b>: visit this NPC in Celestial Athens every day for a free reward.</li>`}
     </ul>
   </div>`;
 }
@@ -165,7 +165,7 @@ export function Guia() {
 // ------------------------------------------------------------------ los primeros pasos
 export const GUIA_NIVEL = 15;
 const PASOS = [
-  ['guia', 'Talk to the Beginner Guide'],
+  ['guia', () => `Talk to ${MUNDO.guia}`],
   ['bolsa', () => html`Open your Backpack ${Kb('bolsa')}`],
   ['quests', () => html`Check your quests ${Kb('quests')}`],
   ['habilidades', () => html`Open your Skills ${Kb('habilidades')}`],
@@ -189,7 +189,7 @@ function marcar(id) {
   guardar(s);
   avisar();
 }
-al('dialogo', (m) => { if (/beginner guide/i.test(m.nombre || '')) marcar('guia'); });
+al('dialogo', (m) => { if ((m.nombre || '').toLowerCase() === MUNDO.guia.toLowerCase()) marcar('guia'); });
 al('ganancia', (m) => { if (m.exp) marcar('monstruo'); });
 
 export function PrimerosPasos() {

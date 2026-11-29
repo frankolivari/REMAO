@@ -1,0 +1,56 @@
+{
+  "_nota": "Casillas de 32 px. puntos: id -> [[x, y], ...] (1 = llegada principal). portales: al pisar [x, y] se viaja al punto del otro mapa. zonas: generadores de monstruos (centro, radio, cuantos). El dibujo del mapa (suelo, arboles, casas) lo arma tools/mundo/mapas.py con este mismo archivo.",
+  "mapas": [
+    {"id": 1, "nombre": "Brightwater", "tipo": "主城", "ancho": 84, "alto": 64, "musica": "town", "estilo": "pueblo",
+     "texto": "Brightwater\nA frontier town around an old spring",
+     "puntos": {"1": [[40, 36], [39, 37], [41, 37], [40, 38], [38, 36], [42, 36]], "2": [[40, 38], [38, 38], [42, 38]], "3": [[76, 32], [76, 33], [75, 31]]},
+     "portales": [{"x": 82, "y": 32, "ancho": 2, "alto": 3, "destino": 2, "punto": 1}]},
+    {"id": 2, "nombre": "Whisperwood", "tipo": "野外", "ancho": 112, "alto": 88, "musica": "forest", "estilo": "bosque",
+     "texto": "Whisperwood\nAn old forest at the edge of the vale",
+     "puntos": {"1": [[5, 44], [5, 43], [5, 45], [6, 44]], "2": [[58, 47], [56, 47], [60, 47]], "3": [[106, 30], [106, 31], [105, 29]]},
+     "portales": [{"x": 1, "y": 44, "ancho": 2, "alto": 3, "destino": 1, "punto": 3},
+                  {"x": 110, "y": 30, "ancho": 2, "alto": 3, "destino": 3, "punto": 1}],
+     "zonas": [
+       {"monstruo": 1, "x": 16, "y": 36, "radio": 7, "cantidad": 6},
+       {"monstruo": 1, "x": 18, "y": 54, "radio": 7, "cantidad": 6},
+       {"monstruo": 2, "x": 28, "y": 30, "radio": 7, "cantidad": 6},
+       {"monstruo": 2, "x": 30, "y": 58, "radio": 6, "cantidad": 5},
+       {"monstruo": 3, "x": 40, "y": 44, "radio": 7, "cantidad": 6},
+       {"monstruo": 4, "x": 52, "y": 62, "radio": 8, "cantidad": 7},
+       {"monstruo": 4, "x": 66, "y": 30, "radio": 7, "cantidad": 5},
+       {"monstruo": 5, "x": 72, "y": 16, "radio": 9, "cantidad": 7},
+       {"monstruo": 6, "x": 84, "y": 58, "radio": 9, "cantidad": 7},
+       {"monstruo": 6, "x": 94, "y": 46, "radio": 7, "cantidad": 5},
+       {"monstruo": 7, "x": 98, "y": 74, "radio": 2, "cantidad": 1, "reaparece": 300}
+     ]},
+    {"id": 3, "nombre": "Ember Steppe", "tipo": "野外", "ancho": 112, "alto": 88, "musica": "steppe", "estilo": "estepa",
+     "texto": "Ember Steppe\nRed grass and warm stone, east of the wood",
+     "puntos": {"1": [[5, 30], [5, 29], [5, 31], [6, 30]], "2": [[30, 42], [27, 42], [32, 43]], "3": [[94, 74], [92, 74], [96, 75]]},
+     "portales": [{"x": 1, "y": 30, "ancho": 2, "alto": 3, "destino": 2, "punto": 3},
+                  {"x": 98, "y": 80, "ancho": 3, "alto": 2, "destino": 4, "punto": 1}],
+     "zonas": [
+       {"monstruo": 8, "x": 14, "y": 50, "radio": 8, "cantidad": 7},
+       {"monstruo": 8, "x": 22, "y": 66, "radio": 7, "cantidad": 5},
+       {"monstruo": 9, "x": 48, "y": 24, "radio": 8, "cantidad": 6},
+       {"monstruo": 10, "x": 56, "y": 52, "radio": 8, "cantidad": 6},
+       {"monstruo": 11, "x": 72, "y": 34, "radio": 8, "cantidad": 6},
+       {"monstruo": 12, "x": 88, "y": 16, "radio": 9, "cantidad": 6},
+       {"monstruo": 11, "x": 46, "y": 72, "radio": 7, "cantidad": 5},
+       {"monstruo": 13, "x": 86, "y": 60, "radio": 8, "cantidad": 5}
+     ]},
+    {"id": 4, "nombre": "Sunken Crypt", "tipo": "副本", "ancho": 72, "alto": 76, "musica": "crypt", "estilo": "cripta",
+     "texto": "Sunken Crypt\nThe halls of a king who would not stay buried",
+     "puntos": {"1": [[36, 66], [35, 66], [37, 66], [36, 67]]},
+     "portales": [{"x": 36, "y": 72, "ancho": 3, "alto": 2, "destino": 3, "punto": 3}],
+     "zonas": [
+       {"monstruo": 14, "x": 22, "y": 56, "radio": 5, "cantidad": 5},
+       {"monstruo": 15, "x": 52, "y": 56, "radio": 5, "cantidad": 4},
+       {"monstruo": 14, "x": 18, "y": 36, "radio": 5, "cantidad": 4},
+       {"monstruo": 16, "x": 36, "y": 42, "radio": 6, "cantidad": 5},
+       {"monstruo": 17, "x": 56, "y": 34, "radio": 6, "cantidad": 5},
+       {"monstruo": 15, "x": 18, "y": 17, "radio": 4, "cantidad": 3},
+       {"monstruo": 16, "x": 54, "y": 16, "radio": 4, "cantidad": 3},
+       {"monstruo": 18, "x": 36, "y": 11, "radio": 1, "cantidad": 1, "reaparece": 600}
+     ]}
+  ]
+}

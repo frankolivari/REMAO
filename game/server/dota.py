@@ -101,7 +101,12 @@ def datos():
     if 'd' in _D:
         return _D['d']
     import assets
-    raiz = ET.fromstring(assets.leer('server/battlefield6.xml').decode('utf-8-sig'))
+    try:
+        raiz = ET.fromstring(assets.leer('server/battlefield6.xml').decode('utf-8-sig'))
+    except (KeyError, OSError, ET.ParseError):
+        # sin los xml de MAO (el mundo propio): no hay DotA
+        _D['d'] = {'equipos': {}, 'premios': [], 'heroes': {}, 'exp': [0], 'recetas': {}, 'regreso': 2}
+        return _D['d']
     dm = next(raiz.iter('DOTA地圖'))
     equipos = {}
     for t in dm.findall('隊伍'):

@@ -22,6 +22,18 @@ export const E = {
   ajustes: { musica: 0.35, sonido: true, nombres: true },
 };
 
+// El mundo que sirve el servidor (/api/mundo.json): el de MAO (con el cliente original) o el mundo propio de REMAO.
+// Los textos de la interfaz que nombran lugares o personajes salen de aca.
+export const MUNDO = { propio: false, titulo: 'Myth Angels', nombre: 'Myth Angels Online', ciudad: 'Celestial Athens',
+  guia: 'Beginner Guide', diario: 'Angel Diary', avanzada: true,
+  pie: 'A private, non-commercial recreation of Myth Angels Online. Graphics and game data are read from the game client installed on this machine.' };
+fetch('/api/mundo.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d) return;
+  Object.assign(MUNDO, d);
+  document.title = `${MUNDO.titulo} — ${MUNDO.nombre}`;
+  avisar();
+}).catch(() => {});
+
 export function reiniciarPersonaje() {
   Object.assign(E, inicialPersonaje());
   for (const v of Object.values(E.ventanas)) v.abierta = false;

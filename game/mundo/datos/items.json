@@ -1,0 +1,100 @@
+{
+  "_nota": "categoria: la del motor (劍 sword, 弓箭 bow, 杖 staff, 錘 mace, 拳套 fist blades, 盾 shield, 衣服 body, 鞋子 boots, 頭飾 head, 飾品 accessory, 一般 general, 卷軸 skill book, 寵物 pet, 隱藏 hidden counter, 任務 quest item). look = la pieza que se dibuja (sprites 200000+look y 300000+look). icono = el de arte/iconos (por defecto el id).",
+  "items": [
+    {"id": 1101, "nombre": "Minor Healing Potion", "categoria": "一般", "precio": 20, "apilable": 99, "usar": 4101, "desc": "A small red tonic. Restores 90 HP."},
+    {"id": 1102, "nombre": "Healing Potion", "categoria": "一般", "nivel": 8, "precio": 60, "apilable": 99, "usar": 4102, "desc": "A full flask of red tonic. Restores 220 HP."},
+    {"id": 1111, "nombre": "Minor Mana Potion", "categoria": "一般", "precio": 25, "apilable": 99, "usar": 4111, "desc": "A small blue draught. Restores 50 MP."},
+    {"id": 1112, "nombre": "Mana Potion", "categoria": "一般", "nivel": 8, "precio": 70, "apilable": 99, "usar": 4112, "desc": "A full flask of blue draught. Restores 130 MP."},
+    {"id": 1121, "nombre": "Trail Bread", "categoria": "一般", "precio": 12, "apilable": 99, "usar": 4121, "desc": "Brightwater's honey loaf. Restores 45 HP and 25 MP."},
+
+    {"id": 1301, "nombre": "Traveler's Tunic", "categoria": "衣服", "nivel": 1, "precio": 30, "look": 7, "stats": {"hp": 15, "mp": 10, "def": 1}, "desc": "Plain linen for the road."},
+    {"id": 1311, "nombre": "Traveler's Boots", "categoria": "鞋子", "nivel": 1, "precio": 20, "look": 17, "stats": {"def": 1}, "desc": "Worn but comfortable."},
+
+    {"id": 1321, "nombre": "Vanguard Plate", "categoria": "衣服", "nivel": 6, "clases": [1], "precio": 480, "look": 1, "stats": {"hp": 70, "def": 9, "mdef": 2}, "desc": "Steel plate trimmed in Brightwater blue."},
+    {"id": 1331, "nombre": "Vanguard Greaves", "categoria": "鞋子", "nivel": 6, "clases": [1], "precio": 260, "look": 11, "stats": {"def": 4, "hp": 20}, "desc": "Heavy boots that never slip."},
+    {"id": 1341, "nombre": "Vanguard Helm", "categoria": "頭飾", "nivel": 8, "clases": [1], "precio": 320, "look": 21, "stats": {"def": 4, "hp": 25}, "half": true, "desc": "An open-faced helm with a blue crest."},
+
+    {"id": 1322, "nombre": "Ranger Leathers", "categoria": "衣服", "nivel": 6, "clases": [2], "precio": 450, "look": 2, "stats": {"hp": 45, "def": 6, "accuracy": 4}, "desc": "Green leather with a hooded mantle."},
+    {"id": 1332, "nombre": "Ranger Boots", "categoria": "鞋子", "nivel": 6, "clases": [2], "precio": 250, "look": 12, "stats": {"def": 3, "move_speed": 2}, "desc": "Soft soles for silent steps."},
+    {"id": 1342, "nombre": "Ranger Cap", "categoria": "頭飾", "nivel": 8, "clases": [2], "precio": 300, "look": 22, "stats": {"def": 2, "accuracy": 4}, "half": true, "desc": "A feathered cap."},
+
+    {"id": 1323, "nombre": "Starweave Robe", "categoria": "衣服", "nivel": 6, "clases": [3], "precio": 470, "look": 3, "robe": true, "stats": {"mp": 70, "matk": 8, "mdef": 6}, "desc": "Midnight cloth stitched with silver stars."},
+    {"id": 1333, "nombre": "Starweave Shoes", "categoria": "鞋子", "nivel": 6, "clases": [3], "precio": 240, "look": 13, "stats": {"mdef": 3, "mp": 20}, "desc": "Slippers that hum faintly."},
+    {"id": 1343, "nombre": "Starweave Hat", "categoria": "頭飾", "nivel": 8, "clases": [3], "precio": 310, "look": 23, "stats": {"matk": 5, "mdef": 2}, "half": true, "desc": "A tall pointed hat with a crescent pin."},
+
+    {"id": 1324, "nombre": "Dawnkeeper Vestment", "categoria": "衣服", "nivel": 6, "clases": [4], "precio": 470, "look": 4, "robe": true, "stats": {"hp": 35, "mp": 50, "mdef": 8}, "desc": "White and gold vestments of the dawn order."},
+    {"id": 1334, "nombre": "Dawnkeeper Sandals", "categoria": "鞋子", "nivel": 6, "clases": [4], "precio": 240, "look": 14, "stats": {"mdef": 3, "hp": 15}, "desc": "Gilded sandals."},
+    {"id": 1344, "nombre": "Dawnkeeper Circlet", "categoria": "頭飾", "nivel": 8, "clases": [4], "precio": 310, "look": 24, "stats": {"matk": 4, "mdef": 3}, "desc": "A thin golden circlet with a sun stone."},
+
+    {"id": 1325, "nombre": "Prismguard Coat", "categoria": "衣服", "nivel": 6, "clases": [13], "precio": 470, "look": 5, "stats": {"hp": 50, "def": 6, "matk": 4}, "desc": "A violet duelist's coat with crystal clasps."},
+    {"id": 1335, "nombre": "Prismguard Boots", "categoria": "鞋子", "nivel": 6, "clases": [13], "precio": 250, "look": 15, "stats": {"def": 3, "atk_speed": 3}, "desc": "Tall boots for quick footwork."},
+    {"id": 1345, "nombre": "Prismguard Mask", "categoria": "頭飾", "nivel": 8, "clases": [13], "precio": 300, "look": 25, "stats": {"def": 2, "matk": 3}, "half": true, "desc": "A half-mask of polished crystal."},
+
+    {"id": 1326, "nombre": "Ember Gi", "categoria": "衣服", "nivel": 6, "clases": [16], "precio": 460, "look": 6, "stats": {"hp": 60, "def": 7}, "desc": "A crimson training gi with a black sash."},
+    {"id": 1336, "nombre": "Ember Wraps", "categoria": "鞋子", "nivel": 6, "clases": [16], "precio": 240, "look": 16, "stats": {"def": 3, "move_speed": 2}, "desc": "Cloth wraps for bare-footed fighters."},
+    {"id": 1346, "nombre": "Ember Headband", "categoria": "頭飾", "nivel": 8, "clases": [16], "precio": 280, "look": 26, "stats": {"atk": 4, "def": 1}, "half": true, "desc": "A long red headband."},
+
+    {"id": 1501, "nombre": "Training Sword", "categoria": "劍", "nivel": 1, "clases": [1, 13], "precio": 60, "look": 31, "stats": {"atk": 14, "atk_var": 3, "atk_speed": 75, "atk_range": 1}, "desc": "A plain steel sword."},
+    {"id": 1502, "nombre": "Vanguard Blade", "categoria": "劍", "nivel": 10, "clases": [1], "precio": 900, "look": 32, "stats": {"atk": 34, "atk_var": 5, "atk_speed": 75, "atk_range": 1}, "desc": "A broad blade with a sapphire pommel."},
+    {"id": 1511, "nombre": "Hunting Bow", "categoria": "弓箭", "nivel": 1, "clases": [2], "precio": 60, "look": 33, "stats": {"atk": 13, "atk_var": 3, "atk_speed": 70, "atk_range": 9}, "desc": "A short bow of ash wood."},
+    {"id": 1512, "nombre": "Windstring Bow", "categoria": "弓箭", "nivel": 10, "clases": [2], "precio": 900, "look": 34, "stats": {"atk": 31, "atk_var": 5, "atk_speed": 70, "atk_range": 9, "accuracy": 5}, "desc": "A recurve bow strung with wind-spun silk."},
+    {"id": 1521, "nombre": "Apprentice Staff", "categoria": "杖", "nivel": 1, "clases": [3], "precio": 60, "look": 35, "stats": {"atk": 8, "atk_var": 1, "atk_speed": 70, "atk_range": 1, "matk": 16}, "desc": "Oak staff with a blue glass bead."},
+    {"id": 1522, "nombre": "Starfall Staff", "categoria": "杖", "nivel": 10, "clases": [3], "precio": 900, "look": 36, "stats": {"atk": 16, "atk_var": 2, "atk_speed": 70, "atk_range": 1, "matk": 38}, "desc": "A star-iron staff crowned with a fallen-star shard."},
+    {"id": 1531, "nombre": "Acolyte Scepter", "categoria": "杖", "nivel": 1, "clases": [4], "precio": 60, "look": 37, "stats": {"atk": 9, "atk_var": 2, "atk_speed": 70, "atk_range": 1, "matk": 14}, "desc": "A short scepter with a brass sun."},
+    {"id": 1532, "nombre": "Dawn Scepter", "categoria": "杖", "nivel": 10, "clases": [4], "precio": 900, "look": 38, "stats": {"atk": 17, "atk_var": 2, "atk_speed": 70, "atk_range": 1, "matk": 34}, "desc": "A golden scepter that glows at sunrise."},
+    {"id": 1541, "nombre": "Crystal Edge", "categoria": "劍", "nivel": 1, "clases": [13], "precio": 60, "look": 39, "stats": {"atk": 12, "atk_var": 3, "atk_speed": 75, "atk_range": 1, "matk": 6}, "desc": "A thin blade grown from violet crystal."},
+    {"id": 1542, "nombre": "Prism Saber", "categoria": "劍", "nivel": 10, "clases": [13], "precio": 900, "look": 40, "stats": {"atk": 29, "atk_var": 4, "atk_speed": 78, "atk_range": 1, "matk": 16}, "desc": "A saber that splits light into colours."},
+    {"id": 1551, "nombre": "Iron Knuckles", "categoria": "拳套", "nivel": 1, "clases": [16], "precio": 60, "look": 41, "stats": {"atk": 13, "atk_var": 3, "atk_speed": 85, "atk_range": 1}, "desc": "Iron bands for the fists."},
+    {"id": 1552, "nombre": "Ember Claws", "categoria": "拳套", "nivel": 10, "clases": [16], "precio": 900, "look": 42, "stats": {"atk": 31, "atk_var": 4, "atk_speed": 88, "atk_range": 1}, "desc": "Fist blades forged in the Ember Steppe."},
+    {"id": 1561, "nombre": "Oak Buckler", "categoria": "盾", "nivel": 1, "clases": [1], "precio": 50, "look": 51, "stats": {"def": 3}, "desc": "A round shield of banded oak."},
+    {"id": 1562, "nombre": "Vanguard Kite Shield", "categoria": "盾", "nivel": 10, "clases": [1], "precio": 700, "look": 52, "stats": {"def": 9, "mdef": 3}, "desc": "A tall kite shield painted with the Brightwater sun."},
+
+    {"id": 1601, "nombre": "Copper Ring", "categoria": "飾品", "nivel": 3, "precio": 150, "stats": {"hp": 20, "mp": 10}, "desc": "A simple ring; better than nothing."},
+    {"id": 1602, "nombre": "Wolf-Fang Charm", "categoria": "飾品", "nivel": 7, "precio": 400, "stats": {"atk": 4, "matk": 4}, "desc": "A Hollow Wolf fang on a cord."},
+    {"id": 1603, "nombre": "Ember Pendant", "categoria": "飾品", "nivel": 11, "precio": 800, "stats": {"hp": 40, "def": 2, "mdef": 2}, "desc": "Still warm from the steppe fires."},
+    {"id": 1604, "nombre": "Hollow Crown Shard", "categoria": "飾品", "nivel": 14, "precio": 2000, "stats": {"atk": 8, "matk": 8, "hp": 50}, "desc": "A splinter of the Hollow King's crown. It whispers."},
+
+    {"id": 2001, "nombre": "Slime Gel", "categoria": "一般", "precio": 6, "apilable": 99, "desc": "Sticky and faintly green."},
+    {"id": 2002, "nombre": "Puffcap Spore", "categoria": "一般", "precio": 8, "apilable": 99, "desc": "Makes you sneeze. Healers use it."},
+    {"id": 2003, "nombre": "Thorn Twig", "categoria": "一般", "precio": 8, "apilable": 99, "desc": "A twig that still tries to scratch."},
+    {"id": 2004, "nombre": "Boar Tusk", "categoria": "一般", "precio": 12, "apilable": 99, "desc": "Curved and sharp."},
+    {"id": 2005, "nombre": "Glimmer Dust", "categoria": "一般", "precio": 14, "apilable": 99, "desc": "Shimmering powder from a moth's wings."},
+    {"id": 2006, "nombre": "Wolf Pelt", "categoria": "一般", "precio": 16, "apilable": 99, "desc": "Grey fur, thick and warm."},
+    {"id": 2007, "nombre": "Ancient Bark", "categoria": "一般", "precio": 40, "apilable": 99, "desc": "Bark from a stump older than the town."},
+    {"id": 2008, "nombre": "Cinder Scale", "categoria": "一般", "precio": 18, "apilable": 99, "desc": "Hot to the touch, even days later."},
+    {"id": 2009, "nombre": "Imp Horn", "categoria": "一般", "precio": 20, "apilable": 99, "desc": "Small, crooked and smug."},
+    {"id": 2010, "nombre": "Crab Shell", "categoria": "一般", "precio": 22, "apilable": 99, "desc": "Rock-hard plating."},
+    {"id": 2011, "nombre": "Hound Fang", "categoria": "一般", "precio": 24, "apilable": 99, "desc": "Smells of smoke."},
+    {"id": 2012, "nombre": "Harpy Feather", "categoria": "一般", "precio": 26, "apilable": 99, "desc": "Bronze-tipped and stiff."},
+    {"id": 2013, "nombre": "Molten Core", "categoria": "一般", "precio": 60, "apilable": 99, "desc": "The beating heart of a magma golem."},
+    {"id": 2014, "nombre": "Bone Shard", "categoria": "一般", "precio": 24, "apilable": 99, "desc": "Old bone from the crypt."},
+    {"id": 2015, "nombre": "Wisp Essence", "categoria": "一般", "precio": 30, "apilable": 99, "desc": "A cold blue light in a little bottle."},
+    {"id": 2016, "nombre": "Grave Iron", "categoria": "一般", "precio": 34, "apilable": 99, "desc": "Rusted iron from a fallen knight."},
+
+    {"id": 2951, "nombre": "Elder's Letter", "categoria": "任務", "precio": 0, "desc": "A sealed letter from Elder Maren to Foreman Doran."},
+    {"id": 2952, "nombre": "Lantern Oil", "categoria": "任務", "precio": 0, "apilable": 99, "desc": "Oil scraped from a Lantern Ghoul's lamp."},
+
+    {"id": 2901, "nombre": "Moss Slimes defeated", "categoria": "隱藏", "apilable": 999},
+    {"id": 2902, "nombre": "Bramble Boars defeated", "categoria": "隱藏", "apilable": 999},
+    {"id": 2903, "nombre": "Hollow Wolves defeated", "categoria": "隱藏", "apilable": 999},
+    {"id": 2904, "nombre": "Ancient Stump defeated", "categoria": "隱藏", "apilable": 999},
+    {"id": 2905, "nombre": "Magma Golems defeated", "categoria": "隱藏", "apilable": 999},
+    {"id": 2906, "nombre": "Grave Knights defeated", "categoria": "隱藏", "apilable": 999},
+    {"id": 2907, "nombre": "Hollow King defeated", "categoria": "隱藏", "apilable": 999},
+
+    {"id": 3001, "nombre": "Skill Book: Shield Bash", "categoria": "卷軸", "nivel": 5, "clases": [1], "precio": 300, "aprende": 1021},
+    {"id": 3002, "nombre": "Skill Book: War Cry", "categoria": "卷軸", "nivel": 10, "clases": [1], "precio": 800, "aprende": 1041},
+    {"id": 3003, "nombre": "Skill Book: Arrow Rain", "categoria": "卷軸", "nivel": 5, "clases": [2], "precio": 300, "aprende": 1521},
+    {"id": 3004, "nombre": "Skill Book: Hawk Eye", "categoria": "卷軸", "nivel": 10, "clases": [2], "precio": 800, "aprende": 1541},
+    {"id": 3005, "nombre": "Skill Book: Fireburst", "categoria": "卷軸", "nivel": 5, "clases": [3], "precio": 300, "aprende": 2021},
+    {"id": 3006, "nombre": "Skill Book: Frost Lance", "categoria": "卷軸", "nivel": 10, "clases": [3], "precio": 800, "aprende": 2041},
+    {"id": 3007, "nombre": "Skill Book: Mend", "categoria": "卷軸", "nivel": 5, "clases": [4], "precio": 300, "aprende": 2521},
+    {"id": 3008, "nombre": "Skill Book: Blessing", "categoria": "卷軸", "nivel": 10, "clases": [4], "precio": 800, "aprende": 2541},
+    {"id": 3009, "nombre": "Skill Book: Prism Arc", "categoria": "卷軸", "nivel": 5, "clases": [13], "precio": 300, "aprende": 9801},
+    {"id": 3010, "nombre": "Skill Book: Crystal Ward", "categoria": "卷軸", "nivel": 10, "clases": [13], "precio": 800, "aprende": 9821},
+    {"id": 3011, "nombre": "Skill Book: Cyclone Kick", "categoria": "卷軸", "nivel": 5, "clases": [16], "precio": 300, "aprende": 30021},
+    {"id": 3012, "nombre": "Skill Book: Iron Body", "categoria": "卷軸", "nivel": 10, "clases": [16], "precio": 800, "aprende": 30041},
+
+    {"id": 3101, "nombre": "Mosskit Egg", "categoria": "寵物", "nivel": 1, "precio": 500, "mascota": 5001, "desc": "A mossy, warm egg. Something small and curious moves inside.\nUse it to hatch a Mosskit companion."}
+  ]
+}

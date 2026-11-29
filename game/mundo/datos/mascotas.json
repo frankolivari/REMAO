@@ -1,0 +1,9 @@
+{
+  "_nota": "La mascota: su forma (sprite, icono) y la curva de atributos por nivel (tipo 0). La crian los combates.",
+  "mascotas": [
+    {"id": 5001, "nombre": "Mosskit", "sprite": 42001, "icono": 3101, "tipo": 0, "elemento": "動物",
+     "vel_mov": 95, "vel_atk": 70, "rango_atk": 1, "sonido": "pet"}
+  ],
+  "curva": {"tipo": 0, "niveles": 60,
+            "hp": [40, 14], "mp": [30, 6], "atk": [8, 3], "matk": [8, 3], "def": [1, 0.8], "mdef": [1, 0.8]}
+}

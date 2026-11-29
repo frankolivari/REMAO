@@ -19,8 +19,14 @@ resources/
 
 # databases built from the client, and player data
 game/content/content.db
+# the MAO text layers (curated English for MAO's own texts): part of the local MAO pack, not of the repository
+game/content/traducciones.json
+game/content/al2tw_en.json
 game/content/*.db-journal
 game/data/
+game/data_mundo/
+# the own world's content database is rebuilt from game/mundo/datos on start
+game/mundo/mundo.db
 *.db-shm
 *.db-wal
 
@@ -43,6 +49,7 @@ _sync/
 _ao_ref/
 *.tgz
 *.bak
+*.bundle
 
 # python / os / editors
 __pycache__/

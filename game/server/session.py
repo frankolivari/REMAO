@@ -196,10 +196,12 @@ class Sesion:
         if clase not in _pj.CLASES_INICIALES:
             return self.aviso('Choose a class.', 'malo')
         p = _pj.nuevo(self.c, nombre, m.get('genero'), m.get('pelo'), m.get('color_pelo'), m.get('piel'), clase)
-        for item, cant in KIT_INICIAL:
+        R = self.c.regla
+        for item, cant in (R('kit_inicial') or KIT_INICIAL):
             if self.c.item(item):
                 _items.agregar(self.c, p, item, cant)
-        for item in ROPA_INICIAL + ARMA_INICIAL.get(clase, []):     # puestos (h)
+        armas = R('arma_inicial') or ARMA_INICIAL
+        for item in (R('ropa_inicial') or ROPA_INICIAL) + (armas.get(clase) or armas.get(str(clase)) or []):  # puestos (h)
             it = self.c.item(item)
             if it and it.get('ranura'):
                 p['equipo'][it['ranura']] = {'item': item, 'cant': 1}
